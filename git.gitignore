@@ -25,6 +25,7 @@ wheels/
 env/
 venv/
 ENV/
+.vscode/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints
