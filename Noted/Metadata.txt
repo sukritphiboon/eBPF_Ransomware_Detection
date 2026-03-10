@@ -1,0 +1,52 @@
+1. recording_metadata.json จะต้อง metadata มีทั้งหมด 12 รายการ 
+Type: The type of recording (RW / Benign)
+Virus Family: The associated virus family, if applicable
+SHA-256: Hash of the virus strand (if applicable)
+Benign Tasks: Description of background benign process(es) (if applicable)
+Duration: The recording's duration, in seconds
+No. of Commands: The number of NVMe commands in the recording
+Read Traffic: The total bytes of the recording of associated read requests (GiB)
+Write Traffic: The total bytes of the recording of associated write requests (GiB)
+Disk Size: Size of the disk where the simulation took place
+Victim Data: The relevant data on which the recording worked on (one of 9 sets, see below)
+Source: Whether it is in-house or from the Storage Networking Industry Association (SNIA)
+OS: The operating system of the recording
+
+2.recording.parquet ต้องมีตามนี้
+Column Name	Description
+Timestamp	The timestamp in seconds
+OpCode	The operation code: 1 for write, 2 for read
+Offset (Bytes)	The starting point of the data operation on disk
+Size (Bytes)	The amount of data transferred
+Label	The ransomware label: 0 for Benign, 1 for Ransomware
+WaR	Write after Read overlap: how many bytes of a particular write command overlap previous read commands within the same disk region
+RaR	Read after Read overlap: how many bytes of a particular read command overlap previous read commands within the same disk region
+RaW	Read after Write overlap: how many bytes of a particular read command overlap previous write commands within the same disk region
+WaW	Write after Write overlap: how many bytes of a particular write command overlap previous write commands within the same disk region
+WaR Lapse	Time lapsed in seconds between the first associated read command and the current write command
+RaR Lapse	Time lapsed in seconds between the first associated read command and the current read command
+RaW Lapse	Time lapsed in seconds between the previous write command and the current read command
+WaW Lapse	Time lapsed in seconds between the previous write command and the current write command
+Process ID	The process ID of the command
+Process Name	The process name of the command
+Path Name	The particular file initiated by the command
+
+3.process_tree.parquet ต้องมีตามนี้
+Column Name	Description
+Process Name	The process name
+Process ID	The process ID
+Parent Process ID	The process ID that initiated the current process
+Process Tree	The process progression until the current process
+Command Line	The command that initiated this process
+
+
+
+python simulator.py --test → smoke test ผ่าน ไม่มี exception
+
+python simulator.py --dry-run --profile Mixed → ไม่มี file/dir ถูกสร้างใน workspace (เช็คว่ workspace ไม่ถูกสร้าง) และ manifest ไม่ถูกเขียน (หรือเขียนแต่เป็น /tmp fallback)
+
+python simulator.py --dry-run --profile Mixed --logfile /tmp/sim.log → console + /tmp log ทำงานตามคาด
+
+รัน real but small dataset (เล็ก ๆ) → ดู manifest lines, JOB_SUMMARY, และ sys.exit ส่ง exit code ที่ถูกต้อง
+
+ขณะรัน ให้ส่ง SIGINT → ตรวจว่า program shuts down gracefully, manifest has run_end entry, printed JOB_SUMMARY, and exit code = 128+2 (หรือที่สอดคล้องกับ signal)

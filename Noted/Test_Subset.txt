@@ -1,0 +1,36 @@
+DOC-small.zip
+DOCX-small.zip
+XLS-small.zip
+XLSX-small.zip
+PPTX-small.zip
+PDF-small.zip
+
+DOCX-PASSWORD-small.zip
+XLSX-PASSWORD-small.zip
+PDF-NOMAGIC-small.zip
+
+ZIP-DEFLATE-small.zip
+ZIP-ENCRYPTED-small.zip
+7ZIP-LZMA-small.zip
+7ZIP-ENCRYPTED-small.zip
+GZIP-small.zip
+
+JPG-q050-small.zip
+PNG-c5-small.zip
+MP4-small.zip
+
+ELF-small.zip
+BIN-small.zip
+
+RANDOM-PSEUDO-small.zip
+RANDOM-PURE-small.zip
+
+Set 1, 2: NapierSmall (92.7GB) + in-house curation of user files (6 GB)
+Set 3, 4: NapierSmall (92.7GB)  + in-house curation of user files (11.3GB) + downloads (10GB)
+Set 5: As in Sets 3, 4 + png files (60.8GB) from the DiffusionBM-2M dataset repository
+Set 6: png files (57GB) from the DiffusionBM-2M dataset repository + in-house curation of user files (11.3GB)
+Set 7: First set of 25GB png files from the DiffusionBM-2M dataset repository + in-house curation of user files (11.3GB)
+Set 8: Second set of 25GB png files the DiffusionBM-2M dataset repository + in-house curation of user files (11.3GB)
+Set 9: In-house curation of user files (11.3GB) + downloads (10GB)
+
+

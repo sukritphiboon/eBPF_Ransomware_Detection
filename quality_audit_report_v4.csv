@@ -1,0 +1,264 @@
+﻿Folder_Name,Source_Directory,Run_Type,Family,Total_Events,Malware_Events,Benign_Events,Victim_Path_Hits,Verdict,Reason
+512GB10000,dataset_clear_style,Benign,Benign_Only,1026544,0,1026544,641944,✅ PASS,Excellent Benign Signal
+512GB10001,dataset_clear_style,Benign,Benign_Only,968726,0,968726,531898,✅ PASS,Excellent Benign Signal
+512GB10002,dataset_clear_style,Benign,Benign_Only,968726,0,968726,531898,✅ PASS,Excellent Benign Signal
+512GB10003,dataset_clear_style,Benign,Benign_Only,1294950,0,1294950,934809,✅ PASS,Excellent Benign Signal
+512GB10004,dataset_clear_style,Benign,Benign_Only,1096088,0,1096088,713923,✅ PASS,Excellent Benign Signal
+512GB10005,dataset_clear_style,Benign,Benign_Only,858873,0,858873,452287,✅ PASS,Excellent Benign Signal
+512GB10006,dataset_clear_style,Benign,Benign_Only,1041644,0,1041644,737412,✅ PASS,Excellent Benign Signal
+512GB10007,dataset_clear_style,Benign,Benign_Only,1156424,0,1156424,693142,✅ PASS,Excellent Benign Signal
+512GB10008,dataset_clear_style,Benign,Benign_Only,1468301,0,1468301,1011811,✅ PASS,Excellent Benign Signal
+512GB10009,dataset_clear_style,Benign,Benign_Only,1072082,0,1072082,689221,✅ PASS,Excellent Benign Signal
+512GB10010,dataset_clear_style,Benign,Benign_Only,994150,0,994150,521443,✅ PASS,Excellent Benign Signal
+512GB10011,dataset_clear_style,Benign,Benign_Only,136384,0,136384,127960,✅ PASS,Excellent Benign Signal
+512GB10012,dataset_clear_style,Benign,Benign_Only,890011,0,890011,567625,✅ PASS,Excellent Benign Signal
+512GB10013,dataset_clear_style,Benign,Benign_Only,1325779,0,1325779,938773,✅ PASS,Excellent Benign Signal
+512GB10014,dataset_clear_style,Benign,Benign_Only,1364111,0,1364111,1020133,✅ PASS,Excellent Benign Signal
+512GB10015,dataset_clear_style,Benign,Benign_Only,681944,0,681944,376537,✅ PASS,Excellent Benign Signal
+512GB10016,dataset_clear_style,Benign,Benign_Only,897516,0,897516,581190,✅ PASS,Excellent Benign Signal
+512GB10017,dataset_clear_style,Benign,Benign_Only,958437,0,958437,499230,✅ PASS,Excellent Benign Signal
+512GB10018,dataset_clear_style,Benign,Benign_Only,1317756,0,1317756,923725,✅ PASS,Excellent Benign Signal
+512GB10019,dataset_clear_style,Benign,Benign_Only,918499,0,918499,541451,✅ PASS,Excellent Benign Signal
+512GB10020,dataset_clear_style,Benign,Benign_Only,859374,0,859374,518333,✅ PASS,Excellent Benign Signal
+512GB10021,dataset_clear_style,Benign,Benign_Only,1218263,0,1218263,857176,✅ PASS,Excellent Benign Signal
+512GB10022,dataset_clear_style,Benign,Benign_Only,906233,0,906233,596720,✅ PASS,Excellent Benign Signal
+512GB10023,dataset_clear_style,Benign,Benign_Only,1302794,0,1302794,848509,✅ PASS,Excellent Benign Signal
+512GB10024,dataset_clear_style,Benign,Benign_Only,1089550,0,1089550,844451,✅ PASS,Excellent Benign Signal
+512GB10025,dataset_clear_style,Benign,Benign_Only,1118508,0,1118508,823388,✅ PASS,Excellent Benign Signal
+512GB10026,dataset_clear_style,Benign,Benign_Only,1187372,0,1187372,828533,✅ PASS,Excellent Benign Signal
+512GB10027,dataset_clear_style,Benign,Benign_Only,1037263,0,1037263,774357,✅ PASS,Excellent Benign Signal
+512GB10028,dataset_clear_style,Benign,Benign_Only,1035869,0,1035869,750002,✅ PASS,Excellent Benign Signal
+512GB10029,dataset_clear_style,Benign,Benign_Only,966832,0,966832,712884,✅ PASS,Excellent Benign Signal
+512GB10030,dataset_clear_style,Benign,Benign_Only,944710,0,944710,716164,✅ PASS,Excellent Benign Signal
+512GB10031,dataset_clear_style,Benign,Benign_Only,773843,0,773843,460187,✅ PASS,Excellent Benign Signal
+512GB10032,dataset_clear_style,Benign,Benign_Only,954307,0,954307,699884,✅ PASS,Excellent Benign Signal
+512GB10033,dataset_clear_style,Benign,Benign_Only,1003591,0,1003591,701021,✅ PASS,Excellent Benign Signal
+512GB10034,dataset_clear_style,Benign,Benign_Only,1130347,0,1130347,737944,✅ PASS,Excellent Benign Signal
+512GB10035,dataset_clear_style,Benign,Benign_Only,1291208,0,1291208,850312,✅ PASS,Excellent Benign Signal
+512GB10036,dataset_clear_style,Benign,Benign_Only,664828,0,664828,368936,✅ PASS,Excellent Benign Signal
+512GB10037,dataset_clear_style,Benign,Benign_Only,1212793,0,1212793,820997,✅ PASS,Excellent Benign Signal
+512GB10038,dataset_clear_style,Benign,Benign_Only,1285698,0,1285698,933486,✅ PASS,Excellent Benign Signal
+512GB10039,dataset_clear_style,Unknown,Benign_Only,921792,0,921792,581000,✅ PASS,Excellent Benign Signal
+512GB10040,dataset_clear_style,Benign,Benign_Only,1283651,0,1283651,864037,✅ PASS,Excellent Benign Signal
+512GB10041,dataset_clear_style,Benign,Benign_Only,1068396,0,1068396,775920,✅ PASS,Excellent Benign Signal
+512GB10042,dataset_clear_style,Benign,Benign_Only,1162453,0,1162453,680273,✅ PASS,Excellent Benign Signal
+512GB10043,dataset_clear_style,Benign,Benign_Only,831838,0,831838,471010,✅ PASS,Excellent Benign Signal
+512GB10044,dataset_clear_style,Benign,Benign_Only,942992,0,942992,507824,✅ PASS,Excellent Benign Signal
+512GB10045,dataset_clear_style,Benign,Benign_Only,1050016,0,1050016,639061,✅ PASS,Excellent Benign Signal
+512GB10046,dataset_clear_style,Benign,Benign_Only,1099501,0,1099501,616023,✅ PASS,Excellent Benign Signal
+512GB10047,dataset_clear_style,Benign,Benign_Only,1132481,0,1132481,726221,✅ PASS,Excellent Benign Signal
+512GB10048,dataset_clear_style,Benign,Benign_Only,811774,0,811774,525280,✅ PASS,Excellent Benign Signal
+512GB10049,dataset_clear_style,Benign,Benign_Only,866823,0,866823,549026,✅ PASS,Excellent Benign Signal
+512GB10050,dataset_clear_style,Benign,Benign_Only,941844,0,941844,521065,✅ PASS,Excellent Benign Signal
+512GB10051,dataset_clear_style,Benign,Benign_Only,1245341,0,1245341,922687,✅ PASS,Excellent Benign Signal
+512GB10052,dataset_clear_style,Benign,Benign_Only,895611,0,895611,507583,✅ PASS,Excellent Benign Signal
+512GB10053,dataset_clear_style,Benign,Benign_Only,684758,0,684758,362933,✅ PASS,Excellent Benign Signal
+512GB10054,dataset_clear_style,Benign,Benign_Only,1324943,0,1324943,923614,✅ PASS,Excellent Benign Signal
+512GB10055,dataset_clear_style,Benign,Benign_Only,1195494,0,1195494,794359,✅ PASS,Excellent Benign Signal
+512GB10056,dataset_clear_style,Benign,Benign_Only,865146,0,865146,486467,✅ PASS,Excellent Benign Signal
+512GB10057,dataset_clear_style,Benign,Benign_Only,1138747,0,1138747,719979,✅ PASS,Excellent Benign Signal
+512GB10058,dataset_clear_style,Unknown,Benign_Only,528642,0,528642,306158,✅ PASS,Excellent Benign Signal
+512GB10059,dataset_clear_style,Benign,Benign_Only,954324,0,954324,626153,✅ PASS,Excellent Benign Signal
+512GB10060,dataset_clear_style,Benign,Benign_Only,967509,0,967509,689559,✅ PASS,Excellent Benign Signal
+512GB10061,dataset_clear_style,Unknown,Benign_Only,1327047,0,1327047,861514,✅ PASS,Excellent Benign Signal
+512GB10062,dataset_clear_style,Unknown,Benign_Only,1336794,0,1336794,945613,✅ PASS,Excellent Benign Signal
+512GB10085,dataset_clear_style,Unknown,Benign_Only,1042533,0,1042533,690516,✅ PASS,Excellent Benign Signal
+512GB10087,dataset_clear_style,Unknown,Benign_Only,2146861,0,2146861,1218445,✅ PASS,Excellent Benign Signal
+512GB10093,dataset_clear_style,Unknown,Benign_Only,927171,0,927171,531956,✅ PASS,Excellent Benign Signal
+512GB10134,dataset_clear_style,Unknown,Benign_Only,1231988,0,1231988,814514,✅ PASS,Excellent Benign Signal
+512GB10139,dataset_clear_style,Unknown,Benign_Only,2551552,0,2551552,1549105,✅ PASS,Excellent Benign Signal
+512GB10217,dataset_clear_style,Unknown,Benign_Only,1220523,0,1220523,867373,✅ PASS,Excellent Benign Signal
+512GB10292,dataset_clear_style,Unknown,Benign_Only,1254446,0,1254446,825671,✅ PASS,Excellent Benign Signal
+512GB10339,dataset_clear_style,Unknown,Benign_Only,1253255,0,1253255,854719,✅ PASS,Excellent Benign Signal
+512GB10375,dataset_clear_style,Unknown,Benign_Only,1128092,0,1128092,762006,✅ PASS,Excellent Benign Signal
+512GB10396,dataset_clear_style,Unknown,Benign_Only,1192151,0,1192151,855775,✅ PASS,Excellent Benign Signal
+512GB10397,dataset_clear_style,Unknown,Benign_Only,1572941,0,1572941,1149901,✅ PASS,Excellent Benign Signal
+512GB10407,dataset_clear_style,Unknown,Benign_Only,1045490,0,1045490,745610,✅ PASS,Excellent Benign Signal
+512GB10430,dataset_clear_style,Unknown,Benign_Only,1274142,0,1274142,873312,✅ PASS,Excellent Benign Signal
+512GB10436,dataset_clear_style,Unknown,Benign_Only,1107371,0,1107371,882051,✅ PASS,Excellent Benign Signal
+512GB10471,dataset_clear_style,Unknown,Benign_Only,801244,0,801244,442881,✅ PASS,Excellent Benign Signal
+512GB10518,dataset_clear_style,Unknown,Benign_Only,509396,0,509396,324119,✅ PASS,Excellent Benign Signal
+512GB10525,dataset_clear_style,Unknown,Benign_Only,1100430,0,1100430,731234,✅ PASS,Excellent Benign Signal
+512GB10565,dataset_clear_style,Unknown,Benign_Only,1288230,0,1288230,923435,✅ PASS,Excellent Benign Signal
+512GB10571,dataset_clear_style,Unknown,Benign_Only,405922,0,405922,322837,✅ PASS,Excellent Benign Signal
+512GB10581,dataset_clear_style,Unknown,Benign_Only,2105205,0,2105205,1191925,✅ PASS,Excellent Benign Signal
+512GB10617,dataset_clear_style,Unknown,Benign_Only,1754164,0,1754164,1183643,✅ PASS,Excellent Benign Signal
+512GB10748,dataset_clear_style,Unknown,Benign_Only,1360911,0,1360911,951935,✅ PASS,Excellent Benign Signal
+512GB10749,dataset_clear_style,Unknown,Benign_Only,1513128,0,1513128,1013854,✅ PASS,Excellent Benign Signal
+512GB10821,dataset_clear_style,Unknown,Benign_Only,1164199,0,1164199,813459,✅ PASS,Excellent Benign Signal
+512GB10829,dataset_clear_style,Unknown,Benign_Only,802986,0,802986,507589,✅ PASS,Excellent Benign Signal
+512GB10849,dataset_clear_style,Unknown,Benign_Only,1049376,0,1049376,643208,✅ PASS,Excellent Benign Signal
+512GB10881,dataset_clear_style,Unknown,Benign_Only,1334033,0,1334033,1004377,✅ PASS,Excellent Benign Signal
+512GB10928,dataset_clear_style,Unknown,Benign_Only,1677088,0,1677088,1320515,✅ PASS,Excellent Benign Signal
+512GB10936,dataset_clear_style,Unknown,Benign_Only,1848774,0,1848774,1319383,✅ PASS,Excellent Benign Signal
+512GB10970,dataset_clear_style,Unknown,Benign_Only,1106929,0,1106929,802761,✅ PASS,Excellent Benign Signal
+512GB11026,dataset_clear_style,Unknown,Benign_Only,952446,0,952446,810711,✅ PASS,Excellent Benign Signal
+512GB11027,dataset_clear_style,Unknown,Benign_Only,2020036,0,2020036,1571109,✅ PASS,Excellent Benign Signal
+512GB11086,dataset_clear_style,Unknown,Benign_Only,791700,0,791700,534455,✅ PASS,Excellent Benign Signal
+512GB11087,dataset_clear_style,Unknown,Benign_Only,779525,0,779525,477185,✅ PASS,Excellent Benign Signal
+512GB11094,dataset_clear_style,Unknown,Benign_Only,881599,0,881599,570557,✅ PASS,Excellent Benign Signal
+512GB11186,dataset_clear_style,Unknown,Benign_Only,553522,0,553522,530537,✅ PASS,Excellent Benign Signal
+512GB11247,dataset_clear_style,Unknown,Benign_Only,1140475,0,1140475,823210,✅ PASS,Excellent Benign Signal
+512GB11249,dataset_clear_style,Unknown,Benign_Only,824014,0,824014,480671,✅ PASS,Excellent Benign Signal
+512GB11363,dataset_clear_style,Unknown,Benign_Only,222218,0,222218,200225,✅ PASS,Excellent Benign Signal
+512GB11480,dataset_clear_style,Unknown,Benign_Only,736405,0,736405,431943,✅ PASS,Excellent Benign Signal
+512GB11988,dataset_clear_style,Unknown,Benign_Only,551629,0,551629,490204,✅ PASS,Excellent Benign Signal
+512GB12056,dataset_clear_style,Unknown,Benign_Only,2176248,0,2176248,1656899,✅ PASS,Excellent Benign Signal
+512GB12062,dataset_clear_style,Unknown,Benign_Only,1028906,0,1028906,629303,✅ PASS,Excellent Benign Signal
+512GB12107,dataset_clear_style,Unknown,Benign_Only,997349,0,997349,696788,✅ PASS,Excellent Benign Signal
+512GB12131,dataset_clear_style,Unknown,Benign_Only,1531247,0,1531247,1055773,✅ PASS,Excellent Benign Signal
+512GB12133,dataset_clear_style,Unknown,Benign_Only,1077699,0,1077699,800645,✅ PASS,Excellent Benign Signal
+512GB12173,dataset_clear_style,Unknown,Benign_Only,1225482,0,1225482,918511,✅ PASS,Excellent Benign Signal
+512GB12189,dataset_clear_style,Unknown,Benign_Only,1015595,0,1015595,966322,✅ PASS,Excellent Benign Signal
+512GB12234,dataset_clear_style,Unknown,Benign_Only,930558,0,930558,602744,✅ PASS,Excellent Benign Signal
+512GB12261,dataset_clear_style,Unknown,Benign_Only,585969,0,585969,499561,✅ PASS,Excellent Benign Signal
+512GB12301,dataset_clear_style,Unknown,Benign_Only,798063,0,798063,454703,✅ PASS,Excellent Benign Signal
+512GB12396,dataset_clear_style,Unknown,Benign_Only,2408757,0,2408757,1328013,✅ PASS,Excellent Benign Signal
+512GB12439,dataset_clear_style,Unknown,Benign_Only,1026946,0,1026946,655064,✅ PASS,Excellent Benign Signal
+512GB12602,dataset_clear_style,Unknown,Benign_Only,812089,0,812089,453506,✅ PASS,Excellent Benign Signal
+512GB12609,dataset_clear_style,Unknown,Benign_Only,1194883,0,1194883,676020,✅ PASS,Excellent Benign Signal
+512GB12634,dataset_clear_style,Unknown,Benign_Only,1242816,0,1242816,947123,✅ PASS,Excellent Benign Signal
+512GB12717,dataset_clear_style,Unknown,Benign_Only,903557,0,903557,544787,✅ PASS,Excellent Benign Signal
+512GB12722,dataset_clear_style,Unknown,Benign_Only,969080,0,969080,605310,✅ PASS,Excellent Benign Signal
+512GB12725,dataset_clear_style,Unknown,Benign_Only,1086983,0,1086983,716713,✅ PASS,Excellent Benign Signal
+512GB12736,dataset_clear_style,Unknown,Benign_Only,881386,0,881386,619717,✅ PASS,Excellent Benign Signal
+512GB12742,dataset_clear_style,Unknown,Benign_Only,854780,0,854780,650237,✅ PASS,Excellent Benign Signal
+512GB12793,dataset_clear_style,Unknown,Benign_Only,1184506,0,1184506,837797,✅ PASS,Excellent Benign Signal
+512GB12811,dataset_clear_style,Unknown,Benign_Only,716626,0,716626,640696,✅ PASS,Excellent Benign Signal
+512GB13088,dataset_clear_style,Unknown,Benign_Only,1378083,0,1378083,959025,✅ PASS,Excellent Benign Signal
+512GB13147,dataset_clear_style,Unknown,Benign_Only,685469,0,685469,344570,✅ PASS,Excellent Benign Signal
+512GB13182,dataset_clear_style,Unknown,Benign_Only,820804,0,820804,456061,✅ PASS,Excellent Benign Signal
+512GB13308,dataset_clear_style,Unknown,Benign_Only,1001798,0,1001798,573609,✅ PASS,Excellent Benign Signal
+512GB13319,dataset_clear_style,Unknown,Benign_Only,634461,0,634461,538099,✅ PASS,Excellent Benign Signal
+512GB13321,dataset_clear_style,Unknown,Benign_Only,746474,0,746474,433168,✅ PASS,Excellent Benign Signal
+512GB13346,dataset_clear_style,Unknown,Benign_Only,1000628,0,1000628,574392,✅ PASS,Excellent Benign Signal
+512GB13402,dataset_clear_style,Unknown,Benign_Only,1001613,0,1001613,710007,✅ PASS,Excellent Benign Signal
+512GB13407,dataset_clear_style,Unknown,Benign_Only,1847901,0,1847901,1484277,✅ PASS,Excellent Benign Signal
+512GB13412,dataset_clear_style,Unknown,Benign_Only,797525,0,797525,519668,✅ PASS,Excellent Benign Signal
+512GB13432,dataset_clear_style,Unknown,Benign_Only,499538,0,499538,307642,✅ PASS,Excellent Benign Signal
+512GB13444,dataset_clear_style,Unknown,Benign_Only,642834,0,642834,352835,✅ PASS,Excellent Benign Signal
+512GB14586,dataset_clear_style,Unknown,Benign_Only,1433444,0,1433444,1090060,✅ PASS,Excellent Benign Signal
+512GB14609,dataset_clear_style,Unknown,Benign_Only,1120682,0,1120682,816696,✅ PASS,Excellent Benign Signal
+512GB14653,dataset_clear_style,Unknown,Benign_Only,975374,0,975374,701250,✅ PASS,Excellent Benign Signal
+512GB14683,dataset_clear_style,Unknown,Benign_Only,830419,0,830419,526593,✅ PASS,Excellent Benign Signal
+512GB14691,dataset_clear_style,Unknown,Benign_Only,839100,0,839100,753098,✅ PASS,Excellent Benign Signal
+512GB14702,dataset_clear_style,Unknown,Benign_Only,1180660,0,1180660,826246,✅ PASS,Excellent Benign Signal
+512GB14720,dataset_clear_style,Unknown,Benign_Only,427869,0,427869,342491,✅ PASS,Excellent Benign Signal
+512GB14724,dataset_clear_style,Unknown,Benign_Only,917343,0,917343,557266,✅ PASS,Excellent Benign Signal
+512GB14737,dataset_clear_style,Unknown,Benign_Only,1262052,0,1262052,890292,✅ PASS,Excellent Benign Signal
+512GB14754,dataset_clear_style,Unknown,Benign_Only,1053048,0,1053048,677189,✅ PASS,Excellent Benign Signal
+512GB14772,dataset_clear_style,Unknown,Benign_Only,1157606,0,1157606,669631,✅ PASS,Excellent Benign Signal
+512GB14773,dataset_clear_style,Unknown,Benign_Only,1650576,0,1650576,1179882,✅ PASS,Excellent Benign Signal
+512GB14807,dataset_clear_style,Unknown,Benign_Only,718376,0,718376,427477,✅ PASS,Excellent Benign Signal
+512GB14891,dataset_clear_style,Unknown,Benign_Only,1407635,0,1407635,1133764,✅ PASS,Excellent Benign Signal
+512GB14925,dataset_clear_style,Unknown,Benign_Only,1249943,0,1249943,940516,✅ PASS,Excellent Benign Signal
+512GB14974,dataset_clear_style,Unknown,Benign_Only,1153336,0,1153336,848587,✅ PASS,Excellent Benign Signal
+512GB14997,dataset_clear_style,Unknown,Benign_Only,1045485,0,1045485,670255,✅ PASS,Excellent Benign Signal
+512GB15009,dataset_clear_style,Unknown,Benign_Only,871517,0,871517,730992,✅ PASS,Excellent Benign Signal
+512GB15013,dataset_clear_style,Unknown,Benign_Only,926292,0,926292,552240,✅ PASS,Excellent Benign Signal
+512GB15063,dataset_clear_style,Unknown,Benign_Only,1170428,0,1170428,913761,✅ PASS,Excellent Benign Signal
+512GB15110,dataset_clear_style,Unknown,Benign_Only,1164322,0,1164322,837019,✅ PASS,Excellent Benign Signal
+512GB15147,dataset_clear_style,Unknown,Benign_Only,1773652,0,1773652,1228121,✅ PASS,Excellent Benign Signal
+512GB15161,dataset_clear_style,Unknown,Benign_Only,1203297,0,1203297,891262,✅ PASS,Excellent Benign Signal
+512GB15187,dataset_clear_style,Unknown,Benign_Only,825908,0,825908,506440,✅ PASS,Excellent Benign Signal
+512GB15205,dataset_clear_style,Unknown,Benign_Only,211242,0,211242,193369,✅ PASS,Excellent Benign Signal
+512GB15207,dataset_clear_style,Unknown,Benign_Only,1076769,0,1076769,768161,✅ PASS,Excellent Benign Signal
+512GB15231,dataset_clear_style,Unknown,Benign_Only,1128843,0,1128843,840093,✅ PASS,Excellent Benign Signal
+512GB15232,dataset_clear_style,Unknown,Benign_Only,1056853,0,1056853,747753,✅ PASS,Excellent Benign Signal
+512GB15247,dataset_clear_style,Unknown,Benign_Only,1607234,0,1607234,1213734,✅ PASS,Excellent Benign Signal
+512GB15285,dataset_clear_style,Unknown,Benign_Only,809249,0,809249,465961,✅ PASS,Excellent Benign Signal
+512GB15298,dataset_clear_style,Unknown,Benign_Only,1905517,0,1905517,1463915,✅ PASS,Excellent Benign Signal
+512GB15312,dataset_clear_style,Unknown,Benign_Only,1158915,0,1158915,849494,✅ PASS,Excellent Benign Signal
+512GB15326,dataset_clear_style,Unknown,Benign_Only,670560,0,670560,323396,✅ PASS,Excellent Benign Signal
+512GB15359,dataset_clear_style,Unknown,Benign_Only,1335791,0,1335791,895589,✅ PASS,Excellent Benign Signal
+512GB15365,dataset_clear_style,Unknown,Benign_Only,825092,0,825092,436652,✅ PASS,Excellent Benign Signal
+512GB15387,dataset_clear_style,Unknown,Benign_Only,1255921,0,1255921,897777,✅ PASS,Excellent Benign Signal
+512GB15401,dataset_clear_style,Unknown,Benign_Only,777684,0,777684,388614,✅ PASS,Excellent Benign Signal
+512GB15434,dataset_clear_style,Unknown,Benign_Only,1377757,0,1377757,940358,✅ PASS,Excellent Benign Signal
+512GB15435,dataset_clear_style,Unknown,Benign_Only,1474059,0,1474059,842160,✅ PASS,Excellent Benign Signal
+512GB15444,dataset_clear_style,Unknown,Benign_Only,986129,0,986129,524124,✅ PASS,Excellent Benign Signal
+512GB15449,dataset_clear_style,Unknown,Benign_Only,814991,0,814991,450210,✅ PASS,Excellent Benign Signal
+512GB15450,dataset_clear_style,Unknown,Benign_Only,620376,0,620376,429337,✅ PASS,Excellent Benign Signal
+512GB15465,dataset_clear_style,Unknown,Benign_Only,1111025,0,1111025,606501,✅ PASS,Excellent Benign Signal
+512GB15471,dataset_clear_style,Unknown,Benign_Only,1365124,0,1365124,907400,✅ PASS,Excellent Benign Signal
+512GB15504,dataset_clear_style,Unknown,Benign_Only,1794488,0,1794488,1171560,✅ PASS,Excellent Benign Signal
+512GB15553,dataset_clear_style,Unknown,Benign_Only,626082,0,626082,528886,✅ PASS,Excellent Benign Signal
+512GB15576,dataset_clear_style,Unknown,Benign_Only,452375,0,452375,291659,✅ PASS,Excellent Benign Signal
+512GB15578,dataset_clear_style,Unknown,Benign_Only,899058,0,899058,453132,✅ PASS,Excellent Benign Signal
+512GB15587,dataset_clear_style,Unknown,Benign_Only,929103,0,929103,676324,✅ PASS,Excellent Benign Signal
+512GB15593,dataset_clear_style,Unknown,Benign_Only,873493,0,873493,512082,✅ PASS,Excellent Benign Signal
+RUN_BlackBasta_Set1_000029,dataset_malware_collection,RW,BlackBasta,7453849,7374559,79290,7453783,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set1_074629,dataset_malware_collection,RW,BlackBasta,20146192,19672588,473604,20146190,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set1_133719,dataset_malware_collection,RW,BlackBasta,4974034,4880103,93931,4974033,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set2_140139,dataset_malware_collection,RW,BlackBasta,5040533,4959384,81149,5040533,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set3_142512,dataset_malware_collection,RW,BlackBasta,4395613,4336404,59209,4395579,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set4_144811,dataset_malware_collection,RW,BlackBasta,2045112,2009634,35478,2045112,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set5_151808,dataset_malware_collection,RW,BlackBasta,3089346,3056236,33110,3089346,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set1_213556,dataset_malware_collection,RW,HelloKitty,616980,304451,312529,616911,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set1_220926,dataset_malware_collection,RW,HelloKitty,553424,259505,293919,553360,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set2_222037,dataset_malware_collection,RW,HelloKitty,373708,194971,178737,373691,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set3_223124,dataset_malware_collection,RW,HelloKitty,364591,182251,182340,364546,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set5_225434,dataset_malware_collection,RW,HelloKitty,387343,197477,189866,387275,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set1_120819,dataset_malware_collection,RW,IceFire,1697038,272567,1424471,1696960,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set1_182048,dataset_malware_collection,RW,IceFire,4116982,917834,3199148,0,⚠️ LOW_SIGNAL,Malware didn't encrypt target directory
+RUN_IceFire_Set2_121937,dataset_malware_collection,RW,IceFire,2490519,526723,1963796,2490441,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set3_122857,dataset_malware_collection,RW,IceFire,2367208,433110,1934098,2367074,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set4_123856,dataset_malware_collection,RW,IceFire,2556821,533207,2023614,2556735,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set5_124755,dataset_malware_collection,RW,IceFire,2110958,461534,1649424,2110796,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Akira_Set3_022330,dataset_malware_collection,Mixed Workload,Akira,345421,8592,336829,12408,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Akira_Set4_023236,dataset_malware_collection,Mixed Workload,Akira,354040,12412,341628,27858,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set1_041338,dataset_malware_collection,Mixed Workload,HelloKitty,467908,236643,231265,229511,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set1_063101,dataset_malware_collection,Mixed Workload,HelloKitty,378208,232997,145211,226223,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set2_025148,dataset_malware_collection,Mixed Workload,HelloKitty,319275,168390,150885,164074,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set2_050844,dataset_malware_collection,Mixed Workload,HelloKitty,300650,163642,137008,159503,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set3_034547,dataset_malware_collection,Mixed Workload,HelloKitty,308898,177565,131333,172931,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set3_060351,dataset_malware_collection,Mixed Workload,HelloKitty,379470,174766,204704,169939,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set4_044204,dataset_malware_collection,Mixed Workload,HelloKitty,381102,216674,164428,215458,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set4_065837,dataset_malware_collection,Mixed Workload,HelloKitty,441709,234193,207516,231240,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set5_031929,dataset_malware_collection,Mixed Workload,HelloKitty,273908,179392,94516,171558,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set5_053703,dataset_malware_collection,Mixed Workload,HelloKitty,423215,188692,234523,180551,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set1_024326,dataset_malware_collection,Unknown,Unknown,0,0,0,0,❌ FAIL,Missing recording parquet file
+RUN_MIXED_IceFire_Set1_050033,dataset_malware_collection,Mixed Workload,IceFire,504559,275986,228573,274045,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set1_071714,dataset_malware_collection,Mixed Workload,IceFire,585847,204006,381841,188552,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set1_115516,dataset_malware_collection,Mixed Workload,IceFire,919630,572008,347622,504077,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set1_230059,dataset_malware_collection,Mixed Workload,IceFire,1134302,883910,250392,777987,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set2_033728,dataset_malware_collection,Mixed Workload,IceFire,471746,244600,227146,225423,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set2_055500,dataset_malware_collection,Mixed Workload,IceFire,508367,343385,164982,142893,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set2_121155,dataset_malware_collection,Mixed Workload,IceFire,1205247,835392,369855,773087,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set3_043330,dataset_malware_collection,Mixed Workload,IceFire,642920,224161,418759,200205,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set3_065014,dataset_malware_collection,Mixed Workload,IceFire,445648,212137,233511,218090,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set3_122630,dataset_malware_collection,Mixed Workload,IceFire,1221244,975694,245550,718253,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set4_031112,dataset_malware_collection,Mixed Workload,IceFire,582487,374984,207503,187573,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set4_052832,dataset_malware_collection,Mixed Workload,IceFire,593249,232555,360694,216100,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set4_124051,dataset_malware_collection,Mixed Workload,IceFire,1418694,674092,744602,605152,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set5_000516,dataset_malware_collection,Mixed Workload,IceFire,1192141,932258,259883,839036,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set5_040539,dataset_malware_collection,Mixed Workload,IceFire,664541,297701,366840,270819,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set5_062317,dataset_malware_collection,Mixed Workload,IceFire,575930,361680,214250,334788,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set5_125649,dataset_malware_collection,Mixed Workload,IceFire,453465,203961,249504,0,⚠️ LOW_SIGNAL,Malware didn't encrypt target directory
+RUN_MIXED_RansomEXX_Set1_032902,dataset_malware_collection,Mixed Workload,RansomEXX,363925,65463,298462,67001,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set1_054627,dataset_malware_collection,Mixed Workload,RansomEXX,382238,66531,315707,68125,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set2_042429,dataset_malware_collection,Mixed Workload,RansomEXX,426891,234413,192478,235884,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set2_064122,dataset_malware_collection,Mixed Workload,RansomEXX,437302,244919,192383,245730,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set3_030220,dataset_malware_collection,Mixed Workload,RansomEXX,439892,263670,176222,229828,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set3_051910,dataset_malware_collection,Mixed Workload,RansomEXX,463764,281195,182569,241340,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set4_035628,dataset_malware_collection,Mixed Workload,RansomEXX,367786,160210,207576,172235,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set4_061418,dataset_malware_collection,Mixed Workload,RansomEXX,362605,150842,211763,162567,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set5_045256,dataset_malware_collection,Mixed Workload,RansomEXX,459476,46029,413447,46029,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set5_070929,dataset_malware_collection,Mixed Workload,RansomEXX,233075,43737,189338,43737,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set2_005350,dataset_malware_collection,RW,Monti,466674,221151,245523,466628,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set3_011217,dataset_malware_collection,RW,Monti,254772,52630,202142,254726,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set4_012319,dataset_malware_collection,RW,Monti,513688,256553,257135,513642,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set5_013426,dataset_malware_collection,RW,Monti,208368,20217,188151,208254,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set1_003302,dataset_malware_collection,RW,RansomEXX,324233,74734,249499,324159,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set1_233223,dataset_malware_collection,RW,RansomEXX,257063,68372,188691,256995,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set2_004127,dataset_malware_collection,RW,RansomEXX,563527,339633,223894,563481,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set3_005005,dataset_malware_collection,RW,RansomEXX,643521,402109,241412,643452,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set3_234903,dataset_malware_collection,RW,RansomEXX,625742,384260,241482,625696,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set4_005845,dataset_malware_collection,RW,RansomEXX,506739,293282,213457,506693,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set4_235740,dataset_malware_collection,RW,RansomEXX,492329,291365,200964,492328,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set5_010720,dataset_malware_collection,RW,RansomEXX,215712,43659,172053,215666,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set1_195618,dataset_malware_collection,RW,Sodinokibi,278210,194574,83636,102899,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set2_200449,dataset_malware_collection,RW,Sodinokibi,964285,865017,99268,461308,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set3_201353,dataset_malware_collection,RW,Sodinokibi,1007319,911200,96119,457947,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set4_202256,dataset_malware_collection,RW,Sodinokibi,936265,849479,86786,441987,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set5_203152,dataset_malware_collection,RW,Sodinokibi,109821,24588,85233,14802,✅ PASS,Strong Malware & Background Signal

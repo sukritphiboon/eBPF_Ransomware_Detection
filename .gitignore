@@ -27,6 +27,9 @@ env/
 venv/
 ENV/
 .vscode/
+dataset_malware_collection/
+dataset_final_for_ai/
+dataset_clear_style/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints
@@ -34,3 +37,5 @@ ENV/
 #googledrive
 *.tmp.driveupload
 .tmp.driveupload
+
+

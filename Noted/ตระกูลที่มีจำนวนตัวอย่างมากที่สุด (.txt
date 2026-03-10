@@ -1,0 +1,29 @@
+ตระกูลที่มีจำนวนตัวอย่างมากที่สุด (Top families):
+• Sodinokibi (14 variants)
+• LockBit (9 variants)
+• BlackMatter (8 variants)
+• Hive, Thanos (ตระกูลละ 7 variants)
+• AvosLocker (6 variants)
+ตระกูลที่มี 3-5 ตัวอย่าง:
+• Maze, BlackBasta, TimeTime, Babuk
+• Mespinoza, RagnarLocker, GlobeImposter
+• Play, Karma, Lorenz, Diavol
+ตระกูลที่มี 2 ตัวอย่าง:
+• Sugar, WannaCry, MedusaLocker, Royal, ViceSociety, Stop, Cuba, Rook, Conti, BianLian
+ตระกูลที่มี 1 ตัวอย่าง:
+• Neshta, CryLock, Zeppelin, Ransomware.Makop, Alkhal, Clop, LIKEAHORSE, Teslarvng, ATOMSILO, Ransomware.Koxic, Phobos, RansomEXX, RanzyLocker, Nefilim, MRAC, Intercobros, HelloXD, DECAF, MountLocker, BlackOut, Cerber, DarkSide
+
+
+
+Machinelearning-poweredtraffic processing in commodity hardware with eBPF
+
+NapierOne: A modern mixed file data set alternative to Govdocs1
+
+Detecting Ransomware Despite I/O Overhead: A Practical Multi-Staged Approach
+
+
+Detecting Cryptojacking Containers Using eBPF-Based Security Runtime and Machine Learning
+
+Collecting data using eBPF tools for detecting the existence of Malicious Network Attacks Using Machine Learning, in a Micro-service Based Application with a Containerized Environment 
+
+Ransomware Detection in Linux Systems Using  eBPF and AI for Dynamic Analysis

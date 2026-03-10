@@ -4,6 +4,7 @@ venv/
 __pycache__/
 *.py[cod]
 
+
 # Distribution / packaging
 build/
 develop-eggs/
@@ -29,3 +30,6 @@ ENV/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints
+
+#googledrive
+*.tmp.driveupload
