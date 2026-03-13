@@ -226,13 +226,13 @@ def process_event(cpu, data, size):
     if not rel_path: return
     
     if "nvme" in disk_name:
-        full_path = f"/media/sukrit/512GB/{rel_path}"
+        full_path = f"/media/nattatiya/512GB/{rel_path}"
     else:
         full_path = f"/{rel_path}"
     
     # -------------------------------------------------------------
     # [PRODUCTION FILTERING: ควบคุม Noise ให้พอดีกับการเทรน AI]
-    is_target_disk = "/media/sukrit/512GB" in full_path
+    is_target_disk = "/media/nattatiya/512GB" in full_path
     if not is_target_disk:
         # ตัดขยะจาก OS ล้วนๆ แต่ปล่อยบางส่วนให้เป็น Noise ธรรมชาติ
         if full_path.startswith('/tmp') or full_path.startswith('/proc') or full_path.startswith('/sys'):

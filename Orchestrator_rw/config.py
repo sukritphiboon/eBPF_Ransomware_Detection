@@ -39,7 +39,7 @@ DISCORD_WEBHOOK_URL = ""
 LINE_NOTIFY_TOKEN = ""    
 
 # [NEW] โหมดดีบัก: ตั้งเป็น True เพื่อแสดงคำสั่ง SSH ทั้งหมดที่รันใน VM
-DEBUG_SSH_COMMANDS = True
+DEBUG_SSH_COMMANDS = False
 
 ACTION_TO_OPCODE = {
     'WRITE': 1, 'READ': 2, 'OPEN': 3, 'RENAME': 5, 
