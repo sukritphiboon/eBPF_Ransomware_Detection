@@ -46,7 +46,10 @@ def process_single_file(file):
 
         return {
             "success": True,
+<<<<<<< HEAD
             "file": file,
+=======
+>>>>>>> 71bc07b922838001407923f0bb1fbc88b81a0e6b
             "file_size": file_size,
             "total_events": current_len,
             "num_columns": num_cols,
@@ -96,7 +99,10 @@ def summarize_data(save_csv=False):
     type_stats = {}    # { 'TypeName': {'runs': 0, 'total_events': 0, 'malware_events': 0} }
     family_stats = {}  # { 'FamilyName': {'runs': 0, 'total_events': 0, 'malware_events': 0} }
     combined_stats = {} # { (Type, Family): {'runs': 0, 'total_events': 0, 'malware_events': 0} }
+<<<<<<< HEAD
     zero_malware_files = [] # เก็บรายชื่อไฟล์ที่ไม่มี Label 1
+=======
+>>>>>>> 71bc07b922838001407923f0bb1fbc88b81a0e6b
     
     # ใช้ Multiprocessing Pool ในการประมวลผล
     # maxtasksperchild=1 จะสั่งให้ Process ลูกเกิดใหม่ทุกครั้งหลังจบ 1 งาน เพื่อคืน RAM ให้ระบบ 100%
@@ -118,9 +124,12 @@ def summarize_data(save_csv=False):
         opcode_counts.update(res["opcode_counts"])
         missing_counts.update(res["missing_counts"])
         
+<<<<<<< HEAD
         if res["malware_events"] == 0:
             zero_malware_files.append((res["file"], res["workload_type"], res["family"]))
 
+=======
+>>>>>>> 71bc07b922838001407923f0bb1fbc88b81a0e6b
         update_nested_stats(type_stats, res["workload_type"], 1, res["total_events"], res["malware_events"])
         update_nested_stats(family_stats, res["family"], 1, res["total_events"], res["malware_events"])
         update_nested_stats(combined_stats, (res["workload_type"], res["family"]), 1, res["total_events"], res["malware_events"])
@@ -175,6 +184,7 @@ def summarize_data(save_csv=False):
             
     if not has_missing:
         print("   ✅ ข้อมูลสมบูรณ์ดี ไม่มี Missing Values")
+<<<<<<< HEAD
         
     print("\n📌 การตรวจสอบ Label 1 (Malware Events):")
     if not zero_malware_files:
@@ -184,6 +194,8 @@ def summarize_data(save_csv=False):
         for filepath, w_type, fam in zero_malware_files:
             folder_name = os.path.basename(os.path.dirname(filepath))
             print(f"      - {folder_name} (Family: {fam}, Type: {w_type})")
+=======
+>>>>>>> 71bc07b922838001407923f0bb1fbc88b81a0e6b
 
     # --- ส่วนที่เพิ่ม: บันทึกเป็น CSV แยกตามหัวข้อ ---
     if save_csv:

@@ -16,12 +16,12 @@ import gc
 # ==========================================
 # ⚙️ CONFIGURATION (การตั้งค่า Hyperparameters)
 # ==========================================
-DATA_DIR = "./dataset_final_for_ai"  # พาธของ Dataset 
+DATA_DIR = "./dataset_final_for_ai"  
 MODEL_SAVE_PATH = "best_ulstm_ransomware_model.pth"
 
 # Hyperparameters
 SEQ_LEN = 50          
-BATCH_SIZE = 512      # ปรับเพิ่มได้ถ้า GPU VRAM เหลือ (ช่วยให้รันเร็วขึ้น)
+BATCH_SIZE = 512      
 EPOCHS = 10           
 LEARNING_RATE = 0.001 
 HIDDEN_SIZE = 64      
@@ -41,23 +41,33 @@ class RansomwareSequenceDataset(Dataset):
         
         for f in tqdm(file_list, desc="Building Sequences"):
             try:
-                df = pd.read_parquet(f, columns=['Process ID', 'OpCode', 'Size (Bytes)', 'Is_Document', 'Is_SystemFile', 'Label'])
+                # [FIXED 1] โหลดเฉพาะคอลัมน์ที่มีอยู่จริงในไฟล์ข้อมูลดิบ 
+                df = pd.read_parquet(f, columns=['Timestamp', 'Process ID', 'OpCode', 'Size (Bytes)', 'Path Name', 'Label'])
                 if df.empty: continue
                 
-                # Downcast เพื่อประหยัด RAM ขั้นสุด
-                df['Size (Bytes)'] = np.log1p(df['Size (Bytes)'].fillna(0).values).astype(np.float32)
-                df['OpCode'] = df['OpCode'].astype(np.float32)
-                df['Is_Document'] = df['Is_Document'].astype(np.float32)
-                df['Is_SystemFile'] = df['Is_SystemFile'].astype(np.float32)
+                # [FIXED 2] Feature Engineering แบบคำนวณสด (On-the-fly)
+                # จัดเรียงเพื่อหาค่าความห่างของเวลา (Time Delta)
+                df = df.sort_values(by=['Process ID', 'Timestamp'])
+                df['Time_Delta'] = df.groupby('Process ID')['Timestamp'].diff().fillna(0.0).astype(np.float32)
+                
+                # สกัดฟีเจอร์จาก Path Name
+                df['Path Name'] = df['Path Name'].fillna('')
+                df['Path_Depth'] = df['Path Name'].str.count('/').astype(np.float32)
+                df['Ext_Length'] = df['Path Name'].apply(lambda x: len(os.path.splitext(str(x))[1])).astype(np.float32)
+                
+                # ปรับ Scale และ Type เพื่อลด RAM
+                df['Size_Log'] = np.log1p(df['Size (Bytes)'].fillna(0).values).astype(np.float32)
+                # ป้องกัน OpCode เกิน 14 (เพื่อไม่ให้ Embedding Layer Error)
+                df['OpCode'] = df['OpCode'].clip(lower=0, upper=14).astype(np.float32)
                 
                 grouped = df.groupby('Process ID')
                 for _, group in grouped:
-                    events = group[['OpCode', 'Size (Bytes)', 'Is_Document', 'Is_SystemFile']].values
+                    # รวม 5 ฟีเจอร์: [OpCode, Time_Delta, Size_Log, Path_Depth, Ext_Length]
+                    events = group[['OpCode', 'Time_Delta', 'Size_Log', 'Path_Depth', 'Ext_Length']].values
                     lbls = group['Label'].values
                     
                     for i in range(0, len(events) - self.seq_len + 1, self.seq_len // 2):
                         seq = events[i : i + self.seq_len]
-                        # เปลี่ยนจาก sum() > 0 เป็น max() == 1 เพื่อความเร็วในการประมวลผล
                         seq_label = 1.0 if lbls[i : i + self.seq_len].max() > 0 else 0.0
                         
                         self.sequences.append(seq)
@@ -68,7 +78,6 @@ class RansomwareSequenceDataset(Dataset):
             except Exception as e:
                 print(f"⚠️ ไม่สามารถอ่านไฟล์ {os.path.basename(f)} ได้: {e}")
 
-        # แปลงเป็น PyTorch Tensors (บังคับ dtype เพื่อลด Memory)
         self.sequences = torch.tensor(np.array(self.sequences, dtype=np.float32))
         self.labels = torch.tensor(np.array(self.labels, dtype=np.float32))
         
@@ -87,13 +96,11 @@ class RansomwareSequenceDataset(Dataset):
 # 🧠 MODEL ARCHITECTURE
 # ==========================================
 class uLSTMClassifier(nn.Module):
-    def __init__(self, continuous_size=3, num_opcodes=15, embed_dim=8, hidden_size=64, num_layers=1):
+    # [FIXED] continuous_size เปลี่ยนเป็น 4 (Time_Delta, Size_Log, Path_Depth, Ext_Length)
+    def __init__(self, continuous_size=4, num_opcodes=15, embed_dim=8, hidden_size=64, num_layers=1):
         super(uLSTMClassifier, self).__init__()
         
-        # [NEW] ชั้น Embedding สำหรับแปลงหมวดหมู่ OpCode เป็น Vector
         self.opcode_emb = nn.Embedding(num_embeddings=num_opcodes, embedding_dim=embed_dim)
-        
-        # ขนาด Input ใหม่ที่รวม Vector ของ OpCode กับฟีเจอร์ตัวเลข 3 ตัวเข้าด้วยกัน
         lstm_input_size = embed_dim + continuous_size
         
         self.lstm = nn.LSTM(input_size=lstm_input_size, 
@@ -108,14 +115,10 @@ class uLSTMClassifier(nn.Module):
         self.fc2 = nn.Linear(32, 1)
 
     def forward(self, x):
-        # x มี shape: (batch_size, seq_len, 4)
-        # แยกเอา OpCode (index 0) ออกมาทำ Embedding
         opcodes = x[:, :, 0].long()
-        continuous_features = x[:, :, 1:] # Size_Log, Is_Doc, Is_Sys
+        continuous_features = x[:, :, 1:] 
         
         emb = self.opcode_emb(opcodes)
-        
-        # นำมาต่อกันใหม่ (Concatenate) ในมิติสุดท้าย
         lstm_in = torch.cat([emb, continuous_features], dim=-1)
         
         lstm_out, _ = self.lstm(lstm_in)
@@ -126,14 +129,14 @@ class uLSTMClassifier(nn.Module):
         out = self.dropout(out)
         out = self.fc2(out)
         
-        # [FIXED] ระบุ dim=-1 ป้องกันโปรแกรมแครชเมื่อ Batch สุดท้ายเหลือ 1 แถว
         return out.squeeze(-1)
 
 # ==========================================
 # 🚀 MAIN TRAINING LOOP
 # ==========================================
 def train_model():
-    all_files = glob.glob(os.path.join(DATA_DIR, "**", "*.parquet"), recursive=True)
+    # [FIXED 3] เปลี่ยนเงื่อนไขการหาไฟล์ ให้อ่านเฉพาะไฟล์ที่ขึ้นต้นด้วย recording
+    all_files = glob.glob(os.path.join(DATASET_DIR, "**", "recording*.parquet"), recursive=True)
     if not all_files:
         print("❌ ไม่พบไฟล์ข้อมูล กรุณาตรวจสอบ DATA_DIR")
         return
@@ -145,7 +148,6 @@ def train_model():
     
     if len(train_dataset) == 0:
         print("\n❌ ยกเลิกการเทรน: ไม่พบข้อมูล Sequence ใน Train Dataset!")
-        print("   (ตรวจสอบให้แน่ใจว่าไฟล์ Parquet มีคอลัมน์ครบถ้วน และมี Process ที่มีจำนวน Event มากกว่า 50 แถว)")
         return
         
     print("\n📦 กำลังสร้าง Validation/Test Dataset...")
@@ -154,8 +156,8 @@ def train_model():
     train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
     test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
     
-    # เรียกใช้ Model แบบใหม่
-    model = uLSTMClassifier(continuous_size=3, num_opcodes=15, embed_dim=8, hidden_size=HIDDEN_SIZE, num_layers=NUM_LAYERS).to(DEVICE)
+    # ส่ง parameter continuous_size=4 เข้าไปใน Model
+    model = uLSTMClassifier(continuous_size=4, num_opcodes=15, embed_dim=8, hidden_size=HIDDEN_SIZE, num_layers=NUM_LAYERS).to(DEVICE)
     
     num_benign = len(train_dataset.labels) - train_dataset.labels.sum()
     num_malware = train_dataset.labels.sum()
@@ -166,7 +168,7 @@ def train_model():
     
     print("\n🔥 เริ่มทำการฝึกสอนโมเดล (Training)...")
     
-    best_val_loss = float('inf') # ตัวแปรเก็บค่า Loss ที่ดีที่สุด
+    best_val_loss = float('inf') 
     
     for epoch in range(EPOCHS):
         # --- TRAINING PHASE ---
@@ -215,7 +217,7 @@ def train_model():
             print(f"   🌟 โมเดลดีขึ้น! บันทึก Checkpoint ไว้ที่ {MODEL_SAVE_PATH}")
 
     # ==========================================
-    # 🎯 FINAL EVALUATION (การวัดผลด้วยโมเดลที่ดีที่สุด)
+    # 🎯 FINAL EVALUATION 
     # ==========================================
     print("\n🧪 โหลดโมเดลที่ดีที่สุดมาทำการทดสอบ (Final Evaluation)...")
     model.load_state_dict(torch.load(MODEL_SAVE_PATH, weights_only=True))
