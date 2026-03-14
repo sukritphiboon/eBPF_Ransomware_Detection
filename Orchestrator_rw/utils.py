@@ -20,20 +20,17 @@ def send_notification(message, discord_url=None, line_token=None):
         full_message = f"🖥️ [{hostname}] {message}"
 
         if discord_url:
-            payload = json.dumps({"content": full_message}).encode('utf-8')
-            req = urllib.request.Request(
-                discord_url, data=payload,
-                headers={'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0'}
-            )
-            with urllib.request.urlopen(req) as response: pass
+            resp = requests.post(discord_url, json={"content": full_message}, timeout=10)
+            resp.raise_for_status()
 
         if line_token:
-            payload = urllib.parse.urlencode({"message": full_message}).encode('utf-8')
-            req = urllib.request.Request(
-                "https://notify-api.line.me/api/notify", data=payload,
-                headers={'Authorization': f'Bearer {line_token}'}
+            resp = requests.post(
+                "https://notify-api.line.me/api/notify",
+                headers={'Authorization': f'Bearer {line_token}'},
+                data={"message": full_message},
+                timeout=10
             )
-            with urllib.request.urlopen(req) as response: pass
+            resp.raise_for_status()
             
     except Exception as e:
         print(f"⚠️ ไม่สามารถส่งแจ้งเตือนได้: {e}")
