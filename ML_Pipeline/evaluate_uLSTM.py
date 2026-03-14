@@ -96,7 +96,6 @@ class RansomwareSequenceDataset(Dataset):
 # 🧠 MODEL ARCHITECTURE
 # ==========================================
 class uLSTMClassifier(nn.Module):
-    # [FIXED] continuous_size เปลี่ยนเป็น 4 (Time_Delta, Size_Log, Path_Depth, Ext_Length)
     def __init__(self, continuous_size=4, num_opcodes=15, embed_dim=8, hidden_size=64, num_layers=1):
         super(uLSTMClassifier, self).__init__()
         
@@ -135,10 +134,10 @@ class uLSTMClassifier(nn.Module):
 # 🚀 MAIN TRAINING LOOP
 # ==========================================
 def train_model():
-    # [FIXED 3] เปลี่ยนเงื่อนไขการหาไฟล์ ให้อ่านเฉพาะไฟล์ที่ขึ้นต้นด้วย recording
-    all_files = glob.glob(os.path.join(DATASET_DIR, "**", "recording*.parquet"), recursive=True)
+    # [FIXED] เติม * ไว้หน้า recording เพื่อให้จับไฟล์ที่ชื่อขึ้นต้นด้วย balanced_ ได้ด้วย
+    all_files = glob.glob(os.path.join(DATA_DIR, "**", "*recording*.parquet"), recursive=True)
     if not all_files:
-        print("❌ ไม่พบไฟล์ข้อมูล กรุณาตรวจสอบ DATA_DIR")
+        print(f"❌ ไม่พบไฟล์ข้อมูล กรุณาตรวจสอบว่ามีข้อมูลในโฟลเดอร์ {DATA_DIR} หรือไม่")
         return
         
     train_files, test_files = train_test_split(all_files, test_size=0.2, random_state=42)
@@ -156,7 +155,6 @@ def train_model():
     train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
     test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
     
-    # ส่ง parameter continuous_size=4 เข้าไปใน Model
     model = uLSTMClassifier(continuous_size=4, num_opcodes=15, embed_dim=8, hidden_size=HIDDEN_SIZE, num_layers=NUM_LAYERS).to(DEVICE)
     
     num_benign = len(train_dataset.labels) - train_dataset.labels.sum()

@@ -9,15 +9,7 @@ from tqdm import tqdm
 import gc
 
 # --- Configuration ---
-<<<<<<< HEAD
-<<<<<<< HEAD
-BENIGN_DIR = "./dataset_benign_balanced"  # โฟลเดอร์ที่เก็บไฟล์ Benign Parquet
-=======
-BENIGN_DIR = "./dataset_clear_style"
->>>>>>> 71bc07b922838001407923f0bb1fbc88b81a0e6b
-=======
-BENIGN_DIR = "./dataset_clear_style"
->>>>>>> 71bc07b922838001407923f0bb1fbc88b81a0e6b
+BENIGN_DIR = "./dataset_benign_balanced"
 
 def analyze_benign_worker(file):
     """Worker function สำหรับวิเคราะห์ EDA รายไฟล์"""
@@ -64,29 +56,13 @@ def run_benign_eda():
     print(f"🔍 Starting Benign EDA on: {BENIGN_DIR}")
     
     # ค้นหาไฟล์ (รองรับทั้งโครงสร้าง RUN_ และ 512GB_)
-<<<<<<< HEAD
-<<<<<<< HEAD
     files = glob.glob(os.path.join(BENIGN_DIR, "**", "balanced_*.parquet"), recursive=True)
-=======
-    files = glob.glob(os.path.join(BENIGN_DIR, "**", "recording*.parquet"), recursive=True)
->>>>>>> 71bc07b922838001407923f0bb1fbc88b81a0e6b
-=======
-    files = glob.glob(os.path.join(BENIGN_DIR, "**", "recording*.parquet"), recursive=True)
->>>>>>> 71bc07b922838001407923f0bb1fbc88b81a0e6b
     
     if not files:
         print("❌ No benign parquet files found.")
         return
 
-<<<<<<< HEAD
-<<<<<<< HEAD
     num_workers = min(16, multiprocessing.cpu_count() // 2)
-=======
-    num_workers = min(4, multiprocessing.cpu_count() // 2)
->>>>>>> 71bc07b922838001407923f0bb1fbc88b81a0e6b
-=======
-    num_workers = min(4, multiprocessing.cpu_count() // 2)
->>>>>>> 71bc07b922838001407923f0bb1fbc88b81a0e6b
     print(f"📦 Found {len(files)} files. Processing with {num_workers} workers...")
 
     # ใช้ Multiprocessing แบบจำกัดงานต่อลูกข่ายเพื่อความปลอดภัยของ RAM

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 import time
 import random
@@ -8,16 +9,16 @@ import tarfile
 import subprocess
 
 # --- CONFIGURATION ---
-DATA_ROOT = "/media/sukrit/512GB/Benign/data"
-WORKSPACE = "/media/sukrit/512GB/benign_active_work"
+DATA_ROOT = "/media/nattatiya/512GB/Benign/data"
+WORKSPACE = "/media/nattatiya/512GB/benign_active_work"
 ARCHIVE_PASSWORD = "napierone"
 
 PATHS = {
-    "NAPIER_TINY": os.path.join(DATA_ROOT, "napierone/tiny"),
-    "NAPIER_SMALL": os.path.join(DATA_ROOT, "napierone/small"),
-    "IN_HOUSE": os.path.join(DATA_ROOT, "in_house"),
-    "DOWNLOADS": os.path.join(DATA_ROOT, "downloads"),
-    "PICTURES": os.path.join(DATA_ROOT, "Pictures")
+    "NAPIER_TINY": [os.path.join(DATA_ROOT, "Set1"), os.path.join(DATA_ROOT, "Set3")],
+    "NAPIER_SMALL": [os.path.join(DATA_ROOT, "Set1"), os.path.join(DATA_ROOT, "Set2")],
+    "IN_HOUSE": [os.path.join(DATA_ROOT, "Set1"), os.path.join(DATA_ROOT, "Set2")],
+    "DOWNLOADS": [os.path.join(DATA_ROOT, "Set3"), os.path.join(DATA_ROOT, "Set5")],
+    "PICTURES": [os.path.join(DATA_ROOT, "Set2")]
 }
 
 class RealisticBenignSim:
@@ -27,14 +28,17 @@ class RealisticBenignSim:
         self.task_count = 0
         self.refresh_file_list()
 
-    def _get_files_with_limit(self, path, size_limit_gb=None, split_part=None):
-        if not os.path.exists(path): return []
+    def _get_files_with_limit(self, paths, size_limit_gb=None, split_part=None):
+        if isinstance(paths, str):
+            paths = [paths]
         temp = []
-        for root, _, files in os.walk(path):
-            for f in files:
-                f_path = os.path.join(root, f)
-                try: temp.append((f_path, os.path.getsize(f_path)))
-                except: continue
+        for path in paths:
+            if not os.path.exists(path): continue
+            for root, _, files in os.walk(path):
+                for f in files:
+                    f_path = os.path.join(root, f)
+                    try: temp.append((f_path, os.path.getsize(f_path)))
+                    except: continue
         temp.sort()
         if split_part:
             mid = len(temp) // 2
@@ -117,12 +121,12 @@ class RealisticBenignSim:
     def task_dev_work(self):
         self.task_count += 1
         print(f"[{self.task_count}] 👩‍💻 กิจกรรม: งานพัฒนาซอฟต์แวร์...", flush=True)
-        dir = os.path.join(WORKSPACE, f"dev_{int(time.time())}")
-        os.makedirs(dir, exist_ok=True)
-        subprocess.run(["git", "init"], cwd=dir, stdout=subprocess.DEVNULL)
-        src = os.path.join(dir, "app.c")
+        dev_dir = os.path.join(WORKSPACE, f"dev_{int(time.time())}")
+        os.makedirs(dev_dir, exist_ok=True)
+        subprocess.run(["git", "init"], cwd=dev_dir, stdout=subprocess.DEVNULL)
+        src = os.path.join(dev_dir, "app.c")
         with open(src, "w") as f: f.write('#include <stdio.h>\nint main(){return 0;}')
-        subprocess.run(["gcc", src, "-o", os.path.join(dir, "app")], stdout=subprocess.DEVNULL)
+        subprocess.run(["gcc", src, "-o", os.path.join(dev_dir, "app")], stdout=subprocess.DEVNULL)
         print(f"   >> สำเร็จ: Compile โปรแกรมเรียบร้อย", flush=True)
 
     def task_doc_edit(self):
@@ -145,12 +149,35 @@ class RealisticBenignSim:
         shutil.copy2(src, dst)
         print(f"   >> สำเร็จ: จัดระเบียบไฟล์เรียบร้อย", flush=True)
 
+    def task_web_browsing(self):
+        self.task_count += 1
+        print(f"[{self.task_count}] 🌐 กิจกรรม: จำลองการท่องเว็บ...", flush=True)
+        urls = [
+            "https://en.wikipedia.org/wiki/Computer_security",
+            "https://github.com/torvalds/linux",
+            "https://ubuntu.com/",
+            "https://www.kernel.org/",
+            "https://news.ycombinator.com/"
+        ]
+        target_url = random.choice(urls)
+        out_file = os.path.join(WORKSPACE, f"web_{int(time.time())}.html")
+        
+        try:
+            # พยายามใช้ Firefox ในโหมด Headless เพื่อให้เกิด Process Tree และ File Cache ที่สมจริง
+            with open(out_file, 'w', encoding='utf-8') as f:
+                subprocess.run(["firefox", "--headless", "--dump-dom", target_url], stdout=f, stderr=subprocess.DEVNULL, timeout=15)
+        except (subprocess.TimeoutExpired, FileNotFoundError):
+            # ถ้าไม่มี Firefox หรือทำงานนานเกินไป ให้ Fallback ไปใช้ wget แทน
+            subprocess.run(["wget", "-q", "-O", out_file, target_url], stderr=subprocess.DEVNULL)
+        
+        print(f"   >> สำเร็จ: โหลดหน้าเว็บ {target_url}", flush=True)
+
     def run(self, duration):
         print(f"BENIGN_PID:{os.getpid()}", flush=True)
         if not os.path.exists(WORKSPACE): os.makedirs(WORKSPACE, exist_ok=True)
         start = time.time()
         tasks = [self.task_archiving_ops, self.task_user_encryption, self.task_secure_delete,
-                 self.task_dev_work, self.task_doc_edit, self.task_disk_ops]
+                 self.task_dev_work, self.task_doc_edit, self.task_disk_ops, self.task_web_browsing]
         try:
             while (time.time() - start) < duration:
                 random.choice(tasks)()
@@ -164,5 +191,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument('--duration', type=int, default=1000)
     parser.add_argument('--set', type=int, default=1)
+    parser.add_argument('--profile', type=str, default='Mixed')
+    parser.add_argument('--data-root', type=str, default='')
     args = parser.parse_args()
     RealisticBenignSim(args.set).run(args.duration)

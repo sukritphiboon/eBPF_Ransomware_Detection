@@ -6,7 +6,7 @@ from tqdm import tqdm
 
 # --- CONFIGURATION ---
 # ใส่โฟลเดอร์ทั้งหมดที่มีโอกาสเก็บข้อมูลไว้ เพื่อให้สแกนเจอรวดเดียว
-SOURCE_DIRS = ["./dataset_clear_style", "./dataset_malware_collection"]
+SOURCE_DIRS = ["./dataset_benign_balanced", "./dataset_malware_collection"]
 REPORT_FILE = "quality_audit_report_v4.csv"
 TARGET_VICTIM_PATH = "/media" 
 
@@ -15,29 +15,32 @@ def verify_datasets():
     print("🕵️‍♂️ เริ่มกระบวนการตรวจสอบคุณภาพ Dataset (Universal Audit V4)")
     print("="*65)
 
-    run_folders = []
-    # ค้นหาทั้ง RUN_ (Malware/Mixed) และ 512GB (Benign ล้วน)
+    target_files = []
+    # ค้นหาไฟล์ Parquet ทั้งหมดที่เกี่ยวข้อง
     for d in SOURCE_DIRS:
         if os.path.exists(d):
-            run_folders.extend(glob.glob(os.path.join(d, "RUN_*")))
-            run_folders.extend(glob.glob(os.path.join(d, "512GB*")))
+            # ค้นหาแบบ Folder-based สำหรับข้อมูลดิบ (RUN_*, 512GB*)
+            target_files.extend(glob.glob(os.path.join(d, "RUN_*", "recording*.parquet")))
+            target_files.extend(glob.glob(os.path.join(d, "512GB*", "recording*.parquet")))
+            # ค้นหาแบบ File-based สำหรับไฟล์ที่ผ่านการ Balanced แล้ว
+            target_files.extend(glob.glob(os.path.join(d, "balanced_*.parquet")))
 
-    if not run_folders:
-        print("❌ ไม่พบโฟลเดอร์ข้อมูลในระบบ (ตรวจสอบพาธ SOURCE_DIRS)")
+    if not target_files:
+        print("❌ ไม่พบไฟล์ .parquet ข้อมูลในระบบ (ตรวจสอบพาธ SOURCE_DIRS)")
         return
 
     results = []
 
-    for folder in tqdm(run_folders, desc="กำลังตรวจสอบ"):
-        folder_name = os.path.basename(folder)
+    for parquet_path in tqdm(target_files, desc="กำลังตรวจสอบ"):
+        folder_path = os.path.dirname(parquet_path)
+        folder_name = os.path.basename(folder_path)
+        file_name = os.path.basename(parquet_path)
         
-        # ค้นหาไฟล์แบบยืดหยุ่น (เพราะชื่อไฟล์ Benign มี Timestamp ต่อท้าย)
-        parquet_files = glob.glob(os.path.join(folder, "recording*.parquet"))
-        meta_files = glob.glob(os.path.join(folder, "*_metadata.json"))
+        meta_files = glob.glob(os.path.join(folder_path, "*_metadata.json"))
 
         row = {
-            "Folder_Name": folder_name,
-            "Source_Directory": os.path.basename(os.path.dirname(folder)),
+            "Folder_Name": file_name if file_name.startswith("balanced_") else folder_name,
+            "Source_Directory": os.path.basename(folder_path),
             "Run_Type": "Unknown",
             "Family": "Unknown",
             "Total_Events": 0,
@@ -48,17 +51,9 @@ def verify_datasets():
             "Reason": ""
         }
 
-        # 1. ตรวจสอบไฟล์พื้นฐาน
-        if not parquet_files:
-            row["Reason"] = "Missing recording parquet file"
-            results.append(row)
-            continue
-            
-        parquet_path = parquet_files[0]
-
-        # 2. โหลด Metadata เพื่อระบุประเภทข้อมูล
+        # โหลด Metadata เพื่อระบุประเภทข้อมูล (เฉพาะข้อมูลดิบที่มีไฟล์ json)
         is_benign_only = False
-        if meta_files:
+        if meta_files and not file_name.startswith("balanced_"):
             try:
                 with open(meta_files[0], 'r') as f:
                     meta = json.load(f)
@@ -70,10 +65,12 @@ def verify_datasets():
                         is_benign_only = True
             except: pass
 
-        # ตรรกะสำคัญ: ถ้าชื่อโฟลเดอร์ขึ้นด้วย 512GB ถือเป็น Benign แน่นอน
-        if folder_name.startswith("512GB") or "benign" in folder_name.lower():
+        # ตรรกะสำคัญ: กำหนดความเป็น Benign
+        if folder_name.startswith("512GB") or "benign" in folder_name.lower() or file_name.startswith("balanced_"):
             is_benign_only = True
             row["Family"] = "Benign_Only"
+            if file_name.startswith("balanced_"):
+                row["Run_Type"] = "Balanced_Benign"
 
         # 3. โหลด Parquet มาวิเคราะห์เชิงลึก
         try:
@@ -135,7 +132,7 @@ def verify_datasets():
     fail_count = (report_df['Verdict'] == '❌ FAIL').sum()
 
     print("\n" + "="*65)
-    print(f"📊 สรุปผลการตรวจสอบ (ทั้งหมด {len(run_folders)} รอบ):")
+    print(f"📊 สรุปผลการตรวจสอบ (ทั้งหมด {len(target_files)} รอบ/ไฟล์):")
     print(f"   ✅ ผ่านเกณฑ์ (PASS)       : {pass_count} รอบ")
     print(f"   ⚠️ สัญญาณอ่อน (LOW_SIGNAL) : {low_count} รอบ")
     print(f"   ❌ ล้มเหลว (FAIL)         : {fail_count} รอบ")
