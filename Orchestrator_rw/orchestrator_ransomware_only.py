@@ -232,8 +232,8 @@ if __name__ == '__main__':
         family, zip_file = mw['family'], mw['zip']
         malware_hash = Path(zip_file).stem
         
-        # ชื่อโฟลเดอร์ระบุคำว่า ALONE เพื่อแยกออกจากโหมด MIXED
-        round_dir = BASE_DATA_DIR / f"RUN_ALONE_{family}_{self.data_source}_{datetime.now().strftime('%H%M%S')}"
+        # ปรับชื่อโฟลเดอร์ไม่ให้มีคำว่า ALONE
+        round_dir = BASE_DATA_DIR / f"RUN_{family}_{self.data_source}_{datetime.now().strftime('%H%M%S')}"
         round_dir.mkdir(exist_ok=True)
 
         print(f"\n      🚀 เริ่มการจำลอง: {family} | เป้าหมาย: {percent}% Encryption")

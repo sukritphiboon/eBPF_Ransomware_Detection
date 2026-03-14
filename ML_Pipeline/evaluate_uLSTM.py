@@ -1,196 +1,252 @@
 import os
 import glob
-import pandas as pd
-import numpy as np
 import torch
 import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import Dataset, DataLoader
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import classification_report, confusion_matrix
+import matplotlib.pyplot as plt
+import seaborn as sns
 from tqdm import tqdm
+import gc
 
-# --- CONFIGURATION ---
-MODEL_PATH = "./models/ulstm_production.pth"
-TEST_DATA_DIR = "./dataset_final_for_ai" 
-SEQUENCE_LENGTH = 50
-FEATURES_COUNT = 5
-HIDDEN_SIZE = 64
-NUM_LAYERS = 2
+# ==========================================
+# ⚙️ CONFIGURATION (การตั้งค่า Hyperparameters)
+# ==========================================
+DATA_DIR = "./dataset_final_for_ai"  # พาธของ Dataset 
+MODEL_SAVE_PATH = "best_ulstm_ransomware_model.pth"
 
-# ตั้งค่าความอ่อนไหวของ AI (0.5 คือจุดกึ่งกลางมาตรฐานของการตัดสินใจ)
-DETECTION_THRESHOLD = 0.5 
-BATCH_SIZE = 256 # เร่งความเร็วในการทำ Simulation
+# Hyperparameters
+SEQ_LEN = 50          
+BATCH_SIZE = 512      # ปรับเพิ่มได้ถ้า GPU VRAM เหลือ (ช่วยให้รันเร็วขึ้น)
+EPOCHS = 10           
+LEARNING_RATE = 0.001 
+HIDDEN_SIZE = 64      
+NUM_LAYERS = 1        
 
-# ---------------------------------------------------------
-# 1. Model Architecture (ต้องเหมือนกับตอน Train)
-# ---------------------------------------------------------
-class uLSTM_Detector(nn.Module):
-    def __init__(self, input_size, hidden_size, num_layers):
-        super(uLSTM_Detector, self).__init__()
-        self.lstm = nn.LSTM(input_size, hidden_size, num_layers, batch_first=True, dropout=0.2)
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print(f"🚀 Training on Device: {DEVICE}")
+
+# ==========================================
+# 📊 DATASET & DATALOADER
+# ==========================================
+class RansomwareSequenceDataset(Dataset):
+    def __init__(self, file_list, seq_len=50):
+        self.seq_len = seq_len
+        self.sequences = []
+        self.labels = []
+        
+        for f in tqdm(file_list, desc="Building Sequences"):
+            try:
+                df = pd.read_parquet(f, columns=['Process ID', 'OpCode', 'Size (Bytes)', 'Is_Document', 'Is_SystemFile', 'Label'])
+                if df.empty: continue
+                
+                # Downcast เพื่อประหยัด RAM ขั้นสุด
+                df['Size (Bytes)'] = np.log1p(df['Size (Bytes)'].fillna(0).values).astype(np.float32)
+                df['OpCode'] = df['OpCode'].astype(np.float32)
+                df['Is_Document'] = df['Is_Document'].astype(np.float32)
+                df['Is_SystemFile'] = df['Is_SystemFile'].astype(np.float32)
+                
+                grouped = df.groupby('Process ID')
+                for _, group in grouped:
+                    events = group[['OpCode', 'Size (Bytes)', 'Is_Document', 'Is_SystemFile']].values
+                    lbls = group['Label'].values
+                    
+                    for i in range(0, len(events) - self.seq_len + 1, self.seq_len // 2):
+                        seq = events[i : i + self.seq_len]
+                        # เปลี่ยนจาก sum() > 0 เป็น max() == 1 เพื่อความเร็วในการประมวลผล
+                        seq_label = 1.0 if lbls[i : i + self.seq_len].max() > 0 else 0.0
+                        
+                        self.sequences.append(seq)
+                        self.labels.append(seq_label)
+                        
+                del df
+                gc.collect()
+            except Exception as e:
+                print(f"⚠️ ไม่สามารถอ่านไฟล์ {os.path.basename(f)} ได้: {e}")
+
+        # แปลงเป็น PyTorch Tensors (บังคับ dtype เพื่อลด Memory)
+        self.sequences = torch.tensor(np.array(self.sequences, dtype=np.float32))
+        self.labels = torch.tensor(np.array(self.labels, dtype=np.float32))
+        
+        print(f"✅ สร้าง Sequences สำเร็จ: {len(self.sequences):,} ท่อน")
+        malware_count = int(self.labels.sum().item())
+        print(f"   - เป็นมัลแวร์ (Label 1) : {malware_count:,} ท่อน")
+        print(f"   - เป็นคนดี (Label 0)   : {len(self.sequences) - malware_count:,} ท่อน")
+
+    def __len__(self):
+        return len(self.sequences)
+
+    def __getitem__(self, idx):
+        return self.sequences[idx], self.labels[idx]
+
+# ==========================================
+# 🧠 MODEL ARCHITECTURE
+# ==========================================
+class uLSTMClassifier(nn.Module):
+    def __init__(self, continuous_size=3, num_opcodes=15, embed_dim=8, hidden_size=64, num_layers=1):
+        super(uLSTMClassifier, self).__init__()
+        
+        # [NEW] ชั้น Embedding สำหรับแปลงหมวดหมู่ OpCode เป็น Vector
+        self.opcode_emb = nn.Embedding(num_embeddings=num_opcodes, embedding_dim=embed_dim)
+        
+        # ขนาด Input ใหม่ที่รวม Vector ของ OpCode กับฟีเจอร์ตัวเลข 3 ตัวเข้าด้วยกัน
+        lstm_input_size = embed_dim + continuous_size
+        
+        self.lstm = nn.LSTM(input_size=lstm_input_size, 
+                            hidden_size=hidden_size, 
+                            num_layers=num_layers, 
+                            batch_first=True, 
+                            dropout=0.2 if num_layers > 1 else 0)
+        
         self.fc1 = nn.Linear(hidden_size, 32)
         self.relu = nn.ReLU()
+        self.dropout = nn.Dropout(0.3)
         self.fc2 = nn.Linear(32, 1)
-        self.sigmoid = nn.Sigmoid()
 
     def forward(self, x):
-        out, _ = self.lstm(x)
-        out = out[:, -1, :] 
-        out = self.fc1(out)
+        # x มี shape: (batch_size, seq_len, 4)
+        # แยกเอา OpCode (index 0) ออกมาทำ Embedding
+        opcodes = x[:, :, 0].long()
+        continuous_features = x[:, :, 1:] # Size_Log, Is_Doc, Is_Sys
+        
+        emb = self.opcode_emb(opcodes)
+        
+        # นำมาต่อกันใหม่ (Concatenate) ในมิติสุดท้าย
+        lstm_in = torch.cat([emb, continuous_features], dim=-1)
+        
+        lstm_out, _ = self.lstm(lstm_in)
+        last_step_out = lstm_out[:, -1, :] 
+        
+        out = self.fc1(last_step_out)
         out = self.relu(out)
-        return self.sigmoid(self.fc2(out))
+        out = self.dropout(out)
+        out = self.fc2(out)
+        
+        # [FIXED] ระบุ dim=-1 ป้องกันโปรแกรมแครชเมื่อ Batch สุดท้ายเหลือ 1 แถว
+        return out.squeeze(-1)
 
-# ---------------------------------------------------------
-# 2. True EDR Real-time Simulation Logic
-# ---------------------------------------------------------
-def simulate_edr_realtime(file_path, model, device):
-    """
-    จำลองการทำงานแบบ EDR (Endpoint Detection and Response) ในโลกความเป็นจริง
-    ประเมินผลตามลำดับเวลาจริง (Chronological) ครอบคลุมทุก Thread (PID) พร้อมกัน
-    """
-    try:
-        df = pd.read_parquet(file_path)
-        if df.empty: return None
-        
-        # กรองเอาเฉพาะข้อมูลที่มี OpCode (ทิ้งบรรทัดแปลกปลอม)
-        df = df.dropna(subset=['OpCode', 'Process ID', 'Timestamp']).copy()
-        
-        # ถ้ารอบนี้ไม่มีมัลแวร์เลย (Label 0 ล้วน) ให้ข้าม เพราะเรากำลังหา MDR ของมัลแวร์
-        if df['Label'].sum() == 0:
-            return None
-            
-        # 1. Feature Engineering (ต้องเป๊ะเหมือนตอน Train)
-        df = df.sort_values(by=['Process ID', 'Timestamp'])
-        df['Time_Delta'] = df.groupby('Process ID')['Timestamp'].diff().fillna(0.0)
-        df['Path Name'] = df['Path Name'].fillna('')
-        df['Path_Depth'] = df['Path Name'].astype(str).str.count('/')
-        df['Ext_Length'] = df['Path Name'].astype(str).apply(lambda x: len(os.path.splitext(str(x))[1]))
-        df['Size_Log'] = np.log1p(df['Size (Bytes)'])
-        
-        features = ['OpCode', 'Time_Delta', 'Size_Log', 'Path_Depth', 'Ext_Length']
-        all_sequences = []
-        
-        # 2. สร้างหน้าต่างข้อมูล (Sliding Window) ของทุกโปรเซส
-        for pid, group in df.groupby('Process ID'):
-            if len(group) < SEQUENCE_LENGTH:
-                continue
-                
-            values = group[features].values
-            timestamps = group['Timestamp'].values
-            
-            # Step=1 เพื่อจำลองการเฝ้าระวังแบบ Real-time ทุกๆ 1 คำสั่ง (ไม่มีการข้าม)
-            for i in range(len(values) - SEQUENCE_LENGTH + 1):
-                window_X = values[i : i + SEQUENCE_LENGTH]
-                end_ts = timestamps[i + SEQUENCE_LENGTH - 1] # เวลาที่หน้าต่างนี้สมบูรณ์
-                all_sequences.append((end_ts, window_X))
-                
-        if not all_sequences:
-            return None
-            
-        # 3. เรียงลำดับหน้าต่างทั้งหมดตาม "เวลา" (Chronological Order)
-        # นี่คือเคล็ดลับที่ทำให้เราจำลองเสมือนว่า AI ยืนเฝ้าอยู่หน้า Kernel จริงๆ
-        all_sequences.sort(key=lambda x: x[0])
-        
-        detected = False
-        detection_ts = float('inf')
-        
-        # 4. ประเมินผลทีละ Batch เพื่อความรวดเร็ว
-        for i in range(0, len(all_sequences), BATCH_SIZE):
-            batch = all_sequences[i : i + BATCH_SIZE]
-            batch_X = [x[1] for x in batch]
-            batch_ts = [x[0] for x in batch]
-            
-            tensor_X = torch.tensor(np.array(batch_X), dtype=torch.float32).to(device)
-            
-            with torch.no_grad():
-                preds = model(tensor_X).squeeze(-1).cpu().numpy()
-                
-            # หาจุดที่ AI มั่นใจเกิน Threshold เป็น "ครั้งแรก"
-            detections = np.where(preds >= DETECTION_THRESHOLD)[0]
-            if len(detections) > 0:
-                detected = True
-                first_det_idx = detections[0]
-                detection_ts = batch_ts[first_det_idx]
-                break # 🚨 สั่ง Kill Process มัลแวร์! หยุดการทำลายล้างทันที
-                
-        # 5. คำนวณความเสียหาย (Data Loss Calculation)
-        # รวมขนาดไฟล์ (Bytes) ที่ถูกสั่งเขียน/เปลี่ยนชื่อ โดยมัลแวร์
-        malware_writes = df[(df['Label'] == 1) & (df['OpCode'].isin([1, 5]))]
-        
-        if detected:
-            # ถ้าจับได้ นับความเสียหายที่เกิดขึ้น "ก่อนหรือเท่ากับ" วินาทีที่โดนจับ
-            damage_df = malware_writes[malware_writes['Timestamp'] <= detection_ts]
-        else:
-            # ถ้าพลาด (Missed) มัลแวร์ทำลายจนจบ
-            damage_df = malware_writes
-            
-        damage_mb = damage_df['Size (Bytes)'].sum() / (1024 * 1024)
-        
-        return {
-            'Run_Name': os.path.basename(os.path.dirname(file_path)),
-            'Detected': detected,
-            'Damage_MB': damage_mb
-        }
-
-    except Exception as e:
-        print(f"Error processing {os.path.basename(file_path)}: {e}")
-        return None
-
-def main():
-    if not os.path.exists(MODEL_PATH):
-        print(f"❌ ไม่พบโมเดลที่ {MODEL_PATH} กรุณารัน train_ulstm_production.py ก่อนครับ")
+# ==========================================
+# 🚀 MAIN TRAINING LOOP
+# ==========================================
+def train_model():
+    all_files = glob.glob(os.path.join(DATA_DIR, "**", "*.parquet"), recursive=True)
+    if not all_files:
+        print("❌ ไม่พบไฟล์ข้อมูล กรุณาตรวจสอบ DATA_DIR")
         return
-
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        
+    train_files, test_files = train_test_split(all_files, test_size=0.2, random_state=42)
     
-    model = uLSTM_Detector(FEATURES_COUNT, HIDDEN_SIZE, NUM_LAYERS)
-    model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
-    model.to(device)
+    print("\n📦 กำลังสร้าง Train Dataset...")
+    train_dataset = RansomwareSequenceDataset(train_files, seq_len=SEQ_LEN)
+    
+    if len(train_dataset) == 0:
+        print("\n❌ ยกเลิกการเทรน: ไม่พบข้อมูล Sequence ใน Train Dataset!")
+        print("   (ตรวจสอบให้แน่ใจว่าไฟล์ Parquet มีคอลัมน์ครบถ้วน และมี Process ที่มีจำนวน Event มากกว่า 50 แถว)")
+        return
+        
+    print("\n📦 กำลังสร้าง Validation/Test Dataset...")
+    test_dataset = RansomwareSequenceDataset(test_files, seq_len=SEQ_LEN)
+    
+    train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
+    test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
+    
+    # เรียกใช้ Model แบบใหม่
+    model = uLSTMClassifier(continuous_size=3, num_opcodes=15, embed_dim=8, hidden_size=HIDDEN_SIZE, num_layers=NUM_LAYERS).to(DEVICE)
+    
+    num_benign = len(train_dataset.labels) - train_dataset.labels.sum()
+    num_malware = train_dataset.labels.sum()
+    pos_weight = torch.tensor([num_benign / (num_malware + 1e-5)], dtype=torch.float32).to(DEVICE)
+    
+    criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
+    optimizer = optim.AdamW(model.parameters(), lr=LEARNING_RATE)
+    
+    print("\n🔥 เริ่มทำการฝึกสอนโมเดล (Training)...")
+    
+    best_val_loss = float('inf') # ตัวแปรเก็บค่า Loss ที่ดีที่สุด
+    
+    for epoch in range(EPOCHS):
+        # --- TRAINING PHASE ---
+        model.train()
+        train_loss = 0.0
+        
+        for inputs, labels in tqdm(train_loader, desc=f"Epoch {epoch+1}/{EPOCHS} [Train]"):
+            inputs, labels = inputs.to(DEVICE), labels.to(DEVICE)
+            
+            optimizer.zero_grad()
+            outputs = model(inputs)
+            loss = criterion(outputs, labels)
+            
+            loss.backward()
+            optimizer.step()
+            train_loss += loss.item()
+            
+        avg_train_loss = train_loss / len(train_loader)
+        
+        # --- VALIDATION PHASE ---
+        model.eval()
+        val_loss = 0.0
+        val_correct = 0
+        val_total = 0
+        
+        with torch.no_grad():
+            for inputs, labels in test_loader:
+                inputs, labels = inputs.to(DEVICE), labels.to(DEVICE)
+                outputs = model(inputs)
+                loss = criterion(outputs, labels)
+                val_loss += loss.item()
+                
+                preds = (torch.sigmoid(outputs) >= 0.5).float()
+                val_correct += (preds == labels).sum().item()
+                val_total += labels.size(0)
+                
+        avg_val_loss = val_loss / len(test_loader)
+        val_acc = (val_correct / val_total) * 100
+        
+        print(f"📈 Epoch {epoch+1} | Train Loss: {avg_train_loss:.4f} | Val Loss: {avg_val_loss:.4f} | Val Acc: {val_acc:.2f}%")
+        
+        # --- SAVE BEST MODEL ---
+        if avg_val_loss < best_val_loss:
+            best_val_loss = avg_val_loss
+            torch.save(model.state_dict(), MODEL_SAVE_PATH)
+            print(f"   🌟 โมเดลดีขึ้น! บันทึก Checkpoint ไว้ที่ {MODEL_SAVE_PATH}")
+
+    # ==========================================
+    # 🎯 FINAL EVALUATION (การวัดผลด้วยโมเดลที่ดีที่สุด)
+    # ==========================================
+    print("\n🧪 โหลดโมเดลที่ดีที่สุดมาทำการทดสอบ (Final Evaluation)...")
+    model.load_state_dict(torch.load(MODEL_SAVE_PATH, weights_only=True))
     model.eval()
-    print(f"✅ โหลดโมเดล uLSTM สำเร็จ! เข้าสู่โหมดจำลองการตรวจจับ (Threshold: {DETECTION_THRESHOLD})")
-
-    test_files = glob.glob(os.path.join(TEST_DATA_DIR, "**/recording*.parquet"), recursive=True)
-    malware_files = [f for f in test_files if "Benign_Only" not in f]
     
-    if not malware_files:
-        print("❌ ไม่พบไฟล์ทดสอบมัลแวร์")
-        return
-        
-    print(f"[*] พบรอบการทดสอบมัลแวร์ทั้งหมด {len(malware_files)} รอบการโจมตี (Attacks)")
+    all_preds = []
+    all_labels = []
     
-    all_mbd = []
-    missed_count = 0
-    total_attacks = 0
-
-    for f in tqdm(malware_files, desc="Running EDR Simulation"):
-        res = simulate_edr_realtime(f, model, device)
-        if res:
-            total_attacks += 1
-            if res['Detected']:
-                all_mbd.append(res['Damage_MB'])
-            else:
-                missed_count += 1
-                all_mbd.append(res['Damage_MB'])
-
-    # สรุปผล
-    print("\n" + "="*60)
-    print("🏆 FINAL THESIS METRICS (EDR Real-time Simulation)")
-    print("="*60)
+    with torch.no_grad():
+        for inputs, labels in test_loader:
+            inputs, labels = inputs.to(DEVICE), labels.to(DEVICE)
+            outputs = model(inputs)
+            preds = (torch.sigmoid(outputs) >= 0.5).int().cpu().numpy()
+            
+            all_preds.extend(preds)
+            all_labels.extend(labels.cpu().numpy())
+            
+    print("\n" + "="*50)
+    print("📊 CLASSIFICATION REPORT (BEST MODEL)")
+    print("="*50)
+    print(classification_report(all_labels, all_preds, target_names=["Benign (0)", "Malware (1)"]))
     
-    if total_attacks == 0:
-        print("ไม่มีข้อมูลรอบมัลแวร์ให้ประเมินผล")
-        return
-
-    mdr = (missed_count / total_attacks) * 100
-    avg_mbd = np.mean(all_mbd) if all_mbd else 0
-    mbd3 = np.percentile(all_mbd, 75) if all_mbd else 0
-
-    print(f"📊 Total Malware Attacks Tested : {total_attacks} ครั้ง (Rounds)")
-    print(f"🛡️ Missed Detection Rate (MDR)    : {mdr:.2f}% (มัลแวร์หลุดรอดไปได้ {missed_count} ครั้ง)")
-    print(f"📉 Average Data Loss (MBD_Mean)   : {avg_mbd:.4f} MB")
-    print(f"🚨 Worst-Case Loss (MBD_3)        : {mbd3:.4f} MB (เทียบกับ Table 3 ของ CLEAR)")
-    print("="*60)
-    if mbd3 < 100:
-        print("💡 ผลลัพธ์ยอดเยี่ยม! MBD_3 ต่ำกว่า 100 MB แสดงว่าระบบคุณหยุดมัลแวร์ได้เร็วกว่ามาตรฐานเดิมอย่างมีนัยสำคัญ!")
-    else:
-        print("💡 อาจต้องเพิ่ม SEQUENCE_LENGTH หรือปรับ Threshold หาก MBD_3 สูงเกินไป")
+    cm = confusion_matrix(all_labels, all_preds)
+    plt.figure(figsize=(6,5))
+    sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=["Benign", "Malware"], yticklabels=["Benign", "Malware"])
+    plt.ylabel('Actual Label')
+    plt.xlabel('Predicted Label')
+    plt.title('uLSTM Ransomware Detection - Confusion Matrix')
+    plt.savefig('confusion_matrix_ulstm.png', dpi=300)
+    print(f"💾 บันทึกรูปภาพ Confusion Matrix ไว้ที่: confusion_matrix_ulstm.png")
+    print("="*50)
 
 if __name__ == "__main__":
-    main()
+    train_model()

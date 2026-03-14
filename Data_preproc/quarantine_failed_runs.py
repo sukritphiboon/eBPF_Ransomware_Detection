@@ -15,7 +15,7 @@ SOURCE_DIRS = ["./dataset_malware_collection"]
 QUARANTINE_DIR = "./dataset_quarantine"
 
 # [สำคัญ] ตั้งเป็น True เพื่อทำการย้ายไฟล์จริง, False เพื่อแค่แสดงรายงาน (Dry Run)
-MOVE_FILES = False 
+MOVE_FILES = True 
 
 def scan_and_quarantine():
     print("="*65)

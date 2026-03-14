@@ -37,5 +37,9 @@ dataset_clear_style/
 #googledrive
 *.tmp.driveupload
 .tmp.driveupload
+dataset_benign_balanced/
+dataset_clear_style - Copy/
+dataset_quarantine/
+training_ready_balanced.parquet
 
 

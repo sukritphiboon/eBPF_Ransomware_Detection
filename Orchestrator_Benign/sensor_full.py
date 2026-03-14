@@ -5,7 +5,7 @@ import sys
 import signal
 
 # --- CONFIGURATION ---
-LOG_FILE = "/var/log/sensor_logs/raw_data.bin"
+LOG_FILE = "/tmp/raw_data.csv"
 SENSOR_PID = os.getpid()
 
 # รายชื่อโปรเซสที่กวนข้อมูลแบบไร้ประโยชน์ (System Noise ที่ไม่ต้องการ)
@@ -187,15 +187,10 @@ except Exception as e:
     print(f"❌ Error: {e}")
     sys.exit(1)
 
-# [SECURITY FIX] ใช้โหมด 'a' (Append) เพื่อรองรับไฟล์ที่ถูกล็อคด้วย chattr +a
-# และลบส่วน os.remove() ออก เพราะ Orchestrator จัดการเรื่อง Lifecycle ของไฟล์ให้แล้ว
-try:
-    log_h = open(LOG_FILE, "a", encoding="utf-8", buffering=65536)
-    # เช็คว่าไฟล์ว่างหรือไม่ ถ้าว่างให้เขียน Header
-    if log_h.tell() == 0:
-        log_h.write("Timestamp,OpCode,Offset,Size,PID,PPID,ProcessName,Path,OldPath,CmdLine\n")
-except IOError as e:
-    print(f"❌ CRITICAL: Cannot open log file {LOG_FILE}. Error: {e}"); sys.exit(1)
+if os.path.exists(LOG_FILE): os.remove(LOG_FILE)
+# [FIXED] กลับไปใช้ 64KB Buffering เพื่อทนทานต่อ I/O มหาศาลจาก Ransomware
+log_h = open(LOG_FILE, "w", encoding="utf-8", buffering=65536)
+log_h.write("Timestamp,OpCode,Offset,Size,PID,PPID,ProcessName,Path,OldPath,CmdLine\n")
 
 def get_cmdline(pid):
     try:

@@ -17,8 +17,8 @@ VM_RW_BASE = "/media/nattatiya/512GB/Ransomware"
 VM_WORK_DIR = "/home/nattatiya/work"
 
 # การตั้งค่า Benign Simulator (Mixed Workload)
-ENABLE_BENIGN_SIMULATOR = False
-VM_BENIGN_SCRIPT = "/media/nattatiya/512GB/benign_linux_workload.py" # แก้พาธให้ตรงกับ VM ของคุณ
+ENABLE_BENIGN_SIMULATOR = True
+VM_BENIGN_SCRIPT = "/home/nattatiya/benign_linux_workload.py" # แก้พาธให้ตรงกับ VM ของคุณ
 BENIGN_PROFILE = "Mixed" 
 
 # [SECURITY FIX] ย้าย Log ไปไว้ใน Directory ที่ปลอดภัยและเปลี่ยนนามสกุลเป็น .bin
@@ -39,7 +39,7 @@ DISCORD_WEBHOOK_URL = ""
 LINE_NOTIFY_TOKEN = ""    
 
 # [NEW] โหมดดีบัก: ตั้งเป็น True เพื่อแสดงคำสั่ง SSH ทั้งหมดที่รันใน VM
-DEBUG_SSH_COMMANDS = True
+DEBUG_SSH_COMMANDS = False
 
 ACTION_TO_OPCODE = {
     'WRITE': 1, 'READ': 2, 'OPEN': 3, 'RENAME': 5, 

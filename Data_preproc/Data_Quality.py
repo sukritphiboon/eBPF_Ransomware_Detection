@@ -8,7 +8,7 @@ from tqdm import tqdm
 # ใส่โฟลเดอร์ทั้งหมดที่มีโอกาสเก็บข้อมูลไว้ เพื่อให้สแกนเจอรวดเดียว
 SOURCE_DIRS = ["./dataset_clear_style", "./dataset_malware_collection"]
 REPORT_FILE = "quality_audit_report_v4.csv"
-TARGET_VICTIM_PATH = "/media/sukrit/512GB/Benign/data" 
+TARGET_VICTIM_PATH = "/media" 
 
 def verify_datasets():
     print("="*65)

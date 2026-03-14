@@ -187,78 +187,167 @@
 512GB15578,dataset_clear_style,Unknown,Benign_Only,899058,0,899058,453132,✅ PASS,Excellent Benign Signal
 512GB15587,dataset_clear_style,Unknown,Benign_Only,929103,0,929103,676324,✅ PASS,Excellent Benign Signal
 512GB15593,dataset_clear_style,Unknown,Benign_Only,873493,0,873493,512082,✅ PASS,Excellent Benign Signal
-RUN_BlackBasta_Set1_000029,dataset_malware_collection,RW,BlackBasta,7453849,7374559,79290,7453783,✅ PASS,Strong Malware & Background Signal
-RUN_BlackBasta_Set1_074629,dataset_malware_collection,RW,BlackBasta,20146192,19672588,473604,20146190,✅ PASS,Strong Malware & Background Signal
-RUN_BlackBasta_Set1_133719,dataset_malware_collection,RW,BlackBasta,4974034,4880103,93931,4974033,✅ PASS,Strong Malware & Background Signal
-RUN_BlackBasta_Set2_140139,dataset_malware_collection,RW,BlackBasta,5040533,4959384,81149,5040533,✅ PASS,Strong Malware & Background Signal
-RUN_BlackBasta_Set3_142512,dataset_malware_collection,RW,BlackBasta,4395613,4336404,59209,4395579,✅ PASS,Strong Malware & Background Signal
-RUN_BlackBasta_Set4_144811,dataset_malware_collection,RW,BlackBasta,2045112,2009634,35478,2045112,✅ PASS,Strong Malware & Background Signal
-RUN_BlackBasta_Set5_151808,dataset_malware_collection,RW,BlackBasta,3089346,3056236,33110,3089346,✅ PASS,Strong Malware & Background Signal
-RUN_HelloKitty_Set1_213556,dataset_malware_collection,RW,HelloKitty,616980,304451,312529,616911,✅ PASS,Strong Malware & Background Signal
-RUN_HelloKitty_Set1_220926,dataset_malware_collection,RW,HelloKitty,553424,259505,293919,553360,✅ PASS,Strong Malware & Background Signal
-RUN_HelloKitty_Set2_222037,dataset_malware_collection,RW,HelloKitty,373708,194971,178737,373691,✅ PASS,Strong Malware & Background Signal
-RUN_HelloKitty_Set3_223124,dataset_malware_collection,RW,HelloKitty,364591,182251,182340,364546,✅ PASS,Strong Malware & Background Signal
-RUN_HelloKitty_Set5_225434,dataset_malware_collection,RW,HelloKitty,387343,197477,189866,387275,✅ PASS,Strong Malware & Background Signal
-RUN_IceFire_Set1_120819,dataset_malware_collection,RW,IceFire,1697038,272567,1424471,1696960,✅ PASS,Strong Malware & Background Signal
-RUN_IceFire_Set1_182048,dataset_malware_collection,RW,IceFire,4116982,917834,3199148,0,⚠️ LOW_SIGNAL,Malware didn't encrypt target directory
-RUN_IceFire_Set2_121937,dataset_malware_collection,RW,IceFire,2490519,526723,1963796,2490441,✅ PASS,Strong Malware & Background Signal
-RUN_IceFire_Set3_122857,dataset_malware_collection,RW,IceFire,2367208,433110,1934098,2367074,✅ PASS,Strong Malware & Background Signal
-RUN_IceFire_Set4_123856,dataset_malware_collection,RW,IceFire,2556821,533207,2023614,2556735,✅ PASS,Strong Malware & Background Signal
-RUN_IceFire_Set5_124755,dataset_malware_collection,RW,IceFire,2110958,461534,1649424,2110796,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_Akira_Set3_022330,dataset_malware_collection,Mixed Workload,Akira,345421,8592,336829,12408,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_Akira_Set4_023236,dataset_malware_collection,Mixed Workload,Akira,354040,12412,341628,27858,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_HelloKitty_Set1_041338,dataset_malware_collection,Mixed Workload,HelloKitty,467908,236643,231265,229511,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_HelloKitty_Set1_063101,dataset_malware_collection,Mixed Workload,HelloKitty,378208,232997,145211,226223,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_HelloKitty_Set2_025148,dataset_malware_collection,Mixed Workload,HelloKitty,319275,168390,150885,164074,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_HelloKitty_Set2_050844,dataset_malware_collection,Mixed Workload,HelloKitty,300650,163642,137008,159503,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_HelloKitty_Set3_034547,dataset_malware_collection,Mixed Workload,HelloKitty,308898,177565,131333,172931,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_HelloKitty_Set3_060351,dataset_malware_collection,Mixed Workload,HelloKitty,379470,174766,204704,169939,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_HelloKitty_Set4_044204,dataset_malware_collection,Mixed Workload,HelloKitty,381102,216674,164428,215458,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_HelloKitty_Set4_065837,dataset_malware_collection,Mixed Workload,HelloKitty,441709,234193,207516,231240,✅ PASS,Strong Malware & Background Signal
+RUN_Akira_Set3_155034,dataset_malware_collection,Ransomware Only,Akira,4479036,2149285,2329751,34504,✅ PASS,Strong Malware & Background Signal
+RUN_Akira_Set4_065730,dataset_malware_collection,Ransomware Only,Akira,547485,113729,433756,113728,✅ PASS,Strong Malware & Background Signal
+RUN_Akira_Set4_133211,dataset_malware_collection,Ransomware Only,Akira,245506,30097,215409,30097,✅ PASS,Strong Malware & Background Signal
+RUN_Akira_Set4_160803,dataset_malware_collection,Ransomware Only,Akira,563264,138069,425195,138039,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set1_000029,dataset_malware_collection,Ransomware Only,BlackBasta,7453849,7374559,79290,7453783,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set1_074629,dataset_malware_collection,Ransomware Only,BlackBasta,20146192,19672588,473604,20146190,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set1_133719,dataset_malware_collection,Ransomware Only,BlackBasta,4974034,4880103,93931,4974033,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set1_182148,dataset_malware_collection,Ransomware Only,BlackBasta,5541763,3278527,2263236,3278477,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set2_140139,dataset_malware_collection,Ransomware Only,BlackBasta,5040533,4959384,81149,5040533,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set2_200614,dataset_malware_collection,Ransomware Only,BlackBasta,11369823,11296039,73784,11296025,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set3_142512,dataset_malware_collection,Ransomware Only,BlackBasta,4395613,4336404,59209,4395579,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set3_145743,dataset_malware_collection,Ransomware Only,BlackBasta,3289605,3282331,7274,3282331,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set4_144811,dataset_malware_collection,Ransomware Only,BlackBasta,2045112,2009634,35478,2045112,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set4_190936,dataset_malware_collection,Ransomware Only,BlackBasta,11271031,8026362,3244669,8026347,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set5_133959,dataset_malware_collection,Ransomware Only,BlackBasta,3567500,3548735,18765,3548735,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set5_151808,dataset_malware_collection,Ransomware Only,BlackBasta,3089346,3056236,33110,3089346,✅ PASS,Strong Malware & Background Signal
+RUN_BlackBasta_Set5_210438,dataset_malware_collection,Ransomware Only,BlackBasta,5665447,3111377,2554070,3111336,✅ PASS,Strong Malware & Background Signal
+RUN_Guunra_Set1_163307,dataset_malware_collection,Ransomware Only,Guunra,682422,201302,481120,106638,✅ PASS,Strong Malware & Background Signal
+RUN_Guunra_Set5_162028,dataset_malware_collection,Ransomware Only,Guunra,665121,191674,473447,97010,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set1_132805,dataset_malware_collection,Ransomware Only,HelloKitty,739908,392967,346941,371300,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set1_134801,dataset_malware_collection,Ransomware Only,HelloKitty,1142319,392987,749332,371300,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set1_213556,dataset_malware_collection,Ransomware Only,HelloKitty,616980,304451,312529,616911,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set1_220926,dataset_malware_collection,Ransomware Only,HelloKitty,553424,259505,293919,553360,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set1_231209,dataset_malware_collection,Ransomware Only,HelloKitty,924230,337230,587000,322986,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set2_010859,dataset_malware_collection,Ransomware Only,HelloKitty,907717,550850,356867,526796,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set2_100337,dataset_malware_collection,Ransomware Only,HelloKitty,392723,190246,202477,183773,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set2_222037,dataset_malware_collection,Ransomware Only,HelloKitty,373708,194971,178737,373691,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set3_223124,dataset_malware_collection,Ransomware Only,HelloKitty,364591,182251,182340,364546,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set4_142127,dataset_malware_collection,Ransomware Only,HelloKitty,443473,254843,188630,244135,✅ PASS,Strong Malware & Background Signal
+RUN_HelloKitty_Set5_225434,dataset_malware_collection,Ransomware Only,HelloKitty,387343,197477,189866,387275,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set1_003617,dataset_malware_collection,Ransomware Only,IceFire,2834295,2462115,372180,2438182,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set1_095603,dataset_malware_collection,Ransomware Only,IceFire,432505,203956,228549,1606,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set1_105524,dataset_malware_collection,Ransomware Only,IceFire,568661,358991,209670,333248,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set1_120819,dataset_malware_collection,Ransomware Only,IceFire,1697038,272567,1424471,1696960,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set1_122156,dataset_malware_collection,Ransomware Only,IceFire,680926,332326,348600,323183,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set1_153548,dataset_malware_collection,Ransomware Only,IceFire,1911040,1141616,769424,1110192,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set1_182048,dataset_malware_collection,Ransomware Only,IceFire,4116982,917834,3199148,0,⚠️ LOW_SIGNAL,Malware didn't encrypt target directory
+RUN_IceFire_Set1_221740,dataset_malware_collection,Ransomware Only,IceFire,2008887,1209625,799262,1172387,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set1_223936,dataset_malware_collection,Ransomware Only,IceFire,2112162,1237488,874674,1205305,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set2_121937,dataset_malware_collection,Ransomware Only,IceFire,2490519,526723,1963796,2490441,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set3_122857,dataset_malware_collection,Ransomware Only,IceFire,2367208,433110,1934098,2367074,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set3_141323,dataset_malware_collection,Ransomware Only,IceFire,568472,362184,206288,336412,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set4_123856,dataset_malware_collection,Ransomware Only,IceFire,2556821,533207,2023614,2556735,✅ PASS,Strong Malware & Background Signal
+RUN_IceFire_Set5_124755,dataset_malware_collection,Ransomware Only,IceFire,2110958,461534,1649424,2110796,✅ PASS,Strong Malware & Background Signal
+RUN_Lockbit_Set1_030139,dataset_malware_collection,Ransomware Only,Lockbit,1076802,707992,368810,317925,✅ PASS,Strong Malware & Background Signal
+RUN_Lockbit_Set1_130844,dataset_malware_collection,Ransomware Only,Lockbit,609039,288173,320866,31968,✅ PASS,Strong Malware & Background Signal
+RUN_Lockbit_Set1_144129,dataset_malware_collection,Ransomware Only,Lockbit,638497,294515,343982,30301,✅ PASS,Strong Malware & Background Signal
+RUN_Lockbit_Set1_153408,dataset_malware_collection,Ransomware Only,Lockbit,2079080,1060124,1018956,644208,✅ PASS,Strong Malware & Background Signal
+RUN_Mirai_Set1_224004,dataset_malware_collection,Ransomware Only,Mirai,1076290,875973,200317,875965,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Akira_Set2_180141,dataset_malware_collection,Mixed Workload,Akira,4672162,1969982,2702180,50603,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Akira_Set3_022330,dataset_malware_collection,Mixed Workload,Akira,345421,8592,336829,73469,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Akira_Set3_134247,dataset_malware_collection,Mixed Workload,Akira,4984105,2085028,2899077,77404,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Akira_Set3_181853,dataset_malware_collection,Mixed Workload,Akira,1133813,103082,1030731,121507,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Akira_Set4_023236,dataset_malware_collection,Mixed Workload,Akira,354040,12412,341628,118284,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Akira_Set4_140032,dataset_malware_collection,Mixed Workload,Akira,1029266,130227,899039,142284,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_BlackBasta_Set1_185750,dataset_malware_collection,Mixed Workload,BlackBasta,4851922,2645907,2206015,2649028,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_BlackBasta_Set2_143934,dataset_malware_collection,Mixed Workload,BlackBasta,10183974,10076241,107733,10076873,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Guunra_Set1_142652,dataset_malware_collection,Mixed Workload,Guunra,1078310,200831,877479,137381,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Guunra_Set4_183224,dataset_malware_collection,Mixed Workload,Guunra,1035821,192623,843198,124856,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Guunra_Set5_141332,dataset_malware_collection,Mixed Workload,Guunra,1127598,192024,935574,140633,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Guunra_Set5_184516,dataset_malware_collection,Mixed Workload,Guunra,1074917,202840,872077,152954,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set1_041338,dataset_malware_collection,Mixed Workload,HelloKitty,467908,236643,231265,233070,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set1_063101,dataset_malware_collection,Mixed Workload,HelloKitty,378208,232997,145211,230145,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set1_160038,dataset_malware_collection,Mixed Workload,HelloKitty,1671510,392997,1278513,389113,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set2_025148,dataset_malware_collection,Mixed Workload,HelloKitty,319275,168390,150885,167568,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set2_050844,dataset_malware_collection,Mixed Workload,HelloKitty,300650,163642,137008,163888,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set2_115108,dataset_malware_collection,Mixed Workload,HelloKitty,2041947,553929,1488018,555168,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set3_034547,dataset_malware_collection,Mixed Workload,HelloKitty,308898,177565,131333,177000,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set3_060351,dataset_malware_collection,Mixed Workload,HelloKitty,379470,174766,204704,172828,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set4_044204,dataset_malware_collection,Mixed Workload,HelloKitty,381102,216674,164428,218977,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set4_065837,dataset_malware_collection,Mixed Workload,HelloKitty,441709,234193,207516,276209,✅ PASS,Strong Malware & Background Signal
 RUN_MIXED_HelloKitty_Set5_031929,dataset_malware_collection,Mixed Workload,HelloKitty,273908,179392,94516,171558,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_HelloKitty_Set5_053703,dataset_malware_collection,Mixed Workload,HelloKitty,423215,188692,234523,180551,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set1_024326,dataset_malware_collection,Unknown,Unknown,0,0,0,0,❌ FAIL,Missing recording parquet file
-RUN_MIXED_IceFire_Set1_050033,dataset_malware_collection,Mixed Workload,IceFire,504559,275986,228573,274045,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set1_071714,dataset_malware_collection,Mixed Workload,IceFire,585847,204006,381841,188552,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set1_115516,dataset_malware_collection,Mixed Workload,IceFire,919630,572008,347622,504077,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set1_230059,dataset_malware_collection,Mixed Workload,IceFire,1134302,883910,250392,777987,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set2_033728,dataset_malware_collection,Mixed Workload,IceFire,471746,244600,227146,225423,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set2_055500,dataset_malware_collection,Mixed Workload,IceFire,508367,343385,164982,142893,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set2_121155,dataset_malware_collection,Mixed Workload,IceFire,1205247,835392,369855,773087,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set3_043330,dataset_malware_collection,Mixed Workload,IceFire,642920,224161,418759,200205,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set3_065014,dataset_malware_collection,Mixed Workload,IceFire,445648,212137,233511,218090,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set3_122630,dataset_malware_collection,Mixed Workload,IceFire,1221244,975694,245550,718253,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set4_031112,dataset_malware_collection,Mixed Workload,IceFire,582487,374984,207503,187573,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set4_052832,dataset_malware_collection,Mixed Workload,IceFire,593249,232555,360694,216100,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set4_124051,dataset_malware_collection,Mixed Workload,IceFire,1418694,674092,744602,605152,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set5_000516,dataset_malware_collection,Mixed Workload,IceFire,1192141,932258,259883,839036,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set5_040539,dataset_malware_collection,Mixed Workload,IceFire,664541,297701,366840,270819,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set5_062317,dataset_malware_collection,Mixed Workload,IceFire,575930,361680,214250,334788,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_IceFire_Set5_125649,dataset_malware_collection,Mixed Workload,IceFire,453465,203961,249504,0,⚠️ LOW_SIGNAL,Malware didn't encrypt target directory
-RUN_MIXED_RansomEXX_Set1_032902,dataset_malware_collection,Mixed Workload,RansomEXX,363925,65463,298462,67001,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_RansomEXX_Set1_054627,dataset_malware_collection,Mixed Workload,RansomEXX,382238,66531,315707,68125,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_RansomEXX_Set2_042429,dataset_malware_collection,Mixed Workload,RansomEXX,426891,234413,192478,235884,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_RansomEXX_Set2_064122,dataset_malware_collection,Mixed Workload,RansomEXX,437302,244919,192383,245730,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_RansomEXX_Set3_030220,dataset_malware_collection,Mixed Workload,RansomEXX,439892,263670,176222,229828,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_RansomEXX_Set3_051910,dataset_malware_collection,Mixed Workload,RansomEXX,463764,281195,182569,241340,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_RansomEXX_Set4_035628,dataset_malware_collection,Mixed Workload,RansomEXX,367786,160210,207576,172235,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_RansomEXX_Set4_061418,dataset_malware_collection,Mixed Workload,RansomEXX,362605,150842,211763,162567,✅ PASS,Strong Malware & Background Signal
-RUN_MIXED_RansomEXX_Set5_045256,dataset_malware_collection,Mixed Workload,RansomEXX,459476,46029,413447,46029,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_HelloKitty_Set5_053703,dataset_malware_collection,Mixed Workload,HelloKitty,423215,188692,234523,180552,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set1_050033,dataset_malware_collection,Mixed Workload,IceFire,504559,275986,228573,277820,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set1_071714,dataset_malware_collection,Mixed Workload,IceFire,585847,204006,381841,205856,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set1_113633,dataset_malware_collection,Mixed Workload,IceFire,3005534,1623607,1381927,1614837,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set1_115516,dataset_malware_collection,Mixed Workload,IceFire,919630,572008,347622,507094,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set1_230059,dataset_malware_collection,Mixed Workload,IceFire,1134302,883910,250392,812082,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set2_033728,dataset_malware_collection,Mixed Workload,IceFire,471746,244600,227146,242478,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set2_055500,dataset_malware_collection,Mixed Workload,IceFire,508367,343385,164982,172760,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set2_121155,dataset_malware_collection,Mixed Workload,IceFire,1205247,835392,369855,775068,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set3_043330,dataset_malware_collection,Mixed Workload,IceFire,642920,224161,418759,214932,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set3_065014,dataset_malware_collection,Mixed Workload,IceFire,445648,212137,233511,232827,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set3_122630,dataset_malware_collection,Mixed Workload,IceFire,1221244,975694,245550,722664,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set4_031112,dataset_malware_collection,Mixed Workload,IceFire,582487,374984,207503,192297,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set4_052832,dataset_malware_collection,Mixed Workload,IceFire,593249,232555,360694,222891,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set4_124051,dataset_malware_collection,Mixed Workload,IceFire,1418694,674092,744602,607178,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set4_194729,dataset_malware_collection,Mixed Workload,IceFire,3306769,1687276,1619493,1704264,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set5_000516,dataset_malware_collection,Mixed Workload,IceFire,1192141,932258,259883,872208,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set5_040539,dataset_malware_collection,Mixed Workload,IceFire,664541,297701,366840,272046,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set5_062317,dataset_malware_collection,Mixed Workload,IceFire,575930,361680,214250,336010,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set5_125649,dataset_malware_collection,Mixed Workload,IceFire,453465,203961,249504,1606,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_IceFire_Set5_154604,dataset_malware_collection,Mixed Workload,IceFire,3102268,1545313,1556955,1583119,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Lockbit_Set1_125006,dataset_malware_collection,Mixed Workload,Lockbit,2554346,1102422,1451924,697201,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Lockbit_Set5_170220,dataset_malware_collection,Mixed Workload,Lockbit,2497251,1099978,1397273,683783,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Monti_Set2_191545,dataset_malware_collection,Mixed Workload,Monti,1332411,208381,1124030,225174,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Monti_Set3_150613,dataset_malware_collection,Mixed Workload,Monti,1251081,197449,1053632,218574,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Nitrogen_Set4_164411,dataset_malware_collection,Mixed Workload,Nitrogen,4291593,2105183,2186410,2123593,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Nitrogen_Set5_123502,dataset_malware_collection,Mixed Workload,Nitrogen,2663158,852649,1810509,868448,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set1_032902,dataset_malware_collection,Mixed Workload,RansomEXX,363925,65463,298462,148509,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set1_054627,dataset_malware_collection,Mixed Workload,RansomEXX,382238,66531,315707,154730,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set2_042429,dataset_malware_collection,Mixed Workload,RansomEXX,426891,234413,192478,267086,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set2_064122,dataset_malware_collection,Mixed Workload,RansomEXX,437302,244919,192383,278595,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set2_161407,dataset_malware_collection,Mixed Workload,RansomEXX,2234583,714346,1520237,733492,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set3_030220,dataset_malware_collection,Mixed Workload,RansomEXX,439892,263670,176222,280498,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set3_051910,dataset_malware_collection,Mixed Workload,RansomEXX,463764,281195,182569,300025,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set3_120450,dataset_malware_collection,Mixed Workload,RansomEXX,2591028,1023594,1567434,1037086,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set3_162855,dataset_malware_collection,Mixed Workload,RansomEXX,2639111,1023593,1615518,1035365,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set4_035628,dataset_malware_collection,Mixed Workload,RansomEXX,367786,160210,207576,214448,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set4_061418,dataset_malware_collection,Mixed Workload,RansomEXX,362605,150842,211763,199909,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set4_121948,dataset_malware_collection,Mixed Workload,RansomEXX,2964569,1198275,1766294,1208968,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_RansomEXX_Set5_045256,dataset_malware_collection,Mixed Workload,RansomEXX,459476,46029,413447,46039,✅ PASS,Strong Malware & Background Signal
 RUN_MIXED_RansomEXX_Set5_070929,dataset_malware_collection,Mixed Workload,RansomEXX,233075,43737,189338,43737,✅ PASS,Strong Malware & Background Signal
-RUN_Monti_Set2_005350,dataset_malware_collection,RW,Monti,466674,221151,245523,466628,✅ PASS,Strong Malware & Background Signal
-RUN_Monti_Set3_011217,dataset_malware_collection,RW,Monti,254772,52630,202142,254726,✅ PASS,Strong Malware & Background Signal
-RUN_Monti_Set4_012319,dataset_malware_collection,RW,Monti,513688,256553,257135,513642,✅ PASS,Strong Malware & Background Signal
-RUN_Monti_Set5_013426,dataset_malware_collection,RW,Monti,208368,20217,188151,208254,✅ PASS,Strong Malware & Background Signal
-RUN_RansomEXX_Set1_003302,dataset_malware_collection,RW,RansomEXX,324233,74734,249499,324159,✅ PASS,Strong Malware & Background Signal
-RUN_RansomEXX_Set1_233223,dataset_malware_collection,RW,RansomEXX,257063,68372,188691,256995,✅ PASS,Strong Malware & Background Signal
-RUN_RansomEXX_Set2_004127,dataset_malware_collection,RW,RansomEXX,563527,339633,223894,563481,✅ PASS,Strong Malware & Background Signal
-RUN_RansomEXX_Set3_005005,dataset_malware_collection,RW,RansomEXX,643521,402109,241412,643452,✅ PASS,Strong Malware & Background Signal
-RUN_RansomEXX_Set3_234903,dataset_malware_collection,RW,RansomEXX,625742,384260,241482,625696,✅ PASS,Strong Malware & Background Signal
-RUN_RansomEXX_Set4_005845,dataset_malware_collection,RW,RansomEXX,506739,293282,213457,506693,✅ PASS,Strong Malware & Background Signal
-RUN_RansomEXX_Set4_235740,dataset_malware_collection,RW,RansomEXX,492329,291365,200964,492328,✅ PASS,Strong Malware & Background Signal
-RUN_RansomEXX_Set5_010720,dataset_malware_collection,RW,RansomEXX,215712,43659,172053,215666,✅ PASS,Strong Malware & Background Signal
-RUN_Sodinokibi_Set1_195618,dataset_malware_collection,RW,Sodinokibi,278210,194574,83636,102899,✅ PASS,Strong Malware & Background Signal
-RUN_Sodinokibi_Set2_200449,dataset_malware_collection,RW,Sodinokibi,964285,865017,99268,461308,✅ PASS,Strong Malware & Background Signal
-RUN_Sodinokibi_Set3_201353,dataset_malware_collection,RW,Sodinokibi,1007319,911200,96119,457947,✅ PASS,Strong Malware & Background Signal
-RUN_Sodinokibi_Set4_202256,dataset_malware_collection,RW,Sodinokibi,936265,849479,86786,441987,✅ PASS,Strong Malware & Background Signal
-RUN_Sodinokibi_Set5_203152,dataset_malware_collection,RW,Sodinokibi,109821,24588,85233,14802,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Sodinokibi_Set1_205017,dataset_malware_collection,Mixed Workload,Sodinokibi,1392094,272868,1119226,233712,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Sodinokibi_Set1_221359,dataset_malware_collection,Mixed Workload,Sodinokibi,1340436,272862,1067574,234313,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Sodinokibi_Set2_210356,dataset_malware_collection,Mixed Workload,Sodinokibi,5054664,1827595,3227069,1600960,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Sodinokibi_Set2_222648,dataset_malware_collection,Mixed Workload,Sodinokibi,5312652,1827611,3485041,1599981,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Sodinokibi_Set3_192842,dataset_malware_collection,Mixed Workload,Sodinokibi,5552554,2300518,3252036,2001851,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Sodinokibi_Set3_212129,dataset_malware_collection,Mixed Workload,Sodinokibi,5620726,2303694,3317032,2002662,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Sodinokibi_Set4_151926,dataset_malware_collection,Mixed Workload,Sodinokibi,5676007,2239917,3436090,1925016,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Sodinokibi_Set4_213939,dataset_malware_collection,Mixed Workload,Sodinokibi,5539733,2229903,3309830,1904447,✅ PASS,Strong Malware & Background Signal
+RUN_MIXED_Sodinokibi_Set5_215825,dataset_malware_collection,Mixed Workload,Sodinokibi,3095408,924737,2170671,801335,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set1_135631,dataset_malware_collection,Ransomware Only,Monti,286958,63798,223160,63797,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set1_212311,dataset_malware_collection,Ransomware Only,Monti,453656,87645,366011,85825,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set2_005350,dataset_malware_collection,Ransomware Only,Monti,466674,221151,245523,466628,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set2_184012,dataset_malware_collection,Ransomware Only,Monti,653526,205528,447998,205513,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set3_011217,dataset_malware_collection,Ransomware Only,Monti,254772,52630,202142,254726,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set3_203341,dataset_malware_collection,Ransomware Only,Monti,652246,205297,446949,205282,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set4_012319,dataset_malware_collection,Ransomware Only,Monti,513688,256553,257135,513642,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set4_150658,dataset_malware_collection,Ransomware Only,Monti,290580,68378,222202,68378,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set5_013426,dataset_malware_collection,Ransomware Only,Monti,208368,20217,188151,208254,✅ PASS,Strong Malware & Background Signal
+RUN_Monti_Set5_193405,dataset_malware_collection,Ransomware Only,Monti,802987,281434,521553,281177,✅ PASS,Strong Malware & Background Signal
+RUN_Nitrogen_Set4_000426,dataset_malware_collection,Ransomware Only,Nitrogen,3467432,1805797,1661635,1805797,✅ PASS,Strong Malware & Background Signal
+RUN_Nitrogen_Set4_142937,dataset_malware_collection,Ransomware Only,Nitrogen,3699423,2105183,1594240,2105177,✅ PASS,Strong Malware & Background Signal
+RUN_Nitrogen_Set5_023642,dataset_malware_collection,Ransomware Only,Nitrogen,612146,203340,408806,203340,✅ PASS,Strong Malware & Background Signal
+RUN_Nitrogen_Set5_125332,dataset_malware_collection,Ransomware Only,Nitrogen,714623,202566,512057,204377,✅ PASS,Strong Malware & Background Signal
+RUN_Nitrogen_Set5_143315,dataset_malware_collection,Ransomware Only,Nitrogen,713997,200648,513349,200666,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set1_003302,dataset_malware_collection,Ransomware Only,RansomEXX,324233,74734,249499,324159,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set1_233223,dataset_malware_collection,Ransomware Only,RansomEXX,257063,68372,188691,256995,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set2_004127,dataset_malware_collection,Ransomware Only,RansomEXX,563527,339633,223894,563481,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set2_140105,dataset_malware_collection,Ransomware Only,RansomEXX,1559509,714346,845163,712531,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set2_233142,dataset_malware_collection,Ransomware Only,RansomEXX,1511374,710619,800755,700594,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set3_005005,dataset_malware_collection,Ransomware Only,RansomEXX,643521,402109,241412,643452,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set3_014158,dataset_malware_collection,Ransomware Only,RansomEXX,998352,571915,426437,561901,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set3_141508,dataset_malware_collection,Ransomware Only,RansomEXX,2032158,1023593,1008565,1023341,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set3_234809,dataset_malware_collection,Ransomware Only,RansomEXX,1352477,581141,771336,571116,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set3_234903,dataset_malware_collection,Ransomware Only,RansomEXX,625742,384260,241482,625696,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set4_005845,dataset_malware_collection,Ransomware Only,RansomEXX,506739,293282,213457,506693,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set4_020901,dataset_malware_collection,Ransomware Only,RansomEXX,1124004,763289,360715,763289,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set4_124536,dataset_malware_collection,Ransomware Only,RansomEXX,510086,314087,195999,314087,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set4_235740,dataset_malware_collection,Ransomware Only,RansomEXX,492329,291365,200964,492328,✅ PASS,Strong Malware & Background Signal
+RUN_RansomEXX_Set5_010720,dataset_malware_collection,Ransomware Only,RansomEXX,215712,43659,172053,215666,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set1_194619,dataset_malware_collection,Ransomware Only,Sodinokibi,1137115,477800,659315,230778,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set1_195618,dataset_malware_collection,Ransomware Only,Sodinokibi,278210,194574,83636,102899,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set2_140418,dataset_malware_collection,Ransomware Only,Sodinokibi,920544,742592,177952,401490,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set2_200449,dataset_malware_collection,Ransomware Only,Sodinokibi,964285,865017,99268,461308,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set2_214307,dataset_malware_collection,Ransomware Only,Sodinokibi,4434486,3170415,1264071,1500469,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set3_185204,dataset_malware_collection,Ransomware Only,Sodinokibi,5050393,3647668,1402725,1991570,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set3_201353,dataset_malware_collection,Ransomware Only,Sodinokibi,1007319,911200,96119,490982,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set4_102111,dataset_malware_collection,Ransomware Only,Sodinokibi,543528,41697,501831,25048,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set4_202256,dataset_malware_collection,Ransomware Only,Sodinokibi,936265,849479,86786,441987,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set4_204601,dataset_malware_collection,Ransomware Only,Sodinokibi,5171668,3023359,2148309,1900187,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set5_151445,dataset_malware_collection,Ransomware Only,Sodinokibi,340922,74896,266026,39668,✅ PASS,Strong Malware & Background Signal
+RUN_Sodinokibi_Set5_203152,dataset_malware_collection,Ransomware Only,Sodinokibi,109821,24588,85233,14802,✅ PASS,Strong Malware & Background Signal
