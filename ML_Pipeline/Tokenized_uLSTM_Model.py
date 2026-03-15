@@ -16,6 +16,26 @@ from tqdm import tqdm
 import gc
 import warnings
 import time
+try:
+    import psutil
+    _PSUTIL_OK = True
+except ImportError:
+    _PSUTIL_OK = False
+
+
+def check_ram(label=""):
+    """แสดงสถานะ RAM ปัจจุบัน (ต้องติดตั้ง psutil)"""
+    if not _PSUTIL_OK:
+        return
+    m = psutil.virtual_memory()
+    used_gb = m.used / 1024**3
+    total_gb = m.total / 1024**3
+    free_gb = m.available / 1024**3
+    pct = m.percent
+    warn = " ⚠️ RAM ใกล้เต็ม!" if pct > 85 else ""
+    tag = f"[{label}] " if label else ""
+    print(f"🖥️ {tag}RAM: {used_gb:.1f}/{total_gb:.1f} GB used "
+          f"({pct:.0f}%) | free: {free_gb:.1f} GB{warn}")
 
 warnings.filterwarnings('ignore')
 
@@ -432,11 +452,16 @@ def run_clear_training():
     all_files = glob.glob(
         os.path.join(DATA_DIR, "**", "*.parquet"), recursive=True
     )
+    # กรองออกไฟล์ที่ไม่มีคอลัมน์ Timestamp
+    SKIP_FILES = {"process_tree.parquet", "biosnoop_block_io.parquet"}
+    all_files = [f for f in all_files
+                 if os.path.basename(f) not in SKIP_FILES]
     if not all_files:
         print(f"❌ ไม่พบไฟล์ Parquet ใน {DATA_DIR}")
         return
 
     print(f"📁 พบไฟล์ทั้งหมด: {len(all_files)}")
+    check_ram("เริ่มต้น")
 
     # --- LOFO Split ---
     train_files, test_files = split_lofo(all_files, UNSEEN_MALWARE)
@@ -444,8 +469,10 @@ def run_clear_training():
     # --- Build Datasets ---
     print("\n📦 โหลด Train Dataset...")
     train_ds = ProcessLevelDataset(train_files, is_train=True)
+    check_ram("หลังโหลด Train")
     print("\n📦 โหลด Test Dataset...")
     test_ds = ProcessLevelDataset(test_files, is_train=False)
+    check_ram("หลังโหลด Test")
 
     if len(train_ds) == 0 or len(test_ds) == 0:
         print("❌ Dataset ว่างเปล่า ยกเลิกการเทรน")
@@ -616,6 +643,7 @@ def run_clear_training():
         epoch_time = time.time() - epoch_start
 
         # --- Epoch Summary ---
+        check_ram(f"Epoch {epoch+1}")
         current_lr = optimizer.param_groups[0]['lr']
         print(f"📈 Epoch {epoch+1}/{EPOCHS} "
               f"| Train Loss: {avg_train_loss:.4f} "
