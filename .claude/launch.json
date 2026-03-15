@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ML Pipeline - Tokenized uLSTM",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["D:/MyProject/ML_Pipeline/Tokenized_uLSTM_Model.py"],
+      "port": 0
+    },
+    {
+      "name": "Malware Orchestrator",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["D:/MyProject/Orchestrator_rw/orchestrator_malware_final.py"],
+      "port": 0
+    },
+    {
+      "name": "Benign Workload Simulator",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["D:/MyProject/benign_linux_workload.py"],
+      "port": 0
+    },
+    {
+      "name": "Train uLSTM (Legacy)",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["D:/MyProject/Train_uLSTM/Train_uLSTM.py"],
+      "port": 0
+    }
+  ]
+}
