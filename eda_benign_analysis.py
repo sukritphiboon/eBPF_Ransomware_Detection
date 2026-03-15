@@ -14,12 +14,11 @@ BENIGN_DIR = "./dataset_benign_balanced"
 def analyze_benign_worker(file):
     """Worker function สำหรับวิเคราะห์ EDA รายไฟล์"""
     try:
-        # อ่านเฉพาะคอลัมน์ที่จำเป็นเพื่อประหยัด RAM
         cols = ['Timestamp', 'Process Name', 'OpCode', 'Size (Bytes)', 'Path Name', 'Label']
-        df = pd.read_parquet(file, columns=cols)
         
-        # กรองเอาเฉพาะ Benign (Label 0) เผื่อมีข้อมูลปน
-        df = df[df['Label'] == 0].copy()
+        # [FIX] กรองเฉพาะ Benign (Label 0) จากระดับดิสก์ 
+        df = pd.read_parquet(file, columns=cols, filters=[('Label', '==', 0)])
+        
         if df.empty:
             return None
 
@@ -65,10 +64,6 @@ def run_benign_eda():
     num_workers = min(16, multiprocessing.cpu_count() // 2)
     print(f"📦 Found {len(files)} files. Processing with {num_workers} workers...")
 
-    # ใช้ Multiprocessing แบบจำกัดงานต่อลูกข่ายเพื่อความปลอดภัยของ RAM
-    with multiprocessing.Pool(processes=num_workers, maxtasksperchild=1) as pool:
-        results = list(tqdm(pool.imap_unordered(analyze_benign_worker, files), total=len(files), desc="📊 Analyzing"))
-
     # --- Aggregation ---
     global_proc_io = Counter()
     global_path_hits = Counter()
@@ -79,16 +74,19 @@ def run_benign_eda():
     densities = []
     io_sizes = []
 
-    for res in results:
-        if res and res.get("success"):
-            total_events += res["events"]
-            total_bytes += res["total_bytes"]
-            total_duration += res["duration"]
-            global_proc_io.update(res["proc_io"])
-            global_path_hits.update(res["path_hits"])
-            global_rw_bytes.update(res["rw_split"])
-            densities.append(res["event_density"])
-            io_sizes.append(res["avg_io_size"])
+    # ใช้ Multiprocessing แบบจำกัดงานต่อลูกข่ายเพื่อความปลอดภัยของ RAM
+    with multiprocessing.Pool(processes=num_workers, maxtasksperchild=1) as pool:
+        # [FIX] ถอด list() ออก ให้ Iterator ทยอยส่งผลลัพธ์มาบวกเรื่อยๆ
+        for res in tqdm(pool.imap_unordered(analyze_benign_worker, files), total=len(files), desc="📊 Analyzing"):
+            if res and res.get("success"):
+                total_events += res["events"]
+                total_bytes += res["total_bytes"]
+                total_duration += res["duration"]
+                global_proc_io.update(res["proc_io"])
+                global_path_hits.update(res["path_hits"])
+                global_rw_bytes.update(res["rw_split"])
+                densities.append(res["event_density"])
+                io_sizes.append(res["avg_io_size"])
 
     if total_events == 0:
         print("❌ No valid data collected.")

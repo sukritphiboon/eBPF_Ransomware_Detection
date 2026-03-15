@@ -27,6 +27,10 @@ LEARNING_RATE = 0.001
 HIDDEN_SIZE = 64      
 NUM_LAYERS = 1        
 
+# [NEW] ระบบ Smart Downsampling แยกโควต้าคนดีกับมัลแวร์
+MAX_SEQS_PER_PID_BENIGN = 50   # กดสัดส่วนคนดี (เช่น 7z, Firefox) ให้เหลือแค่ 50 ท่อน
+MAX_SEQS_PER_PID_MALWARE = 500 # ปล่อยให้มัลแวร์โชว์พฤติกรรมได้เต็มที่ 500 ท่อน
+
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(f"🚀 Training on Device: {DEVICE}")
 
@@ -41,42 +45,53 @@ class RansomwareSequenceDataset(Dataset):
         
         for f in tqdm(file_list, desc="Building Sequences"):
             try:
-                # [FIXED 1] โหลดเฉพาะคอลัมน์ที่มีอยู่จริงในไฟล์ข้อมูลดิบ 
                 df = pd.read_parquet(f, columns=['Timestamp', 'Process ID', 'OpCode', 'Size (Bytes)', 'Path Name', 'Label'])
                 if df.empty: continue
                 
-                # [FIXED 2] Feature Engineering แบบคำนวณสด (On-the-fly)
-                # จัดเรียงเพื่อหาค่าความห่างของเวลา (Time Delta)
                 df = df.sort_values(by=['Process ID', 'Timestamp'])
                 df['Time_Delta'] = df.groupby('Process ID')['Timestamp'].diff().fillna(0.0).astype(np.float32)
                 
-                # สกัดฟีเจอร์จาก Path Name
                 df['Path Name'] = df['Path Name'].fillna('')
                 df['Path_Depth'] = df['Path Name'].str.count('/').astype(np.float32)
                 df['Ext_Length'] = df['Path Name'].apply(lambda x: len(os.path.splitext(str(x))[1])).astype(np.float32)
                 
-                # ปรับ Scale และ Type เพื่อลด RAM
                 df['Size_Log'] = np.log1p(df['Size (Bytes)'].fillna(0).values).astype(np.float32)
-                # ป้องกัน OpCode เกิน 14 (เพื่อไม่ให้ Embedding Layer Error)
                 df['OpCode'] = df['OpCode'].clip(lower=0, upper=14).astype(np.float32)
                 
                 grouped = df.groupby('Process ID')
                 for _, group in grouped:
-                    # รวม 5 ฟีเจอร์: [OpCode, Time_Delta, Size_Log, Path_Depth, Ext_Length]
                     events = group[['OpCode', 'Time_Delta', 'Size_Log', 'Path_Depth', 'Ext_Length']].values
                     lbls = group['Label'].values
                     
-                    for i in range(0, len(events) - self.seq_len + 1, self.seq_len // 2):
+                    pid_seqs = []
+                    pid_lbls = []
+                    
+                    # เช็คว่า Process นี้เป็นมัลแวร์หรือไม่ (มี Label 1 แม้แต่บรรทัดเดียวถือเป็นโจร)
+                    is_malware_pid = lbls.max() > 0
+                    
+                    for i in range(0, len(events) - self.seq_len + 1, self.seq_len):
                         seq = events[i : i + self.seq_len]
                         seq_label = 1.0 if lbls[i : i + self.seq_len].max() > 0 else 0.0
                         
-                        self.sequences.append(seq)
-                        self.labels.append(seq_label)
+                        pid_seqs.append(seq)
+                        pid_lbls.append(seq_label)
+                    
+                    # [NEW] ใช้โควต้าที่ต่างกันในการจำกัดข้อมูล
+                    max_limit = MAX_SEQS_PER_PID_MALWARE if is_malware_pid else MAX_SEQS_PER_PID_BENIGN
+                    
+                    if len(pid_seqs) > max_limit:
+                        np.random.seed(42)
+                        indices = np.random.choice(len(pid_seqs), max_limit, replace=False)
+                        pid_seqs = [pid_seqs[idx] for idx in indices]
+                        pid_lbls = [pid_lbls[idx] for idx in indices]
+
+                    self.sequences.extend(pid_seqs)
+                    self.labels.extend(pid_lbls)
                         
                 del df
                 gc.collect()
             except Exception as e:
-                print(f"⚠️ ไม่สามารถอ่านไฟล์ {os.path.basename(f)} ได้: {e}")
+                pass 
 
         self.sequences = torch.tensor(np.array(self.sequences, dtype=np.float32))
         self.labels = torch.tensor(np.array(self.labels, dtype=np.float32))
@@ -134,7 +149,6 @@ class uLSTMClassifier(nn.Module):
 # 🚀 MAIN TRAINING LOOP
 # ==========================================
 def train_model():
-    # [FIXED] เติม * ไว้หน้า recording เพื่อให้จับไฟล์ที่ชื่อขึ้นต้นด้วย balanced_ ได้ด้วย
     all_files = glob.glob(os.path.join(DATA_DIR, "**", "*recording*.parquet"), recursive=True)
     if not all_files:
         print(f"❌ ไม่พบไฟล์ข้อมูล กรุณาตรวจสอบว่ามีข้อมูลในโฟลเดอร์ {DATA_DIR} หรือไม่")
@@ -142,14 +156,14 @@ def train_model():
         
     train_files, test_files = train_test_split(all_files, test_size=0.2, random_state=42)
     
-    print("\n📦 กำลังสร้าง Train Dataset...")
+    print(f"\n📦 กำลังสร้าง Train Dataset (จาก {len(train_files)} ไฟล์)...")
     train_dataset = RansomwareSequenceDataset(train_files, seq_len=SEQ_LEN)
     
     if len(train_dataset) == 0:
         print("\n❌ ยกเลิกการเทรน: ไม่พบข้อมูล Sequence ใน Train Dataset!")
         return
         
-    print("\n📦 กำลังสร้าง Validation/Test Dataset...")
+    print(f"\n📦 กำลังสร้าง Validation/Test Dataset (จาก {len(test_files)} ไฟล์)...")
     test_dataset = RansomwareSequenceDataset(test_files, seq_len=SEQ_LEN)
     
     train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
@@ -157,19 +171,22 @@ def train_model():
     
     model = uLSTMClassifier(continuous_size=4, num_opcodes=15, embed_dim=8, hidden_size=HIDDEN_SIZE, num_layers=NUM_LAYERS).to(DEVICE)
     
+    # [NEW] คำนวณ Class Weight ใหม่ โดยลดความดุลง 3 เท่า เพื่อป้องกัน False Positive
     num_benign = len(train_dataset.labels) - train_dataset.labels.sum()
     num_malware = train_dataset.labels.sum()
-    pos_weight = torch.tensor([num_benign / (num_malware + 1e-5)], dtype=torch.float32).to(DEVICE)
+    weight_ratio = (num_benign / (num_malware + 1e-5)) / 3.0
+    weight_ratio = max(1.0, float(weight_ratio)) # ป้องกันไม่ให้น้ำหนักน้อยกว่า 1
+    
+    pos_weight = torch.tensor([weight_ratio], dtype=torch.float32).to(DEVICE)
     
     criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
     optimizer = optim.AdamW(model.parameters(), lr=LEARNING_RATE)
     
-    print("\n🔥 เริ่มทำการฝึกสอนโมเดล (Training)...")
+    print(f"\n🔥 เริ่มทำการฝึกสอนโมเดล (Training with pos_weight = {weight_ratio:.2f})...")
     
     best_val_loss = float('inf') 
     
     for epoch in range(EPOCHS):
-        # --- TRAINING PHASE ---
         model.train()
         train_loss = 0.0
         
@@ -186,7 +203,6 @@ def train_model():
             
         avg_train_loss = train_loss / len(train_loader)
         
-        # --- VALIDATION PHASE ---
         model.eval()
         val_loss = 0.0
         val_correct = 0
@@ -208,15 +224,11 @@ def train_model():
         
         print(f"📈 Epoch {epoch+1} | Train Loss: {avg_train_loss:.4f} | Val Loss: {avg_val_loss:.4f} | Val Acc: {val_acc:.2f}%")
         
-        # --- SAVE BEST MODEL ---
         if avg_val_loss < best_val_loss:
             best_val_loss = avg_val_loss
             torch.save(model.state_dict(), MODEL_SAVE_PATH)
             print(f"   🌟 โมเดลดีขึ้น! บันทึก Checkpoint ไว้ที่ {MODEL_SAVE_PATH}")
 
-    # ==========================================
-    # 🎯 FINAL EVALUATION 
-    # ==========================================
     print("\n🧪 โหลดโมเดลที่ดีที่สุดมาทำการทดสอบ (Final Evaluation)...")
     model.load_state_dict(torch.load(MODEL_SAVE_PATH, weights_only=True))
     model.eval()
