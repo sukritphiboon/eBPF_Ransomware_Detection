@@ -1,5 +1,8 @@
 import os
+import sys
 import glob
+import logging
+from datetime import datetime
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -22,6 +25,32 @@ try:
 except ImportError:
     _PSUTIL_OK = False
 
+# ==========================================
+# [LOG] LOGGING SETUP - stdout + file
+# ==========================================
+LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+os.makedirs(LOG_DIR, exist_ok=True)
+LOG_FILE = os.path.join(LOG_DIR, f"train_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
+
+class _TeeStream:
+    """Write to both original stream and log file simultaneously."""
+    def __init__(self, original, log_fh):
+        self.original = original
+        self.log_fh = log_fh
+    def write(self, text):
+        self.original.write(text)
+        self.original.flush()
+        self.log_fh.write(text)
+        self.log_fh.flush()
+    def flush(self):
+        self.original.flush()
+        self.log_fh.flush()
+
+_log_fh = open(LOG_FILE, "w", encoding="utf-8")
+sys.stdout = _TeeStream(sys.__stdout__, _log_fh)
+sys.stderr = _TeeStream(sys.__stderr__, _log_fh)
+print(f"[LOG] Log file: {LOG_FILE}")
+
 
 def check_ram(label=""):
     """แสดงสถานะ RAM ปัจจุบัน (ต้องติดตั้ง psutil)"""
@@ -32,35 +61,36 @@ def check_ram(label=""):
     total_gb = m.total / 1024**3
     free_gb = m.available / 1024**3
     pct = m.percent
-    warn = " ⚠️ RAM ใกล้เต็ม!" if pct > 85 else ""
+    warn = " [WARN] RAM ใกล้เต็ม!" if pct > 85 else ""
     tag = f"[{label}] " if label else ""
-    print(f"🖥️ {tag}RAM: {used_gb:.1f}/{total_gb:.1f} GB used "
+    print(f"[SYS] {tag}RAM: {used_gb:.1f}/{total_gb:.1f} GB used "
           f"({pct:.0f}%) | free: {free_gb:.1f} GB{warn}")
 
 warnings.filterwarnings('ignore')
 
 # ==========================================
-# ⚙️ 1. CONFIGURATION
+# [CFG] 1. CONFIGURATION
 # ==========================================
 DATA_DIR = "./dataset_final_for_ai"
 MODEL_SAVE_PATH = "best_clear_ulstm.pth"
 UNSEEN_MALWARE = "BlackBasta"
 
 # --- Hyperparameters ---
-CHUNK_SIZE = 100        # จำนวน Token ต่อ TBPTT step (= 50 คำสั่ง I/O × 2 tokens/cmd)
+CHUNK_SIZE = 100        # จำนวน Token ต่อ TBPTT step (= 50 คำสั่ง I/O x 2 tokens/cmd)
 BATCH_SIZE = 1          # ประมวลผลทีละ 1 Process เพื่อรักษา Hidden State อย่างสมบูรณ์
 EPOCHS = 10
 LEARNING_RATE = 1e-3
-VOCAB_SIZE = 1024       # 10-bit Token Space (0 – 1023)
+VOCAB_SIZE = 1024       # 10-bit Token Space (0 - 1023)
 EMBED_DIM = 128         # Embedding Dimension
 HIDDEN_SIZE = 64        # LSTM Hidden Units
 GRAD_CLIP = 1.0         # Gradient Clipping Norm (ป้องกัน Exploding Gradient)
 PATIENCE = 3            # Early Stopping Patience (จำนวน Epoch ที่ยอมให้ไม่ดีขึ้น)
 MAX_EVENTS_BENIGN = 5000   # Downsample Benign process ตอน Train
 MIN_TOKENS_THRESHOLD = 10  # ข้าม Process ที่สั้นเกินไป
+DECISION_THRESHOLD = 0.3   # Lowered from 0.5 -> easier to flag malware -> higher recall
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print(f"🚀 CLEAR TOKENIZED STATEFUL uLSTM | Device: {DEVICE}")
+print(f"[START] CLEAR TOKENIZED STATEFUL uLSTM | Device: {DEVICE}")
 
 # OpCode Mapping ตาม Sensor (ต้องตรงกับ Dataset จริง)
 READ_OPCODE = 0
@@ -68,12 +98,12 @@ WRITE_OPCODE = 1
 
 
 # ==========================================
-# 🛠️ 2. PRE-PROCESSING (Bitwise Quantization)
+# [BUILD] 2. PRE-PROCESSING (Bitwise Quantization)
 # ==========================================
 def preprocess_and_tokenize(df):
     """
     รับ DataFrame ที่ sort by Timestamp แล้ว
-    คำนวณ I/O Pattern → Quantize → Bitwise Pack เป็น 10-bit Tokens
+    คำนวณ I/O Pattern -> Quantize -> Bitwise Pack เป็น 10-bit Tokens
     ส่งคืน numpy array ของ Token IDs (dtype=int64)
 
     Token Layout (2 tokens ต่อ 1 I/O event):
@@ -110,34 +140,34 @@ def preprocess_and_tokenize(df):
 
     # --- 2. Quantization (บีบค่าลง Bit-field ที่กำหนด) ---
 
-    # delta_t → 4 bits (0–15) ด้วย Log-scale ของ milliseconds
+    # delta_t -> 4 bits (0-15) ด้วย Log-scale ของ milliseconds
     delta_t = np.clip(
         np.floor(np.log2(lapse * 1000.0 + 1.0)),
         0, 15
     ).astype(np.int64)
 
-    # size → 4 bits (0–15) ด้วย Log-scale ของ bytes
+    # size -> 4 bits (0-15) ด้วย Log-scale ของ bytes
     size_q = np.clip(
         np.floor(np.log2(sizes.astype(np.float64) + 1.0)),
         0, 15
     ).astype(np.int64)
 
-    # opcode → 1 bit (0 = Read, 1 = Write)
+    # opcode -> 1 bit (0 = Read, 1 = Write)
     opcode_q = np.clip(opcodes.astype(np.int64), 0, 1)
 
-    # offset → 6 bits แบ่งเป็น MSB(4b) + LSB(2b) ผ่าน Page-unit (4096B)
+    # offset -> 6 bits แบ่งเป็น MSB(4b) + LSB(2b) ผ่าน Page-unit (4096B)
     offset_pages = (offsets / 4096.0).astype(np.int64)
     offset_msb = np.clip((offset_pages >> 2) & 0xF, 0, 15).astype(np.int64)
     offset_lsb = np.clip(offset_pages & 0x3, 0, 3).astype(np.int64)
 
-    # auxiliary → 3 bits: WaR(bit0) | RaR(bit1) | RaW(bit2)
+    # auxiliary -> 3 bits: WaR(bit0) | RaR(bit1) | RaW(bit2)
     auxiliary = (war | (rar << 1) | (raw << 2)).astype(np.int64) & 0x7
 
     # --- 3. Bitwise Packing เป็น 10-bit Token ---
-    # Token1: bit9=0 → [0 | delta_t(4) | size(4) | opcode(1)]
+    # Token1: bit9=0 -> [0 | delta_t(4) | size(4) | opcode(1)]
     token1 = (0 << 9) | (delta_t << 5) | (size_q << 1) | opcode_q
 
-    # Token2: bit9=1 → [1 | offset_msb(4) | offset_lsb(2) | aux(3)]
+    # Token2: bit9=1 -> [1 | offset_msb(4) | offset_lsb(2) | aux(3)]
     token2 = (1 << 9) | (offset_msb << 5) | (offset_lsb << 3) | auxiliary
 
     # --- 4. Interleave: [t1_0, t2_0, t1_1, t2_1, ...] ---
@@ -180,10 +210,10 @@ def decode_token_for_debug(token_id):
 def verify_tokenization_integrity(sample_df, num_samples=5):
     """
     ตรวจสอบความถูกต้องของ Tokenization Pipeline
-    โดยเทียบค่า Encode → Decode กลับ
+    โดยเทียบค่า Encode -> Decode กลับ
     """
     tokens = preprocess_and_tokenize(sample_df)
-    print(f"\n🔍 Tokenization Integrity Check ({num_samples} events):")
+    print(f"\n[SEARCH] Tokenization Integrity Check ({num_samples} events):")
     print("-" * 60)
 
     for i in range(min(num_samples, len(sample_df))):
@@ -191,19 +221,19 @@ def verify_tokenization_integrity(sample_df, num_samples=5):
         t2 = decode_token_for_debug(tokens[i * 2 + 1])
         row = sample_df.iloc[i]
         print(f"  Event[{i}] OpCode={int(row['OpCode'])} Size={int(row['Size (Bytes)'])}B")
-        print(f"    → Token1(ID={tokens[i*2]:4d}): {t1}")
-        print(f"    → Token2(ID={tokens[i*2+1]:4d}): {t2}")
+        print(f"    -> Token1(ID={tokens[i*2]:4d}): {t1}")
+        print(f"    -> Token2(ID={tokens[i*2+1]:4d}): {t2}")
 
     # ตรวจว่า Token อยู่ในช่วง Vocab
     assert tokens.max() < VOCAB_SIZE, f"Token out of range: max={tokens.max()}"
     assert tokens.min() >= 0, f"Negative token found: min={tokens.min()}"
-    print(f"  ✅ All {len(tokens)} tokens in valid range [0, {VOCAB_SIZE - 1}]")
-    print(f"  📊 Unique tokens used: {len(np.unique(tokens))}/{VOCAB_SIZE}")
+    print(f"  [OK] All {len(tokens)} tokens in valid range [0, {VOCAB_SIZE - 1}]")
+    print(f"  [CHART] Unique tokens used: {len(np.unique(tokens))}/{VOCAB_SIZE}")
     return tokens
 
 
 # ==========================================
-# 📦 3. DATASET (Process-Level, Variable Length)
+# [PKG] 3. DATASET (Process-Level, Variable Length)
 # ==========================================
 class ProcessLevelDataset(Dataset):
     """
@@ -219,13 +249,13 @@ class ProcessLevelDataset(Dataset):
         required_cols = ['Timestamp', 'Process ID', 'OpCode',
                          'Size (Bytes)', 'Offset (Bytes)', 'Label']
 
-        for f in tqdm(file_list, desc="Extracting Process Tokens"):
+        for f in tqdm(file_list, desc="Extracting Process Tokens", ascii=True):
             try:
                 df = pd.read_parquet(f, columns=required_cols)
                 if df.empty:
                     continue
 
-                # Sort ระดับ Process → Timestamp เพื่อรักษาลำดับ I/O
+                # Sort ระดับ Process -> Timestamp เพื่อรักษาลำดับ I/O
                 df = df.sort_values(by=['Process ID', 'Timestamp'])
 
                 fname = os.path.basename(f)
@@ -254,7 +284,7 @@ class ProcessLevelDataset(Dataset):
                 gc.collect()
 
             except Exception as e:
-                print(f"  ⚠️ Skip {os.path.basename(f)}: {e}")
+                print(f"  [WARN] Skip {os.path.basename(f)}: {e}")
 
         # --- แสดงสถิติ Dataset ---
         n_benign = sum(1 for lbl in self.labels if lbl.item() == 0.0)
@@ -263,7 +293,7 @@ class ProcessLevelDataset(Dataset):
         avg_len = total_tokens / max(len(self.labels), 1)
 
         mode_str = "Train" if is_train else "Test"
-        print(f"✅ {mode_str} Dataset: {len(self.labels)} Processes "
+        print(f"[OK] {mode_str} Dataset: {len(self.labels)} Processes "
               f"(Benign={n_benign}, Malware={n_malware})")
         print(f"   Total Tokens: {total_tokens:,} | "
               f"Avg Tokens/Process: {avg_len:,.0f}")
@@ -276,23 +306,23 @@ class ProcessLevelDataset(Dataset):
 
 
 # ==========================================
-# 🧠 4. STATEFUL uLSTM ARCHITECTURE
+# [MODEL] 4. STATEFUL uLSTM ARCHITECTURE
 # ==========================================
 class Clear_uLSTM(nn.Module):
     """
-    Pure Embedding-based LSTM — ไม่มี Continuous Feature ใดๆ เลย
+    Pure Embedding-based LSTM - ไม่มี Continuous Feature ใดๆ เลย
 
     Architecture:
-      Embedding(1024, 128) → LSTM(128, 64) → FC(64, 1)
+      Embedding(1024, 128) -> LSTM(128, 64) -> FC(64, 1)
 
-    การรับ Input: Token IDs เท่านั้น (integer 0–1023)
+    การรับ Input: Token IDs เท่านั้น (integer 0-1023)
     Hidden State: ส่งผ่านข้าม Chunk เพื่อรักษา Long-term Memory (TBPTT)
     """
 
     def __init__(self, vocab_size=1024, embed_dim=128, hidden_size=64):
         super(Clear_uLSTM, self).__init__()
 
-        # Embedding: แปลง Token ID → Dense Vector
+        # Embedding: แปลง Token ID -> Dense Vector
         self.embedding = nn.Embedding(
             num_embeddings=vocab_size,
             embedding_dim=embed_dim
@@ -312,14 +342,14 @@ class Clear_uLSTM(nn.Module):
     def forward(self, x, hidden=None):
         """
         Args:
-            x:      (batch=1, chunk_len) — Token IDs
+            x:      (batch=1, chunk_len) - Token IDs
             hidden: (h_0, c_0) จาก Chunk ก่อนหน้า หรือ None ถ้าเริ่มใหม่
 
         Returns:
-            logits: (batch,) — raw score ก่อน Sigmoid
-            hidden: (h_n, c_n) — ส่งต่อให้ Chunk ถัดไป
+            logits: (batch,) - raw score ก่อน Sigmoid
+            hidden: (h_n, c_n) - ส่งต่อให้ Chunk ถัดไป
         """
-        # Embedding lookup: (B, T) → (B, T, embed_dim)
+        # Embedding lookup: (B, T) -> (B, T, embed_dim)
         emb = self.embedding(x)
 
         # LSTM forward: ส่ง hidden จากรอบก่อน (หัวใจของ Stateful)
@@ -328,7 +358,7 @@ class Clear_uLSTM(nn.Module):
         # ดึง output ของ time-step สุดท้าย: (B, hidden_size)
         last_out = out[:, -1, :]
 
-        # Linear projection → logits (ห้ามใส่ Sigmoid ตรงนี้
+        # Linear projection -> logits (ห้ามใส่ Sigmoid ตรงนี้
         # เพราะ BCEWithLogitsLoss ทำ Sigmoid ภายในแล้ว)
         logits = self.fc(last_out).squeeze(-1)
 
@@ -340,7 +370,7 @@ class Clear_uLSTM(nn.Module):
 
 
 # ==========================================
-# 📐 5. HELPER FUNCTIONS
+# [METRIC] 5. HELPER FUNCTIONS
 # ==========================================
 def split_lofo(all_files, unseen_family):
     """
@@ -361,7 +391,7 @@ def split_lofo(all_files, unseen_family):
     train_files = b_train + known_malware
     test_files = b_test + unseen_files
 
-    print(f"\n📂 LOFO Split (Unseen Family: {unseen_family}):")
+    print(f"\n[DIR] LOFO Split (Unseen Family: {unseen_family}):")
     print(f"   Train: {len(b_train)} Benign + {len(known_malware)} Known Malware "
           f"= {len(train_files)} files")
     print(f"   Test:  {len(b_test)} Benign + {len(unseen_files)} Unseen Malware "
@@ -379,16 +409,91 @@ def compute_pos_weight(dataset):
     n_malware = sum(1 for lbl in dataset.labels if lbl.item() == 1.0)
 
     if n_malware == 0:
-        print("⚠️ ไม่พบ Malware ใน Dataset! ใช้ pos_weight=1.0")
+        print("[WARN] ไม่พบ Malware ใน Dataset! ใช้ pos_weight=1.0")
         return torch.tensor([1.0])
 
     ratio = n_benign / n_malware
-    # หาร 2 เพื่อไม่ให้ Overcompensate จนเกินไป
-    weight = max(1.0, ratio / 2.0)
-    print(f"⚖️ Class Balance: Benign={n_benign}, Malware={n_malware}, "
-          f"pos_weight={weight:.2f}")
+    # หาร 2 เพื่อไม่ให้ Overcompensate + cap ที่ 10.0 ป้องกัน FP สูง
+    weight = min(max(1.0, ratio / 2.0), 10.0)
+    print(f"[BAL] Class Balance: Benign={n_benign}, Malware={n_malware}, "
+          f"raw_ratio={ratio:.1f}x, pos_weight={weight:.2f} (capped at 10)")
 
     return torch.tensor([weight], dtype=torch.float32)
+
+
+def compute_mdr_mbd3(model, test_ds, device, threshold=DECISION_THRESHOLD,
+                     chunk_size=CHUNK_SIZE):
+    """
+    คำนวณ MDR และ MBD3 ตาม CLEAR paper definition:
+
+    MDR (Missed Detection Rate):
+        = % ของ malware process ที่ model ตรวจไม่พบ
+        = FN / (TP + FN) x 100
+
+    MBD (MegaBytes to Detection):
+        = bytes ที่ถูก encrypt ก่อน model จะ detect ได้ครั้งแรก (per process)
+        - ตรวจเจอ (TP): bytes ที่ถูกเขียนใน chunks ก่อนถึง chunk แรกที่ detected
+        - ตรวจไม่เจอ (FN): bytes ทั้งหมดของ process นั้น (ถือว่า corrupted ทั้งหมด)
+
+    MBD3 = 75th percentile (Q3) ของ MBD distribution ทั้งหมด
+    """
+    model.eval()
+    mbd_bytes_per_process = []
+    n_malware = 0
+    n_fn = 0
+
+    with torch.no_grad():
+        for idx in range(len(test_ds)):
+            label = test_ds.labels[idx].item()
+            if label != 1.0:
+                continue
+
+            n_malware += 1
+            cum_writes = test_ds.cumulative_writes[idx]
+            tokens = test_ds.process_tokens[idx]
+            tokens_dev = tokens.unsqueeze(0).to(device)
+            seq_len = tokens_dev.size(1)
+
+            hidden = None
+            detected_at_bytes = None
+
+            for i in range(0, seq_len, chunk_size):
+                chunk = tokens_dev[:, i:i + chunk_size]
+                if chunk.size(1) == 0:
+                    continue
+                logits, hidden = model(chunk, hidden)
+                hidden = (hidden[0].detach(), hidden[1].detach())
+                score = torch.sigmoid(logits).item()
+
+                if score >= threshold and detected_at_bytes is None:
+                    end_token = min(i + chunk.size(1), seq_len)
+                    end_event = min(end_token // 2, len(cum_writes) - 1)
+                    detected_at_bytes = float(cum_writes[end_event])
+
+            if detected_at_bytes is None:
+                n_fn += 1
+                detected_at_bytes = float(cum_writes[-1]) if len(cum_writes) > 0 else 0.0
+
+            mbd_bytes_per_process.append(detected_at_bytes)
+
+    mdr = (n_fn / max(n_malware, 1)) * 100.0
+
+    if mbd_bytes_per_process:
+        mbd_mb = [b / (1024 * 1024) for b in mbd_bytes_per_process]
+        mbd3 = float(np.percentile(mbd_mb, 75))
+        mbd_mean = float(np.mean(mbd_mb))
+        mbd_median = float(np.median(mbd_mb))
+    else:
+        mbd3 = mbd_mean = mbd_median = 0.0
+
+    return {
+        'MDR': mdr,
+        'MBD3': mbd3,
+        'MBD_mean': mbd_mean,
+        'MBD_median': mbd_median,
+        'n_malware': n_malware,
+        'n_fn': n_fn,
+    }
 
 
 def plot_training_curves(train_losses, val_losses, val_accs, save_path="training_curves.png"):
@@ -416,7 +521,7 @@ def plot_training_curves(train_losses, val_losses, val_accs, save_path="training
     plt.tight_layout()
     plt.savefig(save_path, dpi=200, bbox_inches='tight')
     plt.close()
-    print(f"📊 Training curves saved → {save_path}")
+    print(f"[CHART] Training curves saved -> {save_path}")
 
 
 def plot_confusion_matrix(y_true, y_pred, unseen_family, save_path="confusion_matrix.png"):
@@ -429,22 +534,22 @@ def plot_confusion_matrix(y_true, y_pred, unseen_family, save_path="confusion_ma
                 ax=ax)
     ax.set_ylabel('Actual')
     ax.set_xlabel('Predicted')
-    ax.set_title(f'CLEAR uLSTM — Zero-Day Detection\n(Unseen: {unseen_family})')
+    ax.set_title(f'CLEAR uLSTM - Zero-Day Detection\n(Unseen: {unseen_family})')
     plt.tight_layout()
     plt.savefig(save_path, dpi=200, bbox_inches='tight')
     plt.close()
-    print(f"📊 Confusion matrix saved → {save_path}")
+    print(f"[CHART] Confusion matrix saved -> {save_path}")
 
 
 # ==========================================
-# 🚀 6. MAIN TRAINING LOOP (TBPTT)
+# [START] 6. MAIN TRAINING LOOP (TBPTT)
 # ==========================================
 def run_clear_training():
     """
     Training Loop หลักที่ใช้เทคนิค:
-    1. Truncated BPTT  — หั่น Sequence เป็น Chunk แล้ว Backprop ทีละ Chunk
-    2. Stateful LSTM   — ส่ง Hidden State ข้าม Chunk (Detach เฉพาะ Graph)
-    3. Process-level   — รีเซ็ต Hidden เฉพาะตอนเริ่ม Process ใหม่
+    1. Truncated BPTT  - หั่น Sequence เป็น Chunk แล้ว Backprop ทีละ Chunk
+    2. Stateful LSTM   - ส่ง Hidden State ข้าม Chunk (Detach เฉพาะ Graph)
+    3. Process-level   - รีเซ็ต Hidden เฉพาะตอนเริ่ม Process ใหม่
     """
     start_time = time.time()
 
@@ -457,25 +562,25 @@ def run_clear_training():
     all_files = [f for f in all_files
                  if os.path.basename(f) not in SKIP_FILES]
     if not all_files:
-        print(f"❌ ไม่พบไฟล์ Parquet ใน {DATA_DIR}")
+        print(f"[ERR] ไม่พบไฟล์ Parquet ใน {DATA_DIR}")
         return
 
-    print(f"📁 พบไฟล์ทั้งหมด: {len(all_files)}")
+    print(f"[DIR] พบไฟล์ทั้งหมด: {len(all_files)}")
     check_ram("เริ่มต้น")
 
     # --- LOFO Split ---
     train_files, test_files = split_lofo(all_files, UNSEEN_MALWARE)
 
     # --- Build Datasets ---
-    print("\n📦 โหลด Train Dataset...")
+    print("\n[PKG] โหลด Train Dataset...")
     train_ds = ProcessLevelDataset(train_files, is_train=True)
     check_ram("หลังโหลด Train")
-    print("\n📦 โหลด Test Dataset...")
+    print("\n[PKG] โหลด Test Dataset...")
     test_ds = ProcessLevelDataset(test_files, is_train=False)
     check_ram("หลังโหลด Test")
 
     if len(train_ds) == 0 or len(test_ds) == 0:
-        print("❌ Dataset ว่างเปล่า ยกเลิกการเทรน")
+        print("[ERR] Dataset ว่างเปล่า ยกเลิกการเทรน")
         return
 
     # --- Tokenization Integrity Check (ทำครั้งเดียวกับ Process แรก) ---
@@ -509,9 +614,9 @@ def run_clear_training():
         hidden_size=HIDDEN_SIZE
     ).to(DEVICE)
 
-    print(f"\n🧠 Model Architecture:")
-    print(f"   Embedding: {VOCAB_SIZE} × {EMBED_DIM}")
-    print(f"   LSTM:      {EMBED_DIM} → {HIDDEN_SIZE}")
+    print(f"\n[MODEL] Model Architecture:")
+    print(f"   Embedding: {VOCAB_SIZE} x {EMBED_DIM}")
+    print(f"   LSTM:      {EMBED_DIM} -> {HIDDEN_SIZE}")
     print(f"   Params:    {model.count_parameters():,}")
     print(model)
 
@@ -522,7 +627,7 @@ def run_clear_training():
 
     # --- Learning Rate Scheduler (Reduce on Plateau) ---
     scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, mode='min', factor=0.5, patience=2, verbose=True
+        optimizer, mode='min', factor=0.5, patience=2
     )
 
     # --- Training State ---
@@ -532,7 +637,7 @@ def run_clear_training():
         'train_loss': [], 'val_loss': [], 'val_acc': []
     }
 
-    print(f"\n🔥 เริ่มเทรนด้วย TBPTT (Chunk={CHUNK_SIZE}, "
+    print(f"\n[HOT] เริ่มเทรนด้วย TBPTT (Chunk={CHUNK_SIZE}, "
           f"GradClip={GRAD_CLIP})...")
     print("=" * 60)
 
@@ -551,7 +656,7 @@ def run_clear_training():
             tokens = tokens.to(DEVICE)   # (1, seq_len)
             label = label.to(DEVICE)     # (1,)
 
-            # Process ใหม่ → รีเซ็ต Hidden State
+            # Process ใหม่ -> รีเซ็ต Hidden State
             hidden = None
             seq_len = tokens.size(1)
 
@@ -603,7 +708,7 @@ def run_clear_training():
                 tokens = tokens.to(DEVICE)
                 label = label.to(DEVICE)
 
-                # Process ใหม่ → รีเซ็ต Hidden
+                # Process ใหม่ -> รีเซ็ต Hidden
                 hidden = None
                 seq_len = tokens.size(1)
 
@@ -621,7 +726,7 @@ def run_clear_training():
 
                 # Prediction
                 score = torch.sigmoid(logits).item()
-                pred = 1.0 if score >= 0.5 else 0.0
+                pred = 1.0 if score >= DECISION_THRESHOLD else 0.0
 
                 val_correct += int(pred == label.item())
                 val_total += 1
@@ -645,7 +750,7 @@ def run_clear_training():
         # --- Epoch Summary ---
         check_ram(f"Epoch {epoch+1}")
         current_lr = optimizer.param_groups[0]['lr']
-        print(f"📈 Epoch {epoch+1}/{EPOCHS} "
+        print(f"[CHART] Epoch {epoch+1}/{EPOCHS} "
               f"| Train Loss: {avg_train_loss:.4f} "
               f"| Val Loss: {avg_val_loss:.4f} "
               f"| Acc: {val_acc:.2f}% "
@@ -672,20 +777,20 @@ def run_clear_training():
                 'val_loss': best_val_loss,
                 'val_acc': val_acc,
             }, MODEL_SAVE_PATH)
-            print(f"   🌟 Best model saved → {MODEL_SAVE_PATH} "
+            print(f"   [STAR] Best model saved -> {MODEL_SAVE_PATH} "
                   f"(Val Loss: {best_val_loss:.4f})")
         else:
             patience_counter += 1
-            print(f"   ⏳ No improvement ({patience_counter}/{PATIENCE})")
+            print(f"   [WAIT] No improvement ({patience_counter}/{PATIENCE})")
             if patience_counter >= PATIENCE:
-                print(f"\n🛑 Early Stopping triggered at Epoch {epoch+1}")
+                print(f"\n[STOP] Early Stopping triggered at Epoch {epoch+1}")
                 break
 
     # ==========================================
-    # 🎯 FINAL EVALUATION (โหลด Best Checkpoint)
+    # [TARGET] FINAL EVALUATION (โหลด Best Checkpoint)
     # ==========================================
     print("\n" + "=" * 60)
-    print(f"📊 FINAL ZERO-DAY EVALUATION (Unseen: {UNSEEN_MALWARE})")
+    print(f"[CHART] FINAL ZERO-DAY EVALUATION (Unseen: {UNSEEN_MALWARE})")
     print("=" * 60)
 
     # โหลด Best Model
@@ -712,7 +817,7 @@ def run_clear_training():
                 logits, hidden = model(chunk, hidden)
 
             score = torch.sigmoid(logits).item()
-            pred = 1.0 if score >= 0.5 else 0.0
+            pred = 1.0 if score >= DECISION_THRESHOLD else 0.0
 
             final_preds.append(int(pred))
             final_labels.append(int(label.item()))
@@ -728,17 +833,17 @@ def run_clear_training():
     # --- AUC ---
     try:
         final_auc = roc_auc_score(final_labels, final_scores)
-        print(f"🎯 ROC-AUC Score: {final_auc:.4f}")
+        print(f"[TARGET] ROC-AUC Score: {final_auc:.4f}")
     except ValueError:
-        print("⚠️ ROC-AUC: ไม่สามารถคำนวณได้ (มีแค่ 1 class ใน Test Set)")
+        print("[WARN] ROC-AUC: ไม่สามารถคำนวณได้ (มีแค่ 1 class ใน Test Set)")
 
     # --- Confusion Matrix ---
     cm = confusion_matrix(final_labels, final_preds)
     print(f"\nConfusion Matrix:")
-    print(f"  True Benign  → Predict Benign: {cm[0][0]:,} | "
+    print(f"  True Benign  -> Predict Benign: {cm[0][0]:,} | "
           f"Predict Malware (FP): {cm[0][1]:,}")
     if cm.shape[0] > 1:
-        print(f"  True Malware → Predict Benign (FN): {cm[1][0]:,} | "
+        print(f"  True Malware -> Predict Benign (FN): {cm[1][0]:,} | "
               f"Predict Malware (TP): {cm[1][1]:,}")
 
     # --- Save Plots ---
@@ -752,14 +857,14 @@ def run_clear_training():
     )
 
     total_time = time.time() - start_time
-    print(f"\n✅ Training Complete! Total Time: {total_time/60:.1f} minutes")
+    print(f"\n[OK] Training Complete! Total Time: {total_time/60:.1f} minutes")
     print(f"   Best Checkpoint: {MODEL_SAVE_PATH} "
           f"(Epoch {checkpoint['epoch']}, "
           f"Val Loss: {checkpoint['val_loss']:.4f})")
 
 
 # ==========================================
-# 🔮 7. INFERENCE FUNCTION (สำหรับ Production)
+# [PRED] 7. INFERENCE FUNCTION (สำหรับ Production)
 # ==========================================
 def predict_single_process(model, token_sequence, device, threshold=0.5):
     """
@@ -790,7 +895,7 @@ def predict_single_process(model, token_sequence, device, threshold=0.5):
             logits, hidden = model(chunk, hidden)
 
     score = torch.sigmoid(logits).item()
-    pred = 1 if score >= threshold else 0
+    pred = 1 if score >= DECISION_THRESHOLD else 0
 
     return {
         'prediction': pred,
@@ -820,7 +925,7 @@ def load_model_for_inference(checkpoint_path, device=None):
     model.load_state_dict(checkpoint['model_state_dict'])
     model.eval()
 
-    print(f"✅ Model loaded from {checkpoint_path} "
+    print(f"[OK] Model loaded from {checkpoint_path} "
           f"(Epoch {checkpoint['epoch']}, "
           f"Val Loss: {checkpoint['val_loss']:.4f})")
 
@@ -828,7 +933,7 @@ def load_model_for_inference(checkpoint_path, device=None):
 
 
 # ==========================================
-# 🏁 8. ENTRY POINT
+# [DONE] 8. ENTRY POINT
 # ==========================================
 if __name__ == "__main__":
     run_clear_training()
