@@ -12,7 +12,7 @@ TARGET_VICTIM_PATH = "/media"
 
 def verify_datasets():
     print("="*65)
-    print("🕵️‍♂️ เริ่มกระบวนการตรวจสอบคุณภาพ Dataset (Universal Audit V4)")
+    print("[AUDIT] เริ่มกระบวนการตรวจสอบคุณภาพ Dataset (Universal Audit V4)")
     print("="*65)
 
     target_files = []
@@ -26,7 +26,7 @@ def verify_datasets():
             target_files.extend(glob.glob(os.path.join(d, "balanced_*.parquet")))
 
     if not target_files:
-        print("❌ ไม่พบไฟล์ .parquet ข้อมูลในระบบ (ตรวจสอบพาธ SOURCE_DIRS)")
+        print("[FAIL] ไม่พบไฟล์ .parquet ข้อมูลในระบบ (ตรวจสอบพาธ SOURCE_DIRS)")
         return
 
     results = []
@@ -47,7 +47,7 @@ def verify_datasets():
             "Malware_Events": 0,
             "Benign_Events": 0,
             "Victim_Path_Hits": 0,
-            "Verdict": "❌ FAIL",
+            "Verdict": "[FAIL] FAIL",
             "Reason": ""
         }
 
@@ -83,41 +83,41 @@ def verify_datasets():
             row["Victim_Path_Hits"] = df['Path Name'].str.contains(TARGET_VICTIM_PATH, na=False).sum()
 
             # -------------------------------------------------------------
-            # 🧠 SMART VERDICT LOGIC (เกณฑ์การให้คะแนน)
+            # [LOGIC] SMART VERDICT LOGIC (เกณฑ์การให้คะแนน)
             # -------------------------------------------------------------
             if row["Total_Events"] < 100:
-                row["Verdict"] = "❌ FAIL"
+                row["Verdict"] = "[FAIL] FAIL"
                 row["Reason"] = "Too few events (< 100)"
             
             elif is_benign_only:
                 # กรณีเก็บข้อมูล Benign ล้วน (ไม่มี Malware)
                 if row["Malware_Events"] > 0:
-                    row["Verdict"] = "❌ FAIL"
+                    row["Verdict"] = "[FAIL] FAIL"
                     row["Reason"] = "Found malware events (Label 1) in a Benign run!"
                 elif row["Total_Events"] < 1000:
-                    row["Verdict"] = "⚠️ LOW_SIGNAL"
+                    row["Verdict"] = "[WARN] LOW_SIGNAL"
                     row["Reason"] = "Benign simulator generated very little I/O"
                 else:
-                    row["Verdict"] = "✅ PASS"
+                    row["Verdict"] = "[PASS] PASS"
                     row["Reason"] = "Excellent Benign Signal"
             
             else:
                 # กรณี Malware หรือ Mixed Workload
                 if row["Malware_Events"] == 0:
-                    row["Verdict"] = "❌ FAIL"
+                    row["Verdict"] = "[FAIL] FAIL"
                     row["Reason"] = "Malware crashed/failed to execute (0 Label 1)"
                 elif row["Malware_Events"] < 500:
-                    row["Verdict"] = "⚠️ LOW_SIGNAL"
+                    row["Verdict"] = "[WARN] LOW_SIGNAL"
                     row["Reason"] = "Malware ran but barely did any I/O (< 500)"
                 elif row["Victim_Path_Hits"] < 100:
-                    row["Verdict"] = "⚠️ LOW_SIGNAL"
+                    row["Verdict"] = "[WARN] LOW_SIGNAL"
                     row["Reason"] = "Malware didn't encrypt target directory"
                 else:
-                    row["Verdict"] = "✅ PASS"
+                    row["Verdict"] = "[PASS] PASS"
                     row["Reason"] = "Strong Malware & Background Signal"
 
         except Exception as e:
-            row["Verdict"] = "❌ FAIL"
+            row["Verdict"] = "[FAIL] FAIL"
             row["Reason"] = f"Corrupted Parquet: {str(e)[:50]}"
 
         results.append(row)
@@ -127,16 +127,16 @@ def verify_datasets():
     report_df.to_csv(REPORT_FILE, index=False, encoding='utf-8-sig')
     
     # สรุปผล
-    pass_count = (report_df['Verdict'] == '✅ PASS').sum()
-    low_count = (report_df['Verdict'] == '⚠️ LOW_SIGNAL').sum()
-    fail_count = (report_df['Verdict'] == '❌ FAIL').sum()
+    pass_count = (report_df['Verdict'] == '[PASS] PASS').sum()
+    low_count = (report_df['Verdict'] == '[WARN] LOW_SIGNAL').sum()
+    fail_count = (report_df['Verdict'] == '[FAIL] FAIL').sum()
 
     print("\n" + "="*65)
-    print(f"📊 สรุปผลการตรวจสอบ (ทั้งหมด {len(target_files)} รอบ/ไฟล์):")
-    print(f"   ✅ ผ่านเกณฑ์ (PASS)       : {pass_count} รอบ")
-    print(f"   ⚠️ สัญญาณอ่อน (LOW_SIGNAL) : {low_count} รอบ")
-    print(f"   ❌ ล้มเหลว (FAIL)         : {fail_count} รอบ")
-    print(f"\n📝 บันทึกรายงานรายละเอียดไว้ที่: {REPORT_FILE}")
+    print(f"[SUMMARY] สรุปผลการตรวจสอบ (ทั้งหมด {len(target_files)} รอบ/ไฟล์):")
+    print(f"   [PASS] ผ่านเกณฑ์ (PASS)       : {pass_count} รอบ")
+    print(f"   [WARN] สัญญาณอ่อน (LOW_SIGNAL) : {low_count} รอบ")
+    print(f"   [FAIL] ล้มเหลว (FAIL)         : {fail_count} รอบ")
+    print(f"\n[SAVE] บันทึกรายงานรายละเอียดไว้ที่: {REPORT_FILE}")
     print("="*65)
 
 if __name__ == "__main__":

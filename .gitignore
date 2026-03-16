@@ -43,3 +43,8 @@ dataset_quarantine/
 training_ready_balanced.parquet
 
 
+
+# Claude Code local/session files
+.claude/worktrees/
+.claude/settings.local.json
+ML_Pipeline/logs/

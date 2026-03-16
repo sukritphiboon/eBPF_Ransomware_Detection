@@ -25,5 +25,6 @@
       "runtimeArgs": ["D:/MyProject/Train_uLSTM/Train_uLSTM.py"],
       "port": 0
     }
-  ]
+  ],
+  "autoVerify": false
 }

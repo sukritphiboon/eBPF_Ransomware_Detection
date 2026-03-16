@@ -10,24 +10,24 @@ DEST_DIR = "./dataset_final_for_ai"
 
 def organize_golden_dataset():
     if not os.path.exists(REPORT_FILE):
-        print(f"❌ ไม่พบไฟล์รายงาน {REPORT_FILE}. กรุณารัน dataset_quality_verifier.py ก่อนครับ")
+        print(f"[ERR] ไม่พบไฟล์รายงาน {REPORT_FILE}. กรุณารัน dataset_quality_verifier.py ก่อนครับ")
         return
 
     print("="*65)
-    print("📦 เริ่มต้นคัดแยก Golden Dataset สำหรับฝึกสอน AI")
+    print("[PKG] เริ่มต้นคัดแยก Golden Dataset สำหรับฝึกสอน AI")
     print("="*65)
 
     try:
         df_report = pd.read_csv(REPORT_FILE)
     except Exception as e:
-        print(f"❌ ไม่สามารถอ่านไฟล์ CSV ได้: {e}")
+        print(f"[ERR] ไม่สามารถอ่านไฟล์ CSV ได้: {e}")
         return
 
     # กรองเอาเฉพาะที่ผ่านเกณฑ์
-    passed_runs = df_report[df_report['Verdict'] == '✅ PASS'].copy()
+    passed_runs = df_report[df_report['Verdict'] == '[PASS] PASS'].copy()
     
     if len(passed_runs) == 0:
-        print("⚠️ ไม่มีข้อมูลใดผ่านเกณฑ์เลย! กรุณาตรวจสอบไฟล์รายงาน")
+        print("[WARN] ไม่มีข้อมูลใดผ่านเกณฑ์เลย! กรุณาตรวจสอบไฟล์รายงาน")
         return
 
     # ทำความสะอาดชื่อ Family ป้องกันโฟลเดอร์ซ้ำซ้อนจากตัวพิมพ์เล็ก/ใหญ่ (เช่น akira -> Akira)
@@ -79,19 +79,19 @@ def organize_golden_dataset():
 
     # --- สรุปผลการทำงาน ---
     print("\n" + "="*65)
-    print(f"✅ คัดแยกข้อมูลเสร็จสมบูรณ์! (สำเร็จ {success_count}/{len(passed_runs)} โฟลเดอร์)")
+    print(f"[OK] คัดแยกข้อมูลเสร็จสมบูรณ์! (สำเร็จ {success_count}/{len(passed_runs)} โฟลเดอร์)")
     print("="*65)
     
-    print("📊 สรุปจำนวนข้อมูลที่พร้อมเทรน AI (แยกตามตระกูล):")
+    print("[STAT] สรุปจำนวนข้อมูลที่พร้อมเทรน AI (แยกตามตระกูล):")
     for fam, count in sorted(family_summary.items(), key=lambda x: x[1], reverse=True):
-        print(f"   🦠 {fam:<15}: {count:>5} รอบ")
+        print(f"   [FAM] {fam:<15}: {count:>5} รอบ")
         
-    print("\n📁 จัดเก็บไว้ที่:", os.path.abspath(DEST_DIR))
+    print("\n[DIR] จัดเก็บไว้ที่:", os.path.abspath(DEST_DIR))
     print("="*65)
 
     # แจ้งเตือนถ้ามีโฟลเดอร์ไหนหาไม่เจอ (มีใน Report แต่ไฟล์จริงหายไป)
     if missing_folders:
-        print(f"\n⚠️ คำเตือน: หาโฟลเดอร์ต้นทางไม่พบจำนวน {len(missing_folders)} รายการ (อาจถูกลบไปแล้ว):")
+        print(f"\n[WARN] คำเตือน: หาโฟลเดอร์ต้นทางไม่พบจำนวน {len(missing_folders)} รายการ (อาจถูกลบไปแล้ว):")
         for mf in missing_folders[:5]:
             print(f"   - {mf}")
         if len(missing_folders) > 5:
