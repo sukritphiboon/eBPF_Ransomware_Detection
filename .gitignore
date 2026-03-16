@@ -48,3 +48,4 @@ training_ready_balanced.parquet
 .claude/worktrees/
 .claude/settings.local.json
 ML_Pipeline/logs/
+thesis/node_modules/
