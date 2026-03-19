@@ -39,8 +39,15 @@ from tqdm import tqdm
 
 warnings.filterwarnings('ignore')
 
+# ── Notebook vs script detection ─────────────────────────────────────────────
+try:
+    _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    # Running inside Jupyter/Kaggle notebook — use working directory
+    _SCRIPT_DIR = os.getcwd()
+
 # ── Logging ──────────────────────────────────────────────────────────────────
-LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logs')
+LOG_DIR = os.path.join(_SCRIPT_DIR, 'logs')
 os.makedirs(LOG_DIR, exist_ok=True)
 TS = datetime.now().strftime('%Y%m%d_%H%M%S')
 LOG_FILE = os.path.join(LOG_DIR, f'ood_clear_{TS}.log')
@@ -56,13 +63,16 @@ class _Tee:
         self.orig.flush(); self.fh.flush()
 
 _log_fh = open(LOG_FILE, 'w', encoding='utf-8')
-sys.stdout = _Tee(sys.__stdout__, _log_fh)
-sys.stderr = _Tee(sys.__stderr__, _log_fh)
+_orig_stdout = sys.stdout  # capture IPython stream in notebooks (not sys.__stdout__)
+_orig_stderr = sys.stderr
+sys.stdout = _Tee(_orig_stdout, _log_fh)
+sys.stderr = _Tee(_orig_stderr, _log_fh)
 print(f'[LOG] {LOG_FILE}')
 
 # ── Auto-detect dataset path ─────────────────────────────────────────────────
 DATASET_DIR = './dataset_final_for_ai'
 for candidate in [
+    '/kaggle/input/datasets/brokenin/dataset-final-for-ai',
     '/kaggle/input/dataset-final-for-ai',
     '/kaggle/input/dataset_final_for_ai',
     '/content/drive/MyDrive/dataset_final_for_ai',
@@ -70,10 +80,18 @@ for candidate in [
     if os.path.isdir(candidate):
         DATASET_DIR = candidate
         break
+else:
+    # Kaggle: scan /kaggle/input/ for any directory containing parquet files
+    kaggle_root = '/kaggle/input'
+    if os.path.isdir(kaggle_root):
+        for entry in os.listdir(kaggle_root):
+            d = os.path.join(kaggle_root, entry)
+            if os.path.isdir(d) and glob.glob(os.path.join(d, '**', '*.parquet'), recursive=True):
+                DATASET_DIR = d
+                print(f'[SYS] Auto-detected Kaggle dataset: {d}')
+                break
 
-MODEL_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'models'
-)
+MODEL_DIR = os.path.join(os.path.dirname(_SCRIPT_DIR), 'models')
 os.makedirs(MODEL_DIR, exist_ok=True)
 
 # ── Configuration ─────────────────────────────────────────────────────────────
@@ -101,7 +119,7 @@ GRAD_CLIP          = 1.0
 EPOCHS             = 10
 PATIENCE           = 3
 DECISION_THRESHOLD = 0.30
-MAX_BENIGN_PROCS   = 5000   # cap benign processes per epoch
+MAX_BENIGN_PROCS   = 1000   # reduced from 5000 to prevent model collapse (ratio ~11:1 vs 55:1)
 MIN_EVENTS         = 10
 LR_FACTOR          = 0.5    # ReduceLROnPlateau factor
 LR_PATIENCE        = 1     # ReduceLROnPlateau patience
@@ -518,7 +536,7 @@ def main():
         n_m = sum(file_meta.get(f, {}).get('n_malware', 0) for f in train_files)
         eff_b = min(n_b, MAX_BENIGN_PROCS)
         ratio = eff_b / max(n_m, 1)
-        pw    = min(max(1.0, ratio / 2.0), 10.0)
+        pw    = min(max(1.0, ratio / 2.0), 5.0)   # cap 10→5 to prevent all-malware collapse
         print(f'[BAL] Benign={n_b} (cap {eff_b}) | Malware={n_m} | '
               f'pos_weight={pw:.2f}')
 
