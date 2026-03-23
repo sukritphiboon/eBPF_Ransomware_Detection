@@ -1,7 +1,14 @@
 # ML_Pipeline/train_ood_clear.py
 # ============================================================
-# CLEAR-uLSTM: 3-Group OOD Evaluation
+# CLEAR-uLSTM: 3-Group OOD Evaluation (v3 — optimized)
 # (Implements CLEAR Paper Section 6 Methodology)
+# ============================================================
+# v3 changes vs v2:
+#   - Pre-tokenize all processes ONCE, cache in memory
+#   - Eliminates repeated parquet I/O per epoch (was 30+ reads)
+#   - CHUNK_SIZE=200 (halves forward passes vs 100)
+#   - EPOCHS=5, PATIENCE=2 (sufficient for convergence)
+#   - Target: < 6 hours on Kaggle P100
 # ============================================================
 # Methodology:
 #   1. Divide 10 ransomware families into 3 groups
@@ -43,7 +50,6 @@ warnings.filterwarnings('ignore')
 try:
     _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 except NameError:
-    # Running inside Jupyter/Kaggle notebook — use working directory
     _SCRIPT_DIR = os.getcwd()
 
 # ── Logging ──────────────────────────────────────────────────────────────────
@@ -63,7 +69,7 @@ class _Tee:
         self.orig.flush(); self.fh.flush()
 
 _log_fh = open(LOG_FILE, 'w', encoding='utf-8')
-_orig_stdout = sys.stdout  # capture IPython stream in notebooks (not sys.__stdout__)
+_orig_stdout = sys.stdout
 _orig_stderr = sys.stderr
 sys.stdout = _Tee(_orig_stdout, _log_fh)
 sys.stderr = _Tee(_orig_stderr, _log_fh)
@@ -81,7 +87,6 @@ for candidate in [
         DATASET_DIR = candidate
         break
 else:
-    # Kaggle: scan /kaggle/input/ for any directory containing parquet files
     kaggle_root = '/kaggle/input'
     if os.path.isdir(kaggle_root):
         for entry in os.listdir(kaggle_root):
@@ -108,21 +113,21 @@ RUNS = [
     {'train': ['G2', 'G3'], 'ood': 'G1'},
 ]
 
-# Model hyperparameters (match saved checkpoint architecture)
+# Model hyperparameters
 VOCAB_SIZE         = 1024
 EMBED_DIM          = 128
 HIDDEN_SIZE        = 64
-CHUNK_SIZE         = 100    # events per TBPTT step (= 200 tokens)
+CHUNK_SIZE         = 200    # events per TBPTT step (= 400 tokens) — doubled from v2
 DROPOUT            = 0.3
 LR                 = 0.001
 GRAD_CLIP          = 1.0
-EPOCHS             = 10
-PATIENCE           = 3
+EPOCHS             = 5      # reduced from 10 — converges by epoch 2-3
+PATIENCE           = 2      # reduced from 3
 DECISION_THRESHOLD = 0.30
-MAX_BENIGN_PROCS   = 1000   # reduced from 5000 to prevent model collapse (ratio ~11:1 vs 55:1)
+MAX_BENIGN_PROCS   = 1000
 MIN_EVENTS         = 10
-LR_FACTOR          = 0.5    # ReduceLROnPlateau factor
-LR_PATIENCE        = 1     # ReduceLROnPlateau patience
+LR_FACTOR          = 0.5
+LR_PATIENCE        = 1
 
 READ_OP   = 0
 WRITE_OP  = 1
@@ -131,9 +136,10 @@ RENAME_OP = 5
 DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 print(f'[SYS] Device: {DEVICE}')
 print(f'[SYS] Dataset: {DATASET_DIR}')
+print(f'[SYS] CHUNK_SIZE={CHUNK_SIZE} EPOCHS={EPOCHS} PATIENCE={PATIENCE}')
 
 
-# ── Model definition (fc1+fc2+dropout — matches saved checkpoint) ─────────────
+# ── Model definition ─────────────────────────────────────────────────────────
 class Clear_uLSTM(nn.Module):
     def __init__(self, vocab_size=1024, embed_dim=128, hidden_size=64):
         super().__init__()
@@ -151,7 +157,7 @@ class Clear_uLSTM(nn.Module):
         return logits, hidden
 
 
-# ── Tokenizer (aux: bit2=RENAME, bit1=WaR, bit0=RaR — matches CLAUDE.md) ─────
+# ── Tokenizer ────────────────────────────────────────────────────────────────
 def tokenize(df):
     n = len(df)
     if n == 0:
@@ -176,7 +182,7 @@ def tokenize(df):
     op_pages   = (offsets / 4096.0).astype(np.int64)
     offset_msb = np.clip((op_pages >> 2) & 0xF, 0, 15).astype(np.int64)
     offset_lsb = np.clip( op_pages       & 0x3, 0,  3).astype(np.int64)
-    auxiliary   = (rename_flag << 2 | war << 1 | rar).astype(np.int64) & 0x7
+    auxiliary  = (rename_flag << 2 | war << 1 | rar).astype(np.int64) & 0x7
 
     t1 = (0 << 9) | (delta_t << 5) | (size_q << 1) | opcode_q
     t2 = (1 << 9) | (offset_msb << 5) | (offset_lsb << 3) | auxiliary
@@ -213,202 +219,217 @@ def discover_files():
     return sorted(benign_set), dict(family_files)
 
 
-# ── Phase 1: per-file process counts (run once, reuse across runs) ───────────
-def scan_metadata(file_list):
-    meta = {}
-    for fp in tqdm(file_list, desc='Phase1 scan', leave=False):
+# ── Pre-tokenize all processes ONCE ──────────────────────────────────────────
+# Key optimization: read each parquet file exactly once, tokenize every process,
+# store {(filepath, pid): {'tokens': np.array, 'label': int, 'n_events': int,
+#         'write_bytes_cumsum': np.array}}
+# This eliminates repeated I/O across 3 runs x N epochs.
+
+def pretokenize_all(file_list):
+    """
+    Pre-tokenize all processes from file_list.
+    Returns:
+      cache: dict of (filepath, pid) -> {
+          'tokens': np.ndarray (int64),
+          'label': int,
+          'n_events': int,
+          'write_bytes_cumsum': np.ndarray (for MBD3 computation)
+      }
+      file_meta: dict of filepath -> {'n_benign': int, 'n_malware': int}
+    """
+    cache = {}
+    file_meta = {}
+
+    for fp in tqdm(file_list, desc='Pre-tokenize'):
         try:
-            df = pd.read_parquet(fp, columns=['Process ID', 'Label'])
-            procs = df.groupby('Process ID')['Label'].max()
-            meta[fp] = {
-                'n_benign':  int((procs == 0).sum()),
-                'n_malware': int((procs > 0).sum()),
-            }
-            del df
-        except Exception:
-            meta[fp] = {'n_benign': 0, 'n_malware': 0}
-    return meta
+            df = pd.read_parquet(fp, columns=COLS)
+            df = df.sort_values(['Process ID', 'Timestamp'])
+            n_b = 0
+            n_m = 0
+
+            for pid, grp in df.groupby('Process ID'):
+                if len(grp) < MIN_EVENTS:
+                    continue
+
+                label = 1 if grp['Label'].max() > 0 else 0
+                tokens = tokenize(grp)
+
+                # Pre-compute write bytes cumulative sum for MBD3
+                is_write = (grp['OpCode'].values == WRITE_OP)
+                write_sizes = np.where(is_write, grp['Size (Bytes)'].values, 0)
+                write_cumsum = np.cumsum(write_sizes)
+
+                cache[(fp, pid)] = {
+                    'tokens': tokens,
+                    'label': label,
+                    'n_events': len(grp),
+                    'write_bytes_cumsum': write_cumsum,
+                }
+
+                if label == 0:
+                    n_b += 1
+                else:
+                    n_m += 1
+
+            file_meta[fp] = {'n_benign': n_b, 'n_malware': n_m}
+            del df; gc.collect()
+        except Exception as e:
+            print(f'  [WARN] pretokenize skip {os.path.basename(fp)}: {e}')
+            file_meta[fp] = {'n_benign': 0, 'n_malware': 0}
+
+    return cache, file_meta
 
 
-# ── Training epoch (file-by-file, memory-safe) ──────────────────────────────
-def train_epoch(model, train_files, optimizer, criterion):
+def get_proc_keys(file_list, cache):
+    """Get all cached (filepath, pid) keys that belong to file_list."""
+    file_set = set(file_list)
+    return [k for k in cache if k[0] in file_set]
+
+
+# ── Training epoch (from pre-tokenized cache) ───────────────────────────────
+def train_epoch(model, proc_keys, cache, optimizer, criterion):
     model.train()
     total_loss = 0.0
     n_procs    = 0
     benign_cnt = 0
     mal_cnt    = 0
-    skip_short = 0
 
-    shuffled = list(train_files)
+    shuffled = list(proc_keys)
     random.shuffle(shuffled)
 
-    for fp in tqdm(shuffled, desc='Train', leave=False):
-        try:
-            df = pd.read_parquet(fp, columns=COLS)
-            df = df.sort_values(['Process ID', 'Timestamp'])
+    for key in shuffled:
+        entry = cache[key]
+        label = entry['label']
 
-            for pid, grp in df.groupby('Process ID'):
-                if len(grp) < MIN_EVENTS:
-                    skip_short += 1
-                    continue
-                label = 1 if grp['Label'].max() > 0 else 0
+        if label == 0:
+            if benign_cnt >= MAX_BENIGN_PROCS:
+                continue
+            benign_cnt += 1
+        else:
+            mal_cnt += 1
 
-                if label == 0:
-                    if benign_cnt >= MAX_BENIGN_PROCS:
-                        continue
-                    benign_cnt += 1
-                else:
-                    mal_cnt += 1
+        tokens_cpu = torch.tensor(entry['tokens'], dtype=torch.long).unsqueeze(0)
+        target     = torch.tensor([float(label)], device=DEVICE)
+        hidden     = None
+        proc_loss  = 0.0
+        n_chunks   = 0
 
-                tokens_cpu = torch.tensor(tokenize(grp), dtype=torch.long).unsqueeze(0)
-                target     = torch.tensor([float(label)], device=DEVICE)
-                hidden     = None
-                proc_loss  = 0.0
-                n_chunks   = 0
+        for start in range(0, tokens_cpu.shape[1], CHUNK_SIZE * 2):
+            chunk = tokens_cpu[:, start:start + CHUNK_SIZE * 2].to(DEVICE)
+            if chunk.shape[1] == 0:
+                break
 
-                for start in range(0, tokens_cpu.shape[1], CHUNK_SIZE * 2):
-                    chunk = tokens_cpu[:, start:start + CHUNK_SIZE * 2].to(DEVICE)
-                    if chunk.shape[1] == 0:
-                        break
+            optimizer.zero_grad()
+            logits, hidden = model(chunk, hidden)
+            loss = criterion(logits, target)
+            loss.backward()
+            nn.utils.clip_grad_norm_(model.parameters(), GRAD_CLIP)
+            optimizer.step()
+            hidden = (hidden[0].detach(), hidden[1].detach())
 
-                    optimizer.zero_grad()
-                    logits, hidden = model(chunk, hidden)
-                    loss = criterion(logits, target)
-                    loss.backward()
-                    nn.utils.clip_grad_norm_(model.parameters(), GRAD_CLIP)
-                    optimizer.step()
-                    hidden = (hidden[0].detach(), hidden[1].detach())
+            proc_loss += loss.item()
+            n_chunks  += 1
 
-                    proc_loss += loss.item()
-                    n_chunks  += 1
-
-                if n_chunks > 0:
-                    total_loss += proc_loss / n_chunks
-                    n_procs    += 1
-
-            del df; gc.collect()
-        except Exception as e:
-            print(f'  [WARN] train skip {os.path.basename(fp)}: {e}')
+        if n_chunks > 0:
+            total_loss += proc_loss / n_chunks
+            n_procs    += 1
 
     avg_loss = total_loss / max(n_procs, 1)
-    return avg_loss, n_procs, benign_cnt, mal_cnt, skip_short
+    return avg_loss, n_procs, benign_cnt, mal_cnt
 
 
-# ── Validation epoch ─────────────────────────────────────────────────────────
-def validate_epoch(model, val_files, criterion):
+# ── Validation epoch (from pre-tokenized cache) ─────────────────────────────
+def validate_epoch(model, proc_keys, cache, criterion):
     model.eval()
     total_loss = 0.0
     n_procs    = 0
     benign_cnt = 0
 
     with torch.no_grad():
-        for fp in tqdm(val_files, desc='Val', leave=False):
-            try:
-                df = pd.read_parquet(fp, columns=COLS)
-                df = df.sort_values(['Process ID', 'Timestamp'])
+        for key in proc_keys:
+            entry = cache[key]
+            label = entry['label']
 
-                for pid, grp in df.groupby('Process ID'):
-                    if len(grp) < MIN_EVENTS:
-                        continue
-                    label = 1 if grp['Label'].max() > 0 else 0
+            if label == 0:
+                if benign_cnt >= MAX_BENIGN_PROCS:
+                    continue
+                benign_cnt += 1
 
-                    if label == 0:
-                        if benign_cnt >= MAX_BENIGN_PROCS:
-                            continue
-                        benign_cnt += 1
+            tokens_cpu = torch.tensor(entry['tokens'], dtype=torch.long).unsqueeze(0)
+            target     = torch.tensor([float(label)], device=DEVICE)
+            hidden     = None
+            proc_loss  = 0.0
+            n_chunks   = 0
 
-                    tokens_cpu = torch.tensor(tokenize(grp), dtype=torch.long).unsqueeze(0)
-                    target     = torch.tensor([float(label)], device=DEVICE)
-                    hidden     = None
-                    proc_loss  = 0.0
-                    n_chunks   = 0
+            for start in range(0, tokens_cpu.shape[1], CHUNK_SIZE * 2):
+                chunk = tokens_cpu[:, start:start + CHUNK_SIZE * 2].to(DEVICE)
+                if chunk.shape[1] == 0:
+                    break
+                logits, hidden = model(chunk, hidden)
+                loss = criterion(logits, target)
+                hidden = (hidden[0].detach(), hidden[1].detach())
+                proc_loss += loss.item()
+                n_chunks  += 1
 
-                    for start in range(0, tokens_cpu.shape[1], CHUNK_SIZE * 2):
-                        chunk = tokens_cpu[:, start:start + CHUNK_SIZE * 2].to(DEVICE)
-                        if chunk.shape[1] == 0:
-                            break
-                        logits, hidden = model(chunk, hidden)
-                        loss = criterion(logits, target)
-                        hidden = (hidden[0].detach(), hidden[1].detach())
-                        proc_loss += loss.item()
-                        n_chunks  += 1
-
-                    if n_chunks > 0:
-                        total_loss += proc_loss / n_chunks
-                        n_procs    += 1
-
-                del df; gc.collect()
-            except Exception as e:
-                print(f'  [WARN] val skip {os.path.basename(fp)}: {e}')
+            if n_chunks > 0:
+                total_loss += proc_loss / n_chunks
+                n_procs    += 1
 
     avg_loss = total_loss / max(n_procs, 1)
     return avg_loss
 
 
 # ── Full evaluation with MDR, MBD3, AUC ─────────────────────────────────────
-def evaluate_full(model, test_files, threshold=DECISION_THRESHOLD):
+def evaluate_full(model, proc_keys, cache, threshold=DECISION_THRESHOLD):
     """
-    Streaming evaluation:
-      - flagged = 1 if ANY chunk prob >= threshold (streaming detector)
-      - MBD3 = P75 of write-bytes before first alert (detected malware only)
-      - AUC uses max_prob per process
+    Streaming evaluation from pre-tokenized cache.
     """
     model.eval()
     results = []
 
     with torch.no_grad():
-        for fp in tqdm(test_files, desc='Eval', leave=False):
-            try:
-                df = pd.read_parquet(fp, columns=COLS)
-                df = df.sort_values(['Process ID', 'Timestamp'])
+        for key in tqdm(proc_keys, desc='Eval', leave=False):
+            entry = cache[key]
+            label = entry['label']
 
-                for pid, grp in df.groupby('Process ID'):
-                    if len(grp) < MIN_EVENTS:
-                        continue
-                    label = 1 if grp['Label'].max() > 0 else 0
+            tokens_cpu = torch.tensor(entry['tokens'], dtype=torch.long).unsqueeze(0)
+            hidden = None
+            max_prob = 0.0
+            first_alert_chunk = -1
+            chunk_idx = 0
+            events_at_alert = -1
 
-                    tokens_cpu = torch.tensor(tokenize(grp), dtype=torch.long).unsqueeze(0)
-                    hidden = None
-                    max_prob = 0.0
-                    first_alert_events = -1
-                    events_processed = 0
+            for start in range(0, tokens_cpu.shape[1], CHUNK_SIZE * 2):
+                chunk = tokens_cpu[:, start:start + CHUNK_SIZE * 2].to(DEVICE)
+                if chunk.shape[1] == 0:
+                    break
+                logits, hidden = model(chunk, hidden)
+                hidden = (hidden[0].detach(), hidden[1].detach())
+                prob = torch.sigmoid(logits).item()
 
-                    for start in range(0, tokens_cpu.shape[1], CHUNK_SIZE * 2):
-                        chunk = tokens_cpu[:, start:start + CHUNK_SIZE * 2].to(DEVICE)
-                        if chunk.shape[1] == 0:
-                            break
-                        logits, hidden = model(chunk, hidden)
-                        hidden = (hidden[0].detach(), hidden[1].detach())
-                        prob = torch.sigmoid(logits).item()
+                events_in_chunk = chunk.shape[1] // 2
 
-                        events_in_chunk = chunk.shape[1] // 2
-                        events_processed += events_in_chunk
+                if prob > max_prob:
+                    max_prob = prob
+                if prob >= threshold and first_alert_chunk < 0:
+                    # events processed so far (including this chunk)
+                    events_at_alert = (start // 2) + events_in_chunk
 
-                        if prob > max_prob:
-                            max_prob = prob
-                        if prob >= threshold and first_alert_events < 0:
-                            first_alert_events = events_processed
+                chunk_idx += 1
 
-                    # MBD3: write bytes before first alert
-                    mbd3_bytes = None
-                    if label == 1 and first_alert_events >= 0:
-                        alert_slice = grp.iloc[:first_alert_events]
-                        mbd3_bytes = int(
-                            alert_slice[alert_slice['OpCode'] == WRITE_OP][
-                                'Size (Bytes)'
-                            ].sum()
-                        )
+            # MBD3: write bytes before first alert
+            mbd3_bytes = None
+            if label == 1 and events_at_alert >= 0:
+                cumsum = entry['write_bytes_cumsum']
+                idx = min(events_at_alert, len(cumsum)) - 1
+                mbd3_bytes = int(cumsum[idx]) if idx >= 0 else 0
 
-                    results.append({
-                        'label':      label,
-                        'max_prob':   max_prob,
-                        'flagged':    int(max_prob >= threshold),
-                        'mbd3_bytes': mbd3_bytes,
-                    })
-
-                del df; gc.collect()
-            except Exception as e:
-                print(f'  [WARN] eval skip {os.path.basename(fp)}: {e}')
+            results.append({
+                'label':      label,
+                'max_prob':   max_prob,
+                'flagged':    int(max_prob >= threshold),
+                'mbd3_bytes': mbd3_bytes,
+            })
 
     if not results:
         return {k: None for k in
@@ -468,8 +489,9 @@ def evaluate_full(model, test_files, threshold=DECISION_THRESHOLD):
 def main():
     t_start = time.time()
     print('=' * 60)
-    print('[START] CLEAR-uLSTM 3-Group OOD Evaluation')
+    print('[START] CLEAR-uLSTM 3-Group OOD Evaluation (v3)')
     print('        Method : CLEAR Paper Section 6')
+    print('        Optim  : pre-tokenize, CHUNK=200, EPOCHS=5')
     for gname, fams in GROUPS.items():
         print(f'        {gname}: {fams}')
     print('=' * 60)
@@ -480,19 +502,25 @@ def main():
     for fam in ALL_FAMILIES:
         print(f'[DIR]   {fam}: {len(family_files.get(fam, []))} files')
 
-    # ── 2. Fixed benign split (same across all runs — CLEAR Sec. 6) ──────────
+    # ── 2. Fixed benign split (same across all runs) ──────────────────────────
     b_train, b_test = train_test_split(benign_files, test_size=0.2, random_state=42)
     print(f'\n[BAL] Benign: {len(b_train)} train / {len(b_test)} test (fixed)')
 
-    # ── 3. Phase 1 scan: count processes per file ────────────────────────────
+    # ── 3. Pre-tokenize ALL files once ────────────────────────────────────────
     all_data_files = sorted(set(
         benign_files + [f for files in family_files.values() for f in files]
     ))
-    print(f'\n[SUB] Phase 1: scanning {len(all_data_files)} files...')
-    file_meta = scan_metadata(all_data_files)
-    total_b = sum(m['n_benign']  for m in file_meta.values())
-    total_m = sum(m['n_malware'] for m in file_meta.values())
-    print(f'[BAL] Total processes: {total_b} benign + {total_m} malware')
+    print(f'\n[SUB] Pre-tokenizing {len(all_data_files)} files (one-time cost)...')
+    t_tok = time.time()
+    cache, file_meta = pretokenize_all(all_data_files)
+    tok_min = (time.time() - t_tok) / 60
+    total_procs = len(cache)
+    total_b = sum(1 for v in cache.values() if v['label'] == 0)
+    total_m = sum(1 for v in cache.values() if v['label'] == 1)
+    total_tokens = sum(len(v['tokens']) for v in cache.values())
+    print(f'[OK] Pre-tokenized {total_procs:,} processes '
+          f'({total_b:,} benign + {total_m:,} malware) in {tok_min:.1f} min')
+    print(f'     Total tokens: {total_tokens:,} ({total_tokens * 8 / 1024**2:.0f} MB)')
 
     # ── 4. Run 3 folds ──────────────────────────────────────────────────────
     all_run_results = []
@@ -524,19 +552,24 @@ def main():
         id_test_files  = b_test  + m_id_test
         ood_test_files = b_test  + ood_malware
 
-        print(f'[DIR] Train: {len(b_train)} benign + {len(m_train)} malware '
-              f'= {len(train_files)}')
-        print(f'[DIR] ID   : {len(b_test)} benign + {len(m_id_test)} malware '
-              f'= {len(id_test_files)}')
-        print(f'[DIR] OOD  : {len(b_test)} benign + {len(ood_malware)} malware '
-              f'= {len(ood_test_files)}')
+        # Get process keys from cache
+        train_keys    = get_proc_keys(train_files, cache)
+        id_test_keys  = get_proc_keys(id_test_files, cache)
+        ood_test_keys = get_proc_keys(ood_test_files, cache)
+
+        print(f'[DIR] Train: {len(b_train)} benign + {len(m_train)} malware files '
+              f'= {len(train_keys)} procs')
+        print(f'[DIR] ID   : {len(b_test)} benign + {len(m_id_test)} malware files '
+              f'= {len(id_test_keys)} procs')
+        print(f'[DIR] OOD  : {len(b_test)} benign + {len(ood_malware)} malware files '
+              f'= {len(ood_test_keys)} procs')
 
         # Compute pos_weight
-        n_b = sum(file_meta.get(f, {}).get('n_benign',  0) for f in train_files)
-        n_m = sum(file_meta.get(f, {}).get('n_malware', 0) for f in train_files)
+        n_b = sum(1 for k in train_keys if cache[k]['label'] == 0)
+        n_m = sum(1 for k in train_keys if cache[k]['label'] == 1)
         eff_b = min(n_b, MAX_BENIGN_PROCS)
         ratio = eff_b / max(n_m, 1)
-        pw    = min(max(1.0, ratio / 2.0), 5.0)   # cap 10→5 to prevent all-malware collapse
+        pw    = min(max(1.0, ratio / 2.0), 5.0)
         print(f'[BAL] Benign={n_b} (cap {eff_b}) | Malware={n_m} | '
               f'pos_weight={pw:.2f}')
 
@@ -550,7 +583,7 @@ def main():
             optimizer, mode='min', factor=LR_FACTOR, patience=LR_PATIENCE
         )
 
-        # Training with early stopping (val = ID test set)
+        # Training with early stopping
         best_val   = float('inf')
         pat_cnt    = 0
         best_state = None
@@ -558,13 +591,12 @@ def main():
 
         for epoch in range(1, EPOCHS + 1):
             t0 = time.time()
-            trn_loss, n_p, n_ben, n_mal, n_skip = train_epoch(
-                model, train_files, optimizer, criterion
+            trn_loss, n_p, n_ben, n_mal = train_epoch(
+                model, train_keys, cache, optimizer, criterion
             )
-            val_loss = validate_epoch(model, id_test_files, criterion)
+            val_loss = validate_epoch(model, id_test_keys, cache, criterion)
             elapsed  = time.time() - t0
 
-            # Step scheduler
             old_lr = optimizer.param_groups[0]['lr']
             scheduler.step(val_loss)
             new_lr = optimizer.param_groups[0]['lr']
@@ -582,7 +614,7 @@ def main():
             flag = 'SAVE' if improved else f'Patience {pat_cnt}/{PATIENCE}'
             lr_note = f'  LR {old_lr:.6f}->{new_lr:.6f}' if new_lr != old_lr else ''
             print(f'  Epoch {epoch}: train={trn_loss:.4f}  val={val_loss:.4f}  '
-                  f'procs={n_p}(B{n_ben}+M{n_mal},skip{n_skip})  '
+                  f'procs={n_p}(B{n_ben}+M{n_mal})  '
                   f'({elapsed:.0f}s) [{flag}]{lr_note}')
 
             if pat_cnt >= PATIENCE:
@@ -602,6 +634,7 @@ def main():
             'config': {
                 'vocab_size': VOCAB_SIZE, 'embed_dim': EMBED_DIM,
                 'hidden_size': HIDDEN_SIZE, 'threshold': DECISION_THRESHOLD,
+                'chunk_size': CHUNK_SIZE,
                 'ood_group': ood_group_name,
                 'train_groups': train_group_names,
             },
@@ -610,7 +643,7 @@ def main():
 
         # ── Evaluate ID test ─────────────────────────────────────────────────
         print(f'\n  --- {run_name} In-Distribution (ID) test ---')
-        id_metrics = evaluate_full(model, id_test_files)
+        id_metrics = evaluate_full(model, id_test_keys, cache)
         print(f'    MDR={id_metrics["MDR"]}%  MBD3={id_metrics["MBD3_KB"]} KB  '
               f'AUC={id_metrics["AUC"]}')
         print(f'    TP={id_metrics["TP"]}  FN={id_metrics["FN"]}  '
@@ -618,7 +651,7 @@ def main():
 
         # ── Evaluate OOD test ────────────────────────────────────────────────
         print(f'\n  --- {run_name} Out-of-Distribution (OOD) test ---')
-        ood_metrics = evaluate_full(model, ood_test_files)
+        ood_metrics = evaluate_full(model, ood_test_keys, cache)
         print(f'    MDR={ood_metrics["MDR"]}%  MBD3={ood_metrics["MBD3_KB"]} KB  '
               f'AUC={ood_metrics["AUC"]}')
         print(f'    TP={ood_metrics["TP"]}  FN={ood_metrics["FN"]}  '
@@ -635,7 +668,7 @@ def main():
             'ood':            ood_metrics,
         })
 
-        # Free memory
+        # Free model memory (cache stays — reused across runs)
         del model, optimizer, criterion, scheduler, best_state
         gc.collect()
         if torch.cuda.is_available():
@@ -659,13 +692,11 @@ def main():
         id_v  = avg['id'].get(metric)
         ood_v = avg['ood'].get(metric)
         if metric == 'AUC':
-            # AUC: higher = better -> degradation = (1-AUC_ood) / (1-AUC_id)
             if id_v is not None and ood_v is not None and (1 - id_v) > 1e-4:
                 deg = f'x{(1 - ood_v) / (1 - id_v):.2f} (1-AUC)'
             else:
                 deg = 'N/A'
         else:
-            # MDR, MBD3: higher = worse -> degradation = OOD / ID
             if id_v is not None and ood_v is not None and id_v > 0:
                 deg = f'x{ood_v / id_v:.2f}'
             elif ood_v is not None and ood_v == 0:
@@ -677,6 +708,7 @@ def main():
     # ── 6. Save results JSON ─────────────────────────────────────────────────
     output = {
         'methodology': 'CLEAR 3-group OOD evaluation (Paper Section 6)',
+        'version': 'v3 (pre-tokenized, CHUNK=200, EPOCHS=5)',
         'note': 'MDR is per-process (not per-traffic-volume as in original CLEAR)',
         'groups': {k: v for k, v in GROUPS.items()},
         'threshold': DECISION_THRESHOLD,
