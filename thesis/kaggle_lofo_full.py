@@ -14,7 +14,10 @@ from sklearn.metrics import classification_report, roc_auc_score
 from collections import Counter
 
 # ── [CONFIG] ─────────────────────────────────────────────────────────────────
-DATASET_PATH   = '/kaggle/input/datasets/brokenin/dataset-final-for-ai/dataset_final_for_ai/'
+DATASET_PATHS  = [
+    '/kaggle/input/datasets/brokenin/dataset-final-for-ai/dataset_final_for_ai/dataset_final_for_ai/',
+    '/kaggle/input/datasets/brokenin/dataset-new-akira-lockbit/',
+]
 RESULTS_PATH   = '/kaggle/working/lofo_all_families.json'
 SKIP_FILES     = ['process_tree', 'biosnoop_block_io']
 
@@ -340,7 +343,10 @@ def compute_mdr_mbd3(model, test_dataset, device, threshold=DECISION_THRESHOLD):
     return mdr, mbd3
 
 # ── [FILE SPLIT] ──────────────────────────────────────────────────────────────
-all_files = sorted(glob.glob(os.path.join(DATASET_PATH, '**', '*.parquet'), recursive=True))
+all_files = sorted([
+    f for dp in DATASET_PATHS
+    for f in glob.glob(os.path.join(dp, '**', '*.parquet'), recursive=True)
+])
 all_files = [f for f in all_files if not any(s in os.path.basename(f) for s in SKIP_FILES)]
 print(f'[DATA] Total files: {len(all_files)}')
 
