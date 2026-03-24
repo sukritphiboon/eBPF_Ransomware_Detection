@@ -1,8 +1,19 @@
 # ML_Pipeline/train_ood_clear.py
 # ============================================================
-# CLEAR-uLSTM: 3-Group OOD Evaluation (v3 — optimized)
+# CLEAR-uLSTM: 3-Group OOD Evaluation (v5 — per-process gradient)
 # (Implements CLEAR Paper Section 6 Methodology)
 # ============================================================
+# v5 changes vs v4:
+#   - ROOT CAUSE FIX: replace per-chunk optimizer.step() with per-process
+#     gradient accumulation (one step per process, normalized by n_chunks).
+#     v3/v4 collapsed because per-chunk updates gave malware 23x more
+#     gradient steps than benign (long sequences = more chunks = more updates).
+#     With GRAD_CLIP=1.0, each step has bounded magnitude, so the imbalance
+#     was purely determined by update COUNT, causing "predict all malware."
+#   - MAX_BENIGN_PROCS 5000, pos_weight cap 3.0 (retained from v4)
+# v4 changes vs v3:
+#   - MAX_BENIGN_PROCS 1000 -> 5000, pos_weight cap 5.0 -> 3.0
+#   - Val-set benign cap, per-epoch [DIAG] collapse detection
 # v3 changes vs v2:
 #   - Pre-tokenize all processes ONCE, cache in memory
 #   - Eliminates repeated parquet I/O per epoch (was 30+ reads)
@@ -124,10 +135,11 @@ GRAD_CLIP          = 1.0
 EPOCHS             = 5      # reduced from 10 — converges by epoch 2-3
 PATIENCE           = 2      # reduced from 3
 DECISION_THRESHOLD = 0.30
-MAX_BENIGN_PROCS   = 1000
+MAX_BENIGN_PROCS   = 5000   # v4: was 1000 — caused collapse (10:1 ratio)
 MIN_EVENTS         = 10
 LR_FACTOR          = 0.5
 LR_PATIENCE        = 1
+VAL_BENIGN_CAP     = 5000   # v4: cap benign in validation too
 
 READ_OP   = 0
 WRITE_OP  = 1
@@ -287,6 +299,11 @@ def get_proc_keys(file_list, cache):
 
 
 # ── Training epoch (from pre-tokenized cache) ───────────────────────────────
+# v5: Per-process gradient accumulation.
+# Instead of optimizer.step() per chunk (which gives long processes more
+# weight updates), we accumulate gradients across all chunks and step ONCE
+# per process. Each chunk's loss is divided by n_chunks so that every
+# process contributes equal gradient magnitude regardless of length.
 def train_epoch(model, proc_keys, cache, optimizer, criterion):
     model.train()
     total_loss = 0.0
@@ -312,30 +329,86 @@ def train_epoch(model, proc_keys, cache, optimizer, criterion):
         target     = torch.tensor([float(label)], device=DEVICE)
         hidden     = None
         proc_loss  = 0.0
-        n_chunks   = 0
 
-        for start in range(0, tokens_cpu.shape[1], CHUNK_SIZE * 2):
+        # Pre-compute total chunks for gradient normalization
+        seq_len   = tokens_cpu.shape[1]
+        n_chunks  = max(1, (seq_len + CHUNK_SIZE * 2 - 1) // (CHUNK_SIZE * 2))
+
+        # v5: zero_grad ONCE before the process, step ONCE after
+        optimizer.zero_grad()
+
+        for start in range(0, seq_len, CHUNK_SIZE * 2):
             chunk = tokens_cpu[:, start:start + CHUNK_SIZE * 2].to(DEVICE)
             if chunk.shape[1] == 0:
                 break
 
-            optimizer.zero_grad()
             logits, hidden = model(chunk, hidden)
-            loss = criterion(logits, target)
-            loss.backward()
-            nn.utils.clip_grad_norm_(model.parameters(), GRAD_CLIP)
-            optimizer.step()
+            loss = criterion(logits, target) / n_chunks   # normalize
+            loss.backward()                                # accumulate grads
             hidden = (hidden[0].detach(), hidden[1].detach())
 
             proc_loss += loss.item()
-            n_chunks  += 1
 
-        if n_chunks > 0:
-            total_loss += proc_loss / n_chunks
-            n_procs    += 1
+        # v5: ONE update per process (process-balanced)
+        nn.utils.clip_grad_norm_(model.parameters(), GRAD_CLIP)
+        optimizer.step()
+
+        total_loss += proc_loss
+        n_procs    += 1
 
     avg_loss = total_loss / max(n_procs, 1)
     return avg_loss, n_procs, benign_cnt, mal_cnt
+
+
+# ── Per-epoch collapse diagnostic (v4) ───────────────────────────────────────
+def epoch_diag(model, proc_keys, cache, max_sample=200):
+    """Quick probe: sample benign+malware probs to detect collapse early."""
+    model.eval()
+    ben_probs = []
+    mal_probs = []
+    ben_seen = 0
+    mal_seen = 0
+
+    with torch.no_grad():
+        for key in proc_keys:
+            entry = cache[key]
+            label = entry['label']
+            if label == 0:
+                if ben_seen >= max_sample:
+                    continue
+                ben_seen += 1
+            else:
+                if mal_seen >= max_sample:
+                    continue
+                mal_seen += 1
+
+            tokens_cpu = torch.tensor(entry['tokens'], dtype=torch.long).unsqueeze(0)
+            hidden = None
+            last_prob = 0.5
+
+            for start in range(0, tokens_cpu.shape[1], CHUNK_SIZE * 2):
+                chunk = tokens_cpu[:, start:start + CHUNK_SIZE * 2].to(DEVICE)
+                if chunk.shape[1] == 0:
+                    break
+                logits, hidden = model(chunk, hidden)
+                hidden = (hidden[0].detach(), hidden[1].detach())
+                last_prob = torch.sigmoid(logits).item()
+
+            if label == 0:
+                ben_probs.append(last_prob)
+            else:
+                mal_probs.append(last_prob)
+
+            if ben_seen >= max_sample and mal_seen >= max_sample:
+                break
+
+    bp = np.array(ben_probs) if ben_probs else np.array([0.0])
+    mp = np.array(mal_probs) if mal_probs else np.array([0.0])
+    collapsed = bp.mean() > 0.8 and mp.mean() > 0.8
+    tag = '[WARN] COLLAPSE' if collapsed else '[DIAG]'
+    print(f'    {tag} Benign(n={len(bp)}): mean={bp.mean():.4f} med={np.median(bp):.4f} | '
+          f'Malware(n={len(mp)}): mean={mp.mean():.4f} med={np.median(mp):.4f}')
+    return collapsed
 
 
 # ── Validation epoch (from pre-tokenized cache) ─────────────────────────────
@@ -351,7 +424,7 @@ def validate_epoch(model, proc_keys, cache, criterion):
             label = entry['label']
 
             if label == 0:
-                if benign_cnt >= MAX_BENIGN_PROCS:
+                if benign_cnt >= VAL_BENIGN_CAP:
                     continue
                 benign_cnt += 1
 
@@ -489,9 +562,11 @@ def evaluate_full(model, proc_keys, cache, threshold=DECISION_THRESHOLD):
 def main():
     t_start = time.time()
     print('=' * 60)
-    print('[START] CLEAR-uLSTM 3-Group OOD Evaluation (v3)')
+    print('[START] CLEAR-uLSTM 3-Group OOD Evaluation (v5 — per-process gradient)')
     print('        Method : CLEAR Paper Section 6')
     print('        Optim  : pre-tokenize, CHUNK=200, EPOCHS=5')
+    print(f'        Fix    : per-process grad accum (1 step/proc), '
+          f'MAX_BENIGN={MAX_BENIGN_PROCS}, pw_cap=3.0')
     for gname, fams in GROUPS.items():
         print(f'        {gname}: {fams}')
     print('=' * 60)
@@ -569,7 +644,7 @@ def main():
         n_m = sum(1 for k in train_keys if cache[k]['label'] == 1)
         eff_b = min(n_b, MAX_BENIGN_PROCS)
         ratio = eff_b / max(n_m, 1)
-        pw    = min(max(1.0, ratio / 2.0), 5.0)
+        pw    = min(max(1.0, ratio / 2.0), 3.0)   # v4: was 5.0 — too high amplified collapse
         print(f'[BAL] Benign={n_b} (cap {eff_b}) | Malware={n_m} | '
               f'pos_weight={pw:.2f}')
 
@@ -616,6 +691,9 @@ def main():
             print(f'  Epoch {epoch}: train={trn_loss:.4f}  val={val_loss:.4f}  '
                   f'procs={n_p}(B{n_ben}+M{n_mal})  '
                   f'({elapsed:.0f}s) [{flag}]{lr_note}')
+
+            # v4: per-epoch collapse check on training set sample
+            epoch_diag(model, train_keys, cache, max_sample=200)
 
             if pat_cnt >= PATIENCE:
                 print(f'  [STOP] Early stopping at epoch {epoch}')
@@ -708,7 +786,7 @@ def main():
     # ── 6. Save results JSON ─────────────────────────────────────────────────
     output = {
         'methodology': 'CLEAR 3-group OOD evaluation (Paper Section 6)',
-        'version': 'v3 (pre-tokenized, CHUNK=200, EPOCHS=5)',
+        'version': 'v5 (per-process gradient accum, BENIGN=5000, pw_cap=3.0)',
         'note': 'MDR is per-process (not per-traffic-volume as in original CLEAR)',
         'groups': {k: v for k, v in GROUPS.items()},
         'threshold': DECISION_THRESHOLD,
