@@ -92,7 +92,8 @@ DECISION_THRESHOLD = 0.3   # Lowered from 0.5 -> easier to flag malware -> highe
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(f"[START] CLEAR TOKENIZED STATEFUL uLSTM | Device: {DEVICE}")
 
-# OpCode Mapping ตาม Sensor (ต้องตรงกับ Dataset จริง)
+# OpCode: sensor emits READ=2, WRITE=1, RENAME=5
+# Remap READ: 2 -> 0 before tokenization so opcode_q distinguishes R/W
 READ_OPCODE = 0
 WRITE_OPCODE = 1
 
@@ -119,6 +120,7 @@ def preprocess_and_tokenize(df):
     # --- 1. คำนวณ Temporal & Dependency Patterns (Vectorized) ---
     timestamps = df['Timestamp'].values
     opcodes = df['OpCode'].values
+    opcodes = np.where(opcodes == 2, 0, opcodes)  # remap sensor READ=2 -> 0
     sizes = df['Size (Bytes)'].values
     offsets = df['Offset (Bytes)'].fillna(0).values
 

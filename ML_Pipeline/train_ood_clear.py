@@ -141,6 +141,8 @@ LR_FACTOR          = 0.5
 LR_PATIENCE        = 1
 VAL_BENIGN_CAP     = 5000   # v4: cap benign in validation too
 
+# OpCode: sensor emits READ=2, WRITE=1, RENAME=5
+# Remap READ: 2 -> 0 before tokenization so opcode_q distinguishes R/W
 READ_OP   = 0
 WRITE_OP  = 1
 RENAME_OP = 5
@@ -177,6 +179,7 @@ def tokenize(df):
 
     ts      = df['Timestamp'].values
     ops     = df['OpCode'].values
+    ops     = np.where(ops == 2, 0, ops)          # remap sensor READ=2 -> 0
     sizes   = df['Size (Bytes)'].values
     offsets = df['Offset (Bytes)'].fillna(0).values
 
@@ -314,7 +317,8 @@ def train_epoch(model, proc_keys, cache, optimizer, criterion):
     shuffled = list(proc_keys)
     random.shuffle(shuffled)
 
-    for key in shuffled:
+    t_epoch = time.time()
+    for proc_idx, key in enumerate(shuffled):
         entry = cache[key]
         label = entry['label']
 
@@ -355,6 +359,17 @@ def train_epoch(model, proc_keys, cache, optimizer, criterion):
 
         total_loss += proc_loss
         n_procs    += 1
+
+        # Progress log every 500 processes
+        if n_procs % 500 == 0:
+            elapsed = time.time() - t_epoch
+            rate = n_procs / elapsed if elapsed > 0 else 0
+            avg_so_far = total_loss / n_procs
+            est_total = min(benign_cnt + mal_cnt + (MAX_BENIGN_PROCS - benign_cnt if label == 0 else 0),
+                            len(shuffled))
+            print(f'    [PROG] {n_procs} procs ({benign_cnt}B+{mal_cnt}M) '
+                  f'loss={avg_so_far:.4f} {rate:.1f} proc/s '
+                  f'elapsed={elapsed:.0f}s', flush=True)
 
     avg_loss = total_loss / max(n_procs, 1)
     return avg_loss, n_procs, benign_cnt, mal_cnt
