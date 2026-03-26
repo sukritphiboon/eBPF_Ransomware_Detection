@@ -44,8 +44,12 @@ training_ready_balanced.parquet
 
 
 
+# uv - lock file is committed, venv is not
+# uv.lock  <-- intentionally tracked in git for reproducibility
+
 # Claude Code local/session files
 .claude/worktrees/
 .claude/settings.local.json
+.claude/skills/
 ML_Pipeline/logs/
 thesis/node_modules/
