@@ -1,0 +1,268 @@
+# bpf_program.py
+# BPF C source for TRACE real-time inference.
+# Extracted from Orchestrator_Benign/sensor_full.py with additions:
+#   - sched_process_exit tracepoint (opcode=255 sentinel for PID cleanup)
+#   - SENSOR_PID placeholder replaced at runtime
+
+# Opcode constants (sensor-level, before model remap)
+OPCODE_WRITE  = 1
+OPCODE_READ   = 2
+OPCODE_RENAME = 5
+OPCODE_EXIT   = 255  # sentinel for process exit
+OPCODE_NET_CONNECT = 200  # TCP connect
+OPCODE_NET_DNS     = 201  # DNS query
+
+BPF_SOURCE = r"""
+// ================================================================
+// --- [BUG FIX FOR UBUNTU 24.04 / KERNEL 6.8+] ---
+struct bpf_wq { void *ptr; };
+#ifndef BPF_LOAD_ACQ
+#define BPF_LOAD_ACQ 1
+#endif
+#ifndef BPF_STORE_REL
+#define BPF_STORE_REL 2
+#endif
+// ================================================================
+
+#include <uapi/linux/ptrace.h>
+#include <linux/fs.h>
+#include <linux/sched.h>
+#include <linux/dcache.h>
+#include <net/sock.h>
+
+struct data_t {
+    u32 pid;
+    u32 ppid;
+    u64 ts;
+    u64 offset;
+    u64 size;
+    u32 opcode;
+    char comm[16];
+    char disk_name[32];
+    // 7-level dentry walk
+    char d0[64];
+    char d1[32];
+    char d2[32];
+    char d3[32];
+    char d4[32];
+    char d5[32];
+    char d6[32];
+    char old_d0[64];
+};
+
+BPF_PERCPU_ARRAY(data_buffer, struct data_t, 1);
+BPF_PERF_OUTPUT(events);
+
+static __always_inline struct data_t* get_data_buf() {
+    u32 zero = 0;
+    return data_buffer.lookup(&zero);
+}
+
+static __always_inline void get_path_from_dentry(struct dentry *de, struct data_t *data) {
+    struct qstr d_name;
+
+    bpf_probe_read_kernel(&d_name, sizeof(d_name), &de->d_name);
+    bpf_probe_read_kernel_str(&data->d0, sizeof(data->d0), d_name.name);
+
+    bpf_probe_read_kernel(&de, sizeof(de), &de->d_parent);
+    bpf_probe_read_kernel(&d_name, sizeof(d_name), &de->d_name);
+    bpf_probe_read_kernel_str(&data->d1, sizeof(data->d1), d_name.name);
+
+    bpf_probe_read_kernel(&de, sizeof(de), &de->d_parent);
+    bpf_probe_read_kernel(&d_name, sizeof(d_name), &de->d_name);
+    bpf_probe_read_kernel_str(&data->d2, sizeof(data->d2), d_name.name);
+
+    bpf_probe_read_kernel(&de, sizeof(de), &de->d_parent);
+    bpf_probe_read_kernel(&d_name, sizeof(d_name), &de->d_name);
+    bpf_probe_read_kernel_str(&data->d3, sizeof(data->d3), d_name.name);
+
+    bpf_probe_read_kernel(&de, sizeof(de), &de->d_parent);
+    bpf_probe_read_kernel(&d_name, sizeof(d_name), &de->d_name);
+    bpf_probe_read_kernel_str(&data->d4, sizeof(data->d4), d_name.name);
+
+    bpf_probe_read_kernel(&de, sizeof(de), &de->d_parent);
+    bpf_probe_read_kernel(&d_name, sizeof(d_name), &de->d_name);
+    bpf_probe_read_kernel_str(&data->d5, sizeof(data->d5), d_name.name);
+
+    bpf_probe_read_kernel(&de, sizeof(de), &de->d_parent);
+    bpf_probe_read_kernel(&d_name, sizeof(d_name), &de->d_name);
+    bpf_probe_read_kernel_str(&data->d6, sizeof(data->d6), d_name.name);
+}
+
+static __always_inline void submit_io(struct pt_regs *ctx, struct file *file,
+                                       size_t count, loff_t *pos, u32 opcode) {
+    u32 pid = bpf_get_current_pid_tgid() >> 32;
+    if (pid == SENSOR_PID || pid < 100) return;
+
+    struct data_t *data = get_data_buf();
+    if (!data) return;
+
+    data->d0[0] = 0; data->d1[0] = 0; data->d2[0] = 0; data->d3[0] = 0;
+    data->d4[0] = 0; data->d5[0] = 0; data->d6[0] = 0; data->old_d0[0] = 0;
+
+    data->ts = bpf_ktime_get_ns();
+    data->pid = pid;
+    data->size = count;
+    data->opcode = opcode;
+
+    struct inode *inode;
+    struct super_block *sb;
+    bpf_probe_read_kernel(&inode, sizeof(inode), &file->f_inode);
+    bpf_probe_read_kernel(&sb, sizeof(sb), &inode->i_sb);
+    bpf_probe_read_kernel_str(&data->disk_name, sizeof(data->disk_name), sb->s_id);
+
+    struct dentry *de;
+    bpf_probe_read_kernel(&de, sizeof(de), &file->f_path.dentry);
+    if (de) {
+        get_path_from_dentry(de, data);
+    }
+
+    if (pos) {
+        bpf_probe_read_kernel(&data->offset, sizeof(data->offset), pos);
+    } else {
+        bpf_probe_read_kernel(&data->offset, sizeof(data->offset), &file->f_pos);
+    }
+
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+    struct task_struct *parent;
+    bpf_probe_read_kernel(&parent, sizeof(parent), &task->real_parent);
+    bpf_probe_read_kernel(&data->ppid, sizeof(data->ppid), &parent->tgid);
+    bpf_get_current_comm(&data->comm, sizeof(data->comm));
+
+    events.perf_submit(ctx, data, sizeof(struct data_t));
+}
+
+int trace_read(struct pt_regs *ctx, struct file *file, char __user *buf,
+               size_t count, loff_t *pos) {
+    submit_io(ctx, file, count, pos, 2);
+    return 0;
+}
+
+int trace_write(struct pt_regs *ctx, struct file *file, const char __user *buf,
+                size_t count, loff_t *pos) {
+    submit_io(ctx, file, count, pos, 1);
+    return 0;
+}
+
+int trace_rename(struct pt_regs *ctx, struct inode *old_dir, struct dentry *old_dentry,
+                 struct inode *new_dir, struct dentry *new_dentry) {
+    u32 pid = bpf_get_current_pid_tgid() >> 32;
+    if (pid == SENSOR_PID) return 0;
+
+    struct data_t *data = get_data_buf();
+    if (!data) return 0;
+
+    data->d0[0] = 0; data->d1[0] = 0; data->d2[0] = 0; data->d3[0] = 0;
+    data->d4[0] = 0; data->d5[0] = 0; data->d6[0] = 0; data->old_d0[0] = 0;
+
+    data->pid = pid;
+    data->opcode = 5;
+    data->ts = bpf_ktime_get_ns();
+
+    struct super_block *sb;
+    bpf_probe_read_kernel(&sb, sizeof(sb), &new_dir->i_sb);
+    bpf_probe_read_kernel_str(&data->disk_name, sizeof(data->disk_name), sb->s_id);
+
+    if (new_dentry) {
+        get_path_from_dentry(new_dentry, data);
+    }
+    if (old_dentry) {
+        struct qstr d_name;
+        bpf_probe_read_kernel(&d_name, sizeof(d_name), &old_dentry->d_name);
+        bpf_probe_read_kernel_str(&data->old_d0, sizeof(data->old_d0), d_name.name);
+    }
+
+    bpf_get_current_comm(&data->comm, sizeof(data->comm));
+    events.perf_submit(ctx, data, sizeof(struct data_t));
+    return 0;
+}
+
+// --- Network monitoring: TCP connect + DNS queries ---
+
+struct net_event_t {
+    u32 pid;
+    u32 opcode;    // 200=TCP_CONNECT, 201=DNS
+    u64 ts;
+    u32 daddr;     // destination IPv4
+    u16 dport;     // destination port
+    u16 sport;     // source port
+    char comm[16];
+};
+
+BPF_PERF_OUTPUT(net_events);
+
+// Store sock pointer on entry, read address on return
+BPF_HASH(tcp_connect_sock, u32, struct sock *);
+
+int trace_tcp_connect_entry(struct pt_regs *ctx, struct sock *sk) {
+    u32 pid = bpf_get_current_pid_tgid() >> 32;
+    if (pid == SENSOR_PID || pid < 100) return 0;
+    tcp_connect_sock.update(&pid, &sk);
+    return 0;
+}
+
+int trace_tcp_connect_return(struct pt_regs *ctx) {
+    u32 pid = bpf_get_current_pid_tgid() >> 32;
+    struct sock **skp = tcp_connect_sock.lookup(&pid);
+    if (!skp) return 0;
+
+    struct sock *sk = *skp;
+    tcp_connect_sock.delete(&pid);
+
+    // Only log if connect succeeded (return value 0 or -EINPROGRESS)
+    int ret = PT_REGS_RC(ctx);
+    if (ret != 0 && ret != -115) return 0;  // -115 = EINPROGRESS (async connect)
+
+    struct net_event_t evt = {};
+    evt.pid = pid;
+    evt.opcode = 200;
+    evt.ts = bpf_ktime_get_ns();
+    bpf_probe_read_kernel(&evt.daddr, sizeof(evt.daddr), &sk->__sk_common.skc_daddr);
+    bpf_probe_read_kernel(&evt.dport, sizeof(evt.dport), &sk->__sk_common.skc_dport);
+    bpf_get_current_comm(&evt.comm, sizeof(evt.comm));
+
+    net_events.perf_submit(ctx, &evt, sizeof(evt));
+    return 0;
+}
+
+// Hook udp_sendmsg to capture DNS queries (port 53)
+int trace_udp_send(struct pt_regs *ctx, struct sock *sk) {
+    u32 pid = bpf_get_current_pid_tgid() >> 32;
+    if (pid == SENSOR_PID || pid < 100) return 0;
+
+    u16 dport;
+    bpf_probe_read_kernel(&dport, sizeof(dport), &sk->__sk_common.skc_dport);
+
+    // Only capture DNS (port 53)
+    if (dport != __constant_htons(53)) return 0;
+
+    struct net_event_t evt = {};
+    evt.pid = pid;
+    evt.opcode = 201;
+    evt.ts = bpf_ktime_get_ns();
+    bpf_probe_read_kernel(&evt.daddr, sizeof(evt.daddr), &sk->__sk_common.skc_daddr);
+    evt.dport = dport;
+    bpf_get_current_comm(&evt.comm, sizeof(evt.comm));
+
+    net_events.perf_submit(ctx, &evt, sizeof(evt));
+    return 0;
+}
+
+// --- Process exit tracepoint: emit sentinel opcode=255 for PID cleanup ---
+TRACEPOINT_PROBE(sched, sched_process_exit) {
+    u32 pid = bpf_get_current_pid_tgid() >> 32;
+    if (pid < 100) return 0;
+
+    struct data_t *data = get_data_buf();
+    if (!data) return 0;
+
+    __builtin_memset(data, 0, sizeof(struct data_t));
+    data->pid = pid;
+    data->opcode = 255;
+    data->ts = bpf_ktime_get_ns();
+    bpf_get_current_comm(&data->comm, sizeof(data->comm));
+
+    events.perf_submit(args, data, sizeof(struct data_t));
+    return 0;
+}
+"""

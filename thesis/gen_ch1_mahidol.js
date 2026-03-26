@@ -192,7 +192,7 @@ const doc = new Document({
       sp(),
       p('The extended Berkeley Packet Filter (eBPF) subsystem offers a compelling foundation for Linux security monitoring. eBPF programs execute in a sandboxed kernel environment with near-zero overhead, providing access to file-system events at the VFS (Virtual File System) layer without requiring kernel patches or module loading. This enables real-time, per-process event capture with sub-microsecond timestamping precision, far surpassing what is achievable through audit frameworks such as auditd or inotify. Despite these advantages, eBPF-based approaches to ransomware detection remain underexplored, and no published system combines eBPF event capture with stateful sequence modeling for Linux ransomware detection.'),
       sp(),
-      p('This thesis addresses these gaps by proposing CLEAR-uLSTM: a real-time two-stage ransomware detection system that integrates eBPF kernel instrumentation with a stateful micro-LSTM (uLSTM) sequence classifier. The system captures file I/O events at the VFS layer, encodes them into compact 10-bit behavioral tokens, and classifies processes in a stateful, streaming manner. A secondary behavioral feature classifier provides additional discrimination for processes flagged by the primary model, reducing false positives while maintaining high recall.'),
+      p('This thesis addresses these gaps by proposing TRACE: a real-time two-stage ransomware detection system that integrates eBPF kernel instrumentation with a stateful micro-LSTM (uLSTM) sequence classifier. The system captures file I/O events at the VFS layer, encodes them into compact 10-bit behavioral tokens, and classifies processes in a stateful, streaming manner. A secondary behavioral feature classifier provides additional discrimination for processes flagged by the primary model, reducing false positives while maintaining high recall.'),
       sp(),
 
       // ── 1.2 ─────────────────────────────────────────────────────────────
@@ -250,7 +250,7 @@ const doc = new Document({
       sp(),
       p('This thesis makes the following contributions to the field of Linux ransomware detection:'),
       sp(),
-      p('Contribution 1: CLEAR-uLSTM System.  A complete, deployable two-stage ransomware detection system combining eBPF kernel instrumentation with stateful LSTM-based sequence classification for Linux. The system is designed for real-time operation and requires no kernel patches or privilege escalation beyond the standard CAP_BPF capability.'),
+      p('Contribution 1: TRACE System.  A complete, deployable two-stage ransomware detection system combining eBPF kernel instrumentation with stateful LSTM-based sequence classification for Linux. The system is designed for real-time operation and requires no kernel patches or privilege escalation beyond the standard CAP_BPF capability.'),
       sp(),
       p('Contribution 2: 10-bit I/O Event Tokenization.  A novel compact tokenization scheme that encodes five behavioral dimensions of each file I/O event into a 10-bit token pair, enabling efficient embedding-based sequence modeling with a vocabulary of only 1,024 entries, suitable for embedded or resource-constrained deployments.'),
       sp(),
