@@ -1,0 +1,197 @@
+{
+  "methodology": "CLEAR 3-group OOD evaluation (Paper Section 6)",
+  "version": "v5 (per-process gradient accum, BENIGN=5000, pw_cap=3.0)",
+  "note": "MDR is per-process (not per-traffic-volume as in original CLEAR)",
+  "groups": {
+    "G1": [
+      "Akira",
+      "BlackBasta",
+      "Guunra",
+      "HelloKitty"
+    ],
+    "G2": [
+      "IceFire",
+      "Lockbit",
+      "Monti"
+    ],
+    "G3": [
+      "Nitrogen",
+      "RansomEXX",
+      "Sodinokibi"
+    ]
+  },
+  "threshold": 0.3,
+  "hyperparameters": {
+    "vocab_size": 1024,
+    "embed_dim": 128,
+    "hidden_size": 64,
+    "chunk_events": 200,
+    "lr": 0.001,
+    "dropout": 0.3,
+    "grad_clip": 1.0,
+    "epochs": 5,
+    "patience": 2,
+    "max_benign_procs": 5000
+  },
+  "runs": [
+    {
+      "name": "Run1",
+      "train_groups": [
+        "G1",
+        "G2"
+      ],
+      "ood_group": "G3",
+      "train_families": [
+        "Akira",
+        "BlackBasta",
+        "Guunra",
+        "HelloKitty",
+        "IceFire",
+        "Lockbit",
+        "Monti"
+      ],
+      "ood_families": [
+        "Nitrogen",
+        "RansomEXX",
+        "Sodinokibi"
+      ],
+      "best_epoch": 5,
+      "id": {
+        "MDR": 0.0,
+        "MBD3_KB": 21603484.4,
+        "AUC": 0.9787,
+        "Recall": 1.0,
+        "Precision": 0.0021,
+        "F1": 0.0042,
+        "TP": 128,
+        "FN": 0,
+        "FP": 61083,
+        "TN": 60956
+      },
+      "ood": {
+        "MDR": 0.0,
+        "MBD3_KB": 71175124.9,
+        "AUC": 0.9954,
+        "Recall": 1.0,
+        "Precision": 0.0017,
+        "F1": 0.0034,
+        "TP": 86,
+        "FN": 0,
+        "FP": 50757,
+        "TN": 59779
+      }
+    },
+    {
+      "name": "Run2",
+      "train_groups": [
+        "G1",
+        "G3"
+      ],
+      "ood_group": "G2",
+      "train_families": [
+        "Akira",
+        "BlackBasta",
+        "Guunra",
+        "HelloKitty",
+        "Nitrogen",
+        "RansomEXX",
+        "Sodinokibi"
+      ],
+      "ood_families": [
+        "IceFire",
+        "Lockbit",
+        "Monti"
+      ],
+      "best_epoch": 5,
+      "id": {
+        "MDR": 0.0,
+        "MBD3_KB": 27469632.4,
+        "AUC": 0.9705,
+        "Recall": 1.0,
+        "Precision": 0.0024,
+        "F1": 0.0047,
+        "TP": 124,
+        "FN": 0,
+        "FP": 52453,
+        "TN": 72420
+      },
+      "ood": {
+        "MDR": 0.0,
+        "MBD3_KB": 155088560.9,
+        "AUC": 0.9907,
+        "Recall": 1.0,
+        "Precision": 0.002,
+        "F1": 0.0041,
+        "TP": 94,
+        "FN": 0,
+        "FP": 45929,
+        "TN": 63561
+      }
+    },
+    {
+      "name": "Run3",
+      "train_groups": [
+        "G2",
+        "G3"
+      ],
+      "ood_group": "G1",
+      "train_families": [
+        "IceFire",
+        "Lockbit",
+        "Monti",
+        "Nitrogen",
+        "RansomEXX",
+        "Sodinokibi"
+      ],
+      "ood_families": [
+        "Akira",
+        "BlackBasta",
+        "Guunra",
+        "HelloKitty"
+      ],
+      "best_epoch": 5,
+      "id": {
+        "MDR": 0.0,
+        "MBD3_KB": 104300076.0,
+        "AUC": 0.9982,
+        "Recall": 1.0,
+        "Precision": 0.0028,
+        "F1": 0.0056,
+        "TP": 90,
+        "FN": 0,
+        "FP": 31802,
+        "TN": 77287
+      },
+      "ood": {
+        "MDR": 12.5,
+        "MBD3_KB": 11204680.3,
+        "AUC": 0.9168,
+        "Recall": 0.875,
+        "Precision": 0.0034,
+        "F1": 0.0067,
+        "TP": 140,
+        "FN": 20,
+        "FP": 41502,
+        "TN": 91497
+      }
+    }
+  ],
+  "averaged": {
+    "id": {
+      "MDR": 0.0,
+      "MBD3_KB": 51124397.6,
+      "AUC": 0.9825,
+      "Recall": 1.0,
+      "Precision": 0.0024,
+      "F1": 0.0048
+    },
+    "ood": {
+      "MDR": 4.1667,
+      "MBD3_KB": 79156122.0333,
+      "AUC": 0.9676,
+      "Recall": 0.9583,
+      "Precision": 0.0024,
+      "F1": 0.0047
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "brokenin/trace-ood-3-group-evaluation",
+  "title": "TRACE OOD 3-Group Evaluation",
+  "code_file": "train_ood_clear.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "brokenin/data-set-final"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

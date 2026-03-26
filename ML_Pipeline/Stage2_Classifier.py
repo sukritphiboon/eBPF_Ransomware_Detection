@@ -1,6 +1,6 @@
 # ML_Pipeline/Stage2_Classifier.py
 # ============================================================
-# CLEAR-uLSTM Pipeline: Stage 2 Random Forest FP Filter
+# TRACE Pipeline: Stage 2 Random Forest FP Filter
 # ============================================================
 # Flow:
 #   1. Load trained Stage 1 uLSTM model
@@ -17,7 +17,6 @@ import sys
 import gc
 import glob
 import warnings
-import logging
 from datetime import datetime
 
 import numpy as np
@@ -27,8 +26,7 @@ import torch.nn as nn
 import joblib
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
-    classification_report, confusion_matrix,
-    roc_auc_score, precision_recall_fscore_support
+    classification_report, precision_recall_fscore_support
 )
 from sklearn.model_selection import train_test_split
 from tqdm import tqdm
@@ -413,7 +411,7 @@ def eval_combined(s1_results, rf_model):
 # ── Main ──────────────────────────────────────────────────────────────────────
 def main():
     print('=' * 60)
-    print('[START] CLEAR-uLSTM Stage 2 Classifier')
+    print('[START] TRACE Stage 2 Classifier')
     print(f'        Unseen family : {UNSEEN_MALWARE}')
     print(f'        Stage1 model  : {STAGE1_MODEL_PATH}')
     print(f'        Stage2 output : {STAGE2_MODEL_PATH}')

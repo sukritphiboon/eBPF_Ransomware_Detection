@@ -1,0 +1,112 @@
+{
+  "BlackBasta": {
+    "MDR": 0.0,
+    "MBD3_KB": 1600.0,
+    "AUC": 0.9328,
+    "Recall": 1.0,
+    "Precision": 0.0059,
+    "F1": 0.0118,
+    "TP": 25,
+    "FP": 4185,
+    "FN": 0
+  },
+  "Lockbit": {
+    "MDR": 0.0,
+    "MBD3_KB": 800.0,
+    "AUC": 0.8595,
+    "Recall": 1.0,
+    "Precision": 0.0051,
+    "F1": 0.0101,
+    "TP": 22,
+    "FP": 4302,
+    "FN": 0
+  },
+  "IceFire": {
+    "MDR": 0.0,
+    "MBD3_KB": 800.0,
+    "AUC": 0.4269,
+    "Recall": 1.0,
+    "Precision": 0.007,
+    "F1": 0.0139,
+    "TP": 33,
+    "FP": 4679,
+    "FN": 0
+  },
+  "Akira": {
+    "MDR": 20.83,
+    "MBD3_KB": 8000.0,
+    "AUC": 0.6273,
+    "Recall": 0.5833,
+    "Precision": 0.0036,
+    "F1": 0.0072,
+    "TP": 14,
+    "FP": 3843,
+    "FN": 10
+  },
+  "Monti": {
+    "MDR": 0.0,
+    "MBD3_KB": 800.0,
+    "AUC": 0.9201,
+    "Recall": 1.0,
+    "Precision": 0.0048,
+    "F1": 0.0095,
+    "TP": 22,
+    "FP": 4607,
+    "FN": 0
+  },
+  "Nitrogen": {
+    "MDR": 0.0,
+    "MBD3_KB": 800.0,
+    "AUC": 0.9075,
+    "Recall": 1.0,
+    "Precision": 0.004,
+    "F1": 0.0081,
+    "TP": 20,
+    "FP": 4922,
+    "FN": 0
+  },
+  "RansomEXX": {
+    "MDR": 0.0,
+    "MBD3_KB": 800.0,
+    "AUC": 0.9447,
+    "Recall": 1.0,
+    "Precision": 0.0064,
+    "F1": 0.0128,
+    "TP": 31,
+    "FP": 4796,
+    "FN": 0
+  },
+  "Sodinokibi": {
+    "MDR": 11.29,
+    "MBD3_KB": 769.0,
+    "AUC": 0.9024,
+    "Recall": 0.8871,
+    "Precision": 0.0724,
+    "F1": 0.1339,
+    "TP": 110,
+    "FP": 1409,
+    "FN": 14
+  },
+  "HelloKitty": {
+    "MDR": 0.0,
+    "MBD3_KB": 800.0,
+    "AUC": 0.8462,
+    "Recall": 1.0,
+    "Precision": 0.0065,
+    "F1": 0.0129,
+    "TP": 30,
+    "FP": 4580,
+    "FN": 0
+  },
+  "Guunra": {
+    "MDR": 0.0,
+    "MBD3_KB": 800.0,
+    "AUC": 0.9839,
+    "Recall": 1.0,
+    "Precision": 0.0051,
+    "F1": 0.0102,
+    "TP": 21,
+    "FP": 4072,
+    "FN": 0
+  }
+}

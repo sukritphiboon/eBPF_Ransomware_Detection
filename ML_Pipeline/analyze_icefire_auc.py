@@ -2,7 +2,7 @@
 """
 analyze_icefire_auc.py
 ============================================================
-CLEAR-uLSTM: IceFire AUC Inversion Analysis
+TRACE: IceFire AUC Inversion Analysis
 ============================================================
 Investigate why IceFire has AUC=0.4269 (inverted) despite MDR=0.0%.
 

@@ -1,6 +1,6 @@
 # ML_Pipeline/train_ood_clear.py
 # ============================================================
-# CLEAR-uLSTM: 3-Group OOD Evaluation (v5 — per-process gradient)
+# TRACE: 3-Group OOD Evaluation (v5 — per-process gradient)
 # (Implements CLEAR Paper Section 6 Methodology)
 # ============================================================
 # v5 changes vs v4:
@@ -63,8 +63,11 @@ try:
 except NameError:
     _SCRIPT_DIR = os.getcwd()
 
-# ── Logging ──────────────────────────────────────────────────────────────────
-LOG_DIR = os.path.join(_SCRIPT_DIR, 'logs')
+# ── Logging (use /kaggle/working on Kaggle, local logs/ otherwise) ────────────
+if os.path.isdir('/kaggle/working'):
+    LOG_DIR = '/kaggle/working'
+else:
+    LOG_DIR = os.path.join(_SCRIPT_DIR, 'logs')
 os.makedirs(LOG_DIR, exist_ok=True)
 TS = datetime.now().strftime('%Y%m%d_%H%M%S')
 LOG_FILE = os.path.join(LOG_DIR, f'ood_clear_{TS}.log')
@@ -89,6 +92,8 @@ print(f'[LOG] {LOG_FILE}')
 # ── Auto-detect dataset path ─────────────────────────────────────────────────
 DATASET_DIR = './dataset_final_for_ai'
 for candidate in [
+    '/kaggle/input/data-set-final',
+    '/kaggle/input/datasets/brokenin/data-set-final',
     '/kaggle/input/datasets/brokenin/dataset-final-for-ai',
     '/kaggle/input/dataset-final-for-ai',
     '/kaggle/input/dataset_final_for_ai',
@@ -147,7 +152,17 @@ READ_OP   = 0
 WRITE_OP  = 1
 RENAME_OP = 5
 
-DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+DEVICE = torch.device('cpu')
+if torch.cuda.is_available():
+    cap = torch.cuda.get_device_capability()
+    if cap[0] >= 7:  # sm_70+ required (P100=sm_60 not supported by PyTorch 2.x)
+        try:
+            torch.tensor([1.0]).cuda()
+            DEVICE = torch.device('cuda')
+        except Exception as e:
+            print(f'[WARN] CUDA smoke test failed: {e}, using CPU')
+    else:
+        print(f'[WARN] GPU sm_{cap[0]}{cap[1]} < sm_70 -- falling back to CPU')
 print(f'[SYS] Device: {DEVICE}')
 print(f'[SYS] Dataset: {DATASET_DIR}')
 print(f'[SYS] CHUNK_SIZE={CHUNK_SIZE} EPOCHS={EPOCHS} PATIENCE={PATIENCE}')
@@ -577,7 +592,7 @@ def evaluate_full(model, proc_keys, cache, threshold=DECISION_THRESHOLD):
 def main():
     t_start = time.time()
     print('=' * 60)
-    print('[START] CLEAR-uLSTM 3-Group OOD Evaluation (v5 — per-process gradient)')
+    print('[START] TRACE 3-Group OOD Evaluation (v5 — per-process gradient)')
     print('        Method : CLEAR Paper Section 6')
     print('        Optim  : pre-tokenize, CHUNK=200, EPOCHS=5')
     print(f'        Fix    : per-process grad accum (1 step/proc), '

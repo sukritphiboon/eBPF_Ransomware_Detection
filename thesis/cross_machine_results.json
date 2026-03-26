@@ -1,0 +1,32 @@
+{
+  "description": "Cross-machine validation: 14 runs from a different machine, never in training",
+  "model": "D:\\MyProject\\thesis\\..\\models\\best_clear_ulstm.pth",
+  "threshold": 0.3,
+  "families": {
+    "BlackBasta": {
+      "tp": 5,
+      "fn": 0,
+      "runs_detected": 5,
+      "runs_total": 5
+    },
+    "HelloKitty": {
+      "tp": 7,
+      "fn": 3,
+      "runs_detected": 5,
+      "runs_total": 5
+    },
+    "Sodinokibi": {
+      "tp": 4,
+      "fn": 0,
+      "runs_detected": 4,
+      "runs_total": 4
+    }
+  },
+  "total": {
+    "tp": 16,
+    "fn": 3,
+    "mdr": 15.79,
+    "runs_detected": 14,
+    "runs_total": 14
+  }
+}

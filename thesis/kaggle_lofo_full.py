@@ -1,5 +1,5 @@
 # ============================================================
-# CLEAR-uLSTM: Full LOFO Sweep (All 10 Families)
+# TRACE: Full LOFO Sweep (All 10 Families)
 # Kaggle version — self-contained, no external dependencies
 # Run as a single cell in Kaggle notebook
 # ============================================================
@@ -183,18 +183,20 @@ def load_dataset(file_list, max_benign=None, max_events=MAX_EVENTS_PER_PROC):
 
 # ── [MODEL] ───────────────────────────────────────────────────────────────────
 class Clear_uLSTM(nn.Module):
-    def __init__(self, vocab_size, embed_dim, hidden_size, dropout=0.3):
+    def __init__(self, vocab_size=1024, embed_dim=128, hidden_size=64):
         super().__init__()
         self.embedding = nn.Embedding(vocab_size, embed_dim)
-        self.lstm      = nn.LSTM(embed_dim, hidden_size, batch_first=True)
-        self.dropout   = nn.Dropout(dropout)
-        self.fc        = nn.Linear(hidden_size, 1)
+        self.lstm      = nn.LSTM(embed_dim, hidden_size, num_layers=1, batch_first=True)
+        self.dropout   = nn.Dropout(0.3)
+        self.fc1       = nn.Linear(hidden_size, 32)
+        self.fc2       = nn.Linear(32, 1)
 
     def forward(self, x, hidden=None):
-        emb    = self.dropout(self.embedding(x))
+        emb = self.embedding(x)
         out, hidden = self.lstm(emb, hidden)
-        logit  = self.fc(self.dropout(out[:, -1, :]))
-        return logit.squeeze(-1), hidden
+        last = self.dropout(out[:, -1, :])
+        logits = self.fc2(torch.relu(self.fc1(last))).squeeze(-1)
+        return logits, hidden
 
 # ── [TRAINING] ────────────────────────────────────────────────────────────────
 def train_one_epoch(model, dataset, optimizer, criterion, device):

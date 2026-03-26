@@ -1,0 +1,18 @@
+{
+  "id": "brokenin/clear-ulstm-eval-all-families",
+  "title": "TRACE Eval All Families",
+  "code_file": "kaggle_eval_all_families.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "brokenin/dataset-final-for-ai",
+    "brokenin/dataset-new-akira-lockbit"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "brokenin/clear-tokenized-stateful-ulstm-kaggle-training"
+  ]
+}
