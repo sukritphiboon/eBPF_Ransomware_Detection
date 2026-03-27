@@ -27,9 +27,10 @@ const ML  = 2126;  const MR = 1418;
 const MT  = 2126;  const MB = 1418;
 const CW  = W - ML - MR; // 8362
 
-const bdr  = { style: BorderStyle.SINGLE, size: 1, color: 'AAAAAA' };
-const allB = { top: bdr, bottom: bdr, left: bdr, right: bdr };
-const cm   = { top: 80, bottom: 80, left: 120, right: 120 };
+const { ieeeCaption, ieeeHCell, ieeeDCell, ieeeDCellLast, ieeeFootnote,
+        bdrThick, bdrNone } = require('./ieee_table_helpers.js');
+const allB = { top: { style: BorderStyle.SINGLE, size: 1, color: '000000' }, bottom: { style: BorderStyle.SINGLE, size: 1, color: '000000' }, left: bdrNone, right: bdrNone };
+const cm   = { top: 60, bottom: 60, left: 100, right: 100 };
 
 function p(text, opts = {}) {
   const runs = Array.isArray(text) ? text
@@ -76,22 +77,15 @@ function caption(text) {
     children: [new TextRun({ text, font: TNR, size: 22, bold: true })],
   });
 }
-function hCell(text, w) {
-  return new TableCell({
-    borders: allB, margins: cm,
-    width: { size: w, type: WidthType.DXA },
-    shading: { fill: '2F5496', type: ShadingType.CLEAR },
-    children: [new Paragraph({
-      alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text, font: TNR, size: 22, bold: true, color: 'FFFFFF' })],
-    })],
-  });
-}
+function hCell(text, w) { return ieeeHCell(text, w); }
 function dCell(text, w, center = false, alt = false, bold = false) {
+  return ieeeDCell(text, w, center, bold);
+}
+// Keep old signature compatible — unused 'alt' param ignored
+function _unused_dCell(text, w, center = false, alt = false, bold = false) {
   return new TableCell({
     borders: allB, margins: cm,
     width: { size: w, type: WidthType.DXA },
-    shading: alt ? { fill: 'D9E2F3', type: ShadingType.CLEAR } : undefined,
     children: [new Paragraph({
       alignment: center ? AlignmentType.CENTER : AlignmentType.LEFT,
       children: [new TextRun({ text, font: TNR, size: 22, bold })],
@@ -153,7 +147,7 @@ const doc = new Document({
       sp(),
 
       // Table 4.1 — Dataset split
-      caption('Table 4.1  Process-level dataset statistics after LOFO split'),
+      ieeeCaption(7, 'Process-level dataset statistics after LOFO split'),
       new Table({
         width: { size: CW, type: WidthType.DXA },
         columnWidths: [2200, 2000, 2000, 2162],
@@ -191,7 +185,7 @@ const doc = new Document({
       sp(),
 
       // Table 4.2 — Training history
-      caption('Table 4.2  Training and validation loss per epoch (LOFO unseen: BlackBasta, T4, 3-way split)'),
+      ieeeCaption(8, 'Training and validation loss per epoch (LOFO unseen: BlackBasta)'),
       new Table({
         width: { size: CW, type: WidthType.DXA },
         columnWidths: [1400, 2000, 2000, 1400, 2562],
@@ -255,7 +249,7 @@ const doc = new Document({
       sp(),
 
       // Table 4.3 — Main results
-      caption('Table 4.3  Stage 1 uLSTM evaluation on LOFO test set (BlackBasta, threshold = 0.30)'),
+      ieeeCaption(9, 'Stage 1 uLSTM evaluation on LOFO test set (BlackBasta, threshold = 0.30)'),
       new Table({
         width: { size: CW, type: WidthType.DXA },
         columnWidths: [2600, 2000, 3762],
@@ -309,148 +303,28 @@ const doc = new Document({
       imgPara('fig4_3_confusion_matrix.png', 520, 220),
       sp(),
 
-      // ── 4.4 Stage 2 ────────────────────────────────────────────────────────
-      sec('4.4', 'Stage 2: Random Forest False-Positive Filter'),
+      // ── 4.4 Discussion (renumbered from 4.5 after removing Stage 2) ────────
+      // Stage 2 content removed — moved to Chapter 5 Future Work
+      // ── 4.4 Discussion ─────────────────────────────────────────────────────
+      sec('4.4', 'Discussion'),
       sp(),
-      subsec('4.4.1', 'Training Data'),
+      subsec('4.4.1', 'MDR Achievement and Threshold Design'),
       sp(),
-      p('Stage 2 was trained exclusively on processes flagged by Stage 1 (probability >= 0.30) from the training split. Of 4,054 training processes, Stage 1 flagged 253: 226 true malware (known families) and 27 benign false positives. These 253 processes constitute the Stage 2 training set. The lower false-positive count in the training split (27 vs 83 in the preliminary run) reflects the improved precision of the final model, which reduces spurious alerts on benign processes.'),
+      p('The primary thesis objective — achieving a low MDR on an unseen ransomware family — was met. MDR = 0.0% with Recall = 1.00 on BlackBasta (threshold = 0.30) demonstrates that the 10-bit tokenisation scheme captures sufficient behavioural signal even from a family that deliberately attenuates its I/O footprint through selective encryption. The ROC-AUC of 0.9966 confirms near-perfect discriminability. The substantial improvement over the preliminary run (Precision 6.0% to 78.7%, FP 417 to 10, MBD3 83,990 to 7,199 KB) validates the benefit of three methodological improvements: (1) proper 3-way train/val/test split eliminating test-set leakage, (2) event-level relabeling correcting PID-based mislabeling in the original dataset, and (3) merging 39 additional data collection runs for greater diversity.'),
       sp(),
-
-      subsec('4.4.2', 'Feature Importance'),
-      sp(),
-      p('The Random Forest classifier was trained on three aggregate features derived from the raw token stream: WaR_approx (Write-after-Read same-path pair ratio), RENAME_rate (RENAME events per total events), and Write_ratio (WRITE events per total events). Table 4.4 reports the Gini-impurity feature importance scores from the trained forest.'),
-      sp(),
-
-      // Table 4.4 — Feature importance
-      caption('Table 4.4  Stage 2 Random Forest feature importance'),
-      new Table({
-        width: { size: CW, type: WidthType.DXA },
-        columnWidths: [2800, 1800, 3762],
-        rows: [
-          new TableRow({ children: [
-            hCell('Feature',     2800),
-            hCell('Importance',  1800),
-            hCell('Interpretation', 3762),
-          ]}),
-          new TableRow({ children: [
-            dCell('RENAME_rate', 2800, false, false, true),
-            dCell('100.0 %', 1800, true, false, true),
-            dCell('Dominant signal for known families (rename after encryption)', 3762, false, false),
-          ]}),
-          new TableRow({ children: [
-            dCell('WaR_approx',  2800, false, true),
-            dCell('0.0 %',  1800, true, true),
-            dCell('Not informative after RENAME_rate dominates split', 3762, false, true),
-          ]}),
-          new TableRow({ children: [
-            dCell('Write_ratio', 2800, false, false),
-            dCell('0.0 %',  1800, true, false),
-            dCell('Not informative after RENAME_rate dominates split', 3762, false, false),
-          ]}),
-        ],
-      }),
-      sp(),
-
-      subsec('4.4.3', 'Zero-Day Generalization Limitation'),
-      sp(),
-      p('The near-exclusive reliance on RENAME_rate reveals a critical limitation of Stage 2 for zero-day evaluation. BlackBasta, the LOFO unseen family, employs selective partial encryption and does not consistently rename victim files after encryption, producing a RENAME_rate near zero. Consequently, the trained Random Forest classifies BlackBasta processes as benign, causing MDR to rise from 0.0% (Stage 1 alone) to 100.0% (Stage 1 + Stage 2 with default threshold 0.50). This outcome is consistent with the known behavioral profile of BlackBasta documented in Chapter 3 and is treated as a known limitation rather than a model defect.'),
-      sp(),
-      p('A threshold sweep was conducted using the predict_proba output of the Random Forest to determine whether any Stage 2 operating point could recover BlackBasta recall without eliminating all malware detections. Table 4.5 reports the combined pipeline performance at multiple Stage 2 thresholds.'),
-      sp(),
-
-      // Table 4.5 — Combined pipeline sweep
-      caption('Table 4.5  Combined pipeline (Stage 1 + Stage 2) performance at varying Stage 2 thresholds'),
-      new Table({
-        width: { size: CW, type: WidthType.DXA },
-        columnWidths: [1400, 1400, 1400, 1400, 1381, 1781],
-        rows: [
-          new TableRow({ children: [
-            hCell('S2 Threshold', 1400),
-            hCell('Precision',    1400),
-            hCell('Recall',       1400),
-            hCell('F1',           1400),
-            hCell('MDR',          1381),
-            hCell('FP Count',     1781),
-          ]}),
-          new TableRow({ children: [
-            dCell('(Stage 1 only)', 1400, true, false, true),
-            dCell('0.0600', 1400, true, false),
-            dCell('1.0000', 1400, true, false),
-            dCell('0.1100', 1400, true, false),
-            dCell('0.0 %',  1381, true, false, true),
-            dCell('417',    1781, true, false),
-          ]}),
-          new TableRow({ children: [
-            dCell('0.05', 1400, true, true),
-            dCell('0.0000', 1400, true, true),
-            dCell('0.0000', 1400, true, true),
-            dCell('0.0000', 1400, true, true),
-            dCell('100.0 %', 1381, true, true, true),
-            dCell('48',      1781, true, true),
-          ]}),
-          new TableRow({ children: [
-            dCell('0.10', 1400, true, false),
-            dCell('0.0000', 1400, true, false),
-            dCell('0.0000', 1400, true, false),
-            dCell('0.0000', 1400, true, false),
-            dCell('100.0 %', 1381, true, false, true),
-            dCell('45',      1781, true, false),
-          ]}),
-          new TableRow({ children: [
-            dCell('0.15', 1400, true, true),
-            dCell('0.0000', 1400, true, true),
-            dCell('0.0000', 1400, true, true),
-            dCell('0.0000', 1400, true, true),
-            dCell('100.0 %', 1381, true, true, true),
-            dCell('42',      1781, true, true),
-          ]}),
-          new TableRow({ children: [
-            dCell('0.20', 1400, true, false),
-            dCell('0.0000', 1400, true, false),
-            dCell('0.0000', 1400, true, false),
-            dCell('0.0000', 1400, true, false),
-            dCell('100.0 %', 1381, true, false, true),
-            dCell('42',      1781, true, false),
-          ]}),
-          new TableRow({ children: [
-            dCell('0.50 (default)', 1400, true, true),
-            dCell('0.0000', 1400, true, true),
-            dCell('0.0000', 1400, true, true),
-            dCell('0.0000', 1400, true, true),
-            dCell('100.0 %', 1381, true, true, true),
-            dCell('37',      1781, true, true),
-          ]}),
-        ],
-      }),
-      sp(),
-
-      // ── 4.5 Discussion ─────────────────────────────────────────────────────
-      sec('4.5', 'Discussion'),
-      sp(),
-      subsec('4.5.1', 'MDR Achievement and Threshold Design'),
-      sp(),
-      p('The primary thesis objective — achieving a low MDR on an unseen ransomware family — was met by Stage 1 alone. MDR = 0.0% with Recall = 1.00 on BlackBasta (threshold = 0.30) demonstrates that the 10-bit tokenisation scheme captures sufficient behavioural signal even from a family that deliberately attenuates its I/O footprint through selective encryption. The ROC-AUC of 0.9966 confirms near-perfect discriminability. The substantial improvement over the preliminary run (Precision 6.0% → 78.7%, FP 417 → 10, MBD3 83,990 → 7,199 KB) validates the benefit of three methodological improvements: (1) proper 3-way train/val/test split eliminating test-set leakage, (2) event-level relabeling correcting PID-based mislabeling in the original dataset, and (3) merging 39 additional data collection runs for greater diversity. These results demonstrate that Stage 1 alone is sufficient for deployment without Stage 2 filtering.'),
-      sp(),
-      subsec('4.5.2', 'Stage 2 Threshold Analysis and Recommended Operating Mode'),
-      sp(),
-      p('The threshold sweep in Table 4.5 reveals that the trained Random Forest assigns a Stage 2 malware probability below 0.05 to all BlackBasta processes, confirming that BlackBasta\'s near-zero RENAME_rate places it firmly in the benign region of the RF decision boundary at every tested threshold. Stage 2 suppresses BlackBasta entirely at all thresholds from 0.05 upward (MDR = 100%), while reducing the FP count from 417 (Stage 1 alone) to as few as 37 at threshold 0.50. This demonstrates that Stage 2 is highly effective at eliminating false positives from known families with elevated RENAME_rate, but cannot be applied when zero-day detection is required.'),
-      sp(),
-      p('Based on the retrained results (Precision 78.7%, FP = 10), Stage 1 alone is recommended for deployment. The retrained model produces sufficiently few false positives that Stage 2 filtering is no longer necessary for practical operation. Stage 2 remains documented as a proposed extension for scenarios requiring near-zero FP tolerance, but the RENAME-dependent Random Forest is not recommended for zero-day evaluation due to the BlackBasta MDR cliff described above.'),
-      sp(),
-      subsec('4.5.3', 'MBD3 and Data Loss Exposure'),
+      subsec('4.4.2', 'MBD3 and Data Loss Exposure'),
       sp(),
       p('The MBD3 of 7,199 KB (approximately 7 MB) represents an 11.7x improvement over the preliminary run (83,990 KB). This dramatic reduction demonstrates that the retrained model detects BlackBasta selective encryption much earlier in the event stream. Real-time deployment testing confirmed even faster detection: BlackBasta was quarantined (SIGSTOP) within 0.21 seconds with only 781 KB written, and Braincipher (a zero-day family not in the training set) was quarantined within 3.07 seconds with 38.5 MB written. The residual MBD3 is attributable to BlackBasta selective partial-encryption strategy: fixed 8,191-byte partial writes produce a lower-density I/O signal than full-file encryption, requiring the model to observe more files before accumulating sufficient evidence.'),
       sp(),
 
       // ── 4.6 LOFO All-Family Results ──────────────────────────────────────
-      sec('4.6', 'Leave-One-Family-Out Evaluation Across All Families'),
+      sec('4.5', 'Leave-One-Family-Out Evaluation Across All Families'),
       sp(),
       p('To assess the generalisation capability of the uLSTM beyond the primary BlackBasta evaluation, the LOFO protocol was applied to all 10 ransomware families. For each run, one family was held out as the unseen test family while the remaining 9 families (plus benign data) were used for training. Table 4.6 reports the per-family LOFO results.'),
       sp(),
 
       // Table 4.6 — LOFO all-family results
-      caption('Table 4.6  Per-family LOFO evaluation results (Stage 1, threshold = 0.30)'),
+      ieeeCaption(10, 'Per-family LOFO evaluation results (Stage 1, threshold = 0.30)'),
       new Table({
         width: { size: CW, type: WidthType.DXA },
         columnWidths: [1600, 1000, 1200, 1000, 1000, 1000, 1562],
@@ -566,20 +440,20 @@ const doc = new Document({
       sp(),
 
       // ── 4.7 OOD Evaluation ───────────────────────────────────────────────
-      sec('4.7', 'Out-of-Distribution Evaluation (CLEAR Section 6 Methodology)'),
+      sec('4.6', 'Out-of-Distribution Evaluation (CLEAR Section 6 Methodology)'),
       sp(),
-      subsec('4.7.1', 'Methodology'),
+      subsec('4.6.1', 'Methodology'),
       sp(),
       p('Following the evaluation protocol described in Section 6 of the CLEAR paper (Bringoltz et al., 2025), the 10 ransomware families were divided into 3 groups: G1 (Akira, BlackBasta, Guunra, HelloKitty), G2 (IceFire, Lockbit, Monti), and G3 (Nitrogen, RansomEXX, Sodinokibi). For each of 3 evaluation runs, 2 groups were mixed and split 50/50 into training and in-distribution (ID) test sets, while the remaining group served as the out-of-distribution (OOD) test set. Benign data used a fixed 80/20 train/test split across all runs. A fresh uLSTM model was trained for each run with identical hyperparameters (10 epochs, early stopping with patience 3, ReduceLROnPlateau). This protocol measures how well the uLSTM generalises to entirely unseen family groups, rather than individual families.'),
       sp(),
 
-      subsec('4.7.2', 'Results'),
+      subsec('4.6.2', 'Results'),
       sp(),
       p('Table 4.7 reports the ID and OOD evaluation results for each run, along with the averaged performance across all 3 runs. All 20 false negatives in Run 3 originate from HelloKitty launcher stub processes (16 I/O events each), which perform only library initialization without encryption activity. At the per-run level (i.e., at least one process per attack run detected), OOD MDR is 0% across all three runs.'),
       sp(),
 
       // Table 4.7 — OOD results (actual values from ood_clear_results_20260326_032245.json)
-      caption('Table 4.7  OOD evaluation results: ID vs OOD (3-group protocol, threshold = 0.30)'),
+      ieeeCaption(11, 'OOD evaluation results: ID vs OOD (3-group protocol)'),
       new Table({
         width: { size: CW, type: WidthType.DXA },
         columnWidths: [1400, 1100, 1100, 1100, 1100, 1100, 1462],
@@ -676,7 +550,7 @@ const doc = new Document({
       p('* All 20 false negatives in Run 3 are HelloKitty launcher stub processes with only 16 I/O events (library initialization). The main encryption process is detected in every run. Per-run OOD MDR = 0%.'),
       sp(),
 
-      subsec('4.7.3', 'Discussion'),
+      subsec('4.6.3', 'Discussion'),
       sp(),
       p('The OOD evaluation provides a more realistic assessment of generalisation than single-family LOFO because it holds out an entire group of families rather than a single family, reducing the chance that the training set contains behaviourally similar families that compensate for the missing one. The CLEAR paper reports that sequential models (including uLSTM) exhibit smaller ID-to-OOD degradation ratios than tabular models (Random Forest, DeftPunk), attributing this to the ability of recurrent architectures to learn temporal patterns that generalise across encryption strategies rather than memorising family-specific feature distributions.'),
       sp(),

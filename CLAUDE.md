@@ -118,9 +118,9 @@ Token2: [1 | offset_msb(4b) | offset_lsb(2b) | aux(3b)]
   - `vfs_rename` → opcode=5
   - `vfs_open` / `filp_close` / `vfs_unlink` → NOT probed
 - **Mislabel:** Training code interprets opcode=2 as "OPEN", but sensor emits opcode=2 for READ. The 544.7M "OPEN" events in the dataset are actually READ events. True OPEN/CLOSE/DELETE are not captured.
-- **Impact on tokenization:** `opcode_q` (1-bit) clips opcode to {0,1}, so opcode=2 (READ) maps to opcode_q=1 — same as WRITE. This means opcode_q=1 for both READ and WRITE, opcode_q=0 never occurs. The bit carries no discriminative signal between READ and WRITE.
-- **WaR/RaR aux bits:** Training code checks for opcode==0 (READ) to compute WaR/RaR, but sensor never emits opcode=0. Therefore WaR=0 and RaR=0 always, despite READ events existing in the data under opcode=2. These aux bits are dead.
-- **Effective signal:** delta_t(4b), size_q(4b), offset(6b), RENAME(1b). The opcode_q and WaR/RaR bits carry no useful information.
+- **Impact on tokenization (BEFORE fix):** `opcode_q` (1-bit) clips opcode to {0,1}, so opcode=2 (READ) maps to opcode_q=1 — same as WRITE. WaR/RaR check for opcode==0 which never appears → always 0.
+- **Fix applied:** `opcodes = np.where(opcodes == 2, 0, opcodes)` before tokenization. After remap, READ=0 exists → opcode_q distinguishes R/W, WaR/RaR fire correctly.
+- **Effective signal (AFTER fix):** All 20 bits useful: delta_t(4b), size_q(4b), opcode_q(1b), offset(6b), RENAME(1b), WaR(1b), RaR(1b) + 2 index bits.
 
 **Hyperparameters:**
 ```

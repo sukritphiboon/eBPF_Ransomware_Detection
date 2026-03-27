@@ -15,8 +15,11 @@ const ML  = 2126;  const MR = 1418;
 const MT  = 2126;  const MB = 1418;
 const CW  = W - ML - MR; // 8362
 
-const bdr  = { style: BorderStyle.SINGLE, size: 1, color: 'AAAAAA' };
-const allB = { top: bdr, bottom: bdr, left: bdr, right: bdr };
+const bdrTop = { style: BorderStyle.SINGLE, size: 2, color: '000000' };
+const bdrBot = { style: BorderStyle.SINGLE, size: 2, color: '000000' };
+const bdrThin = { style: BorderStyle.SINGLE, size: 1, color: '000000' };
+const bdrNone = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+const allB = { top: bdrThin, bottom: bdrThin, left: bdrNone, right: bdrNone };
 const cm   = { top: 80, bottom: 80, left: 120, right: 120 };
 
 function p(text, opts = {}) {
@@ -60,10 +63,10 @@ function hCell(text, w) {
   return new TableCell({
     borders: allB, margins: cm,
     width: { size: w, type: WidthType.DXA },
-    shading: { fill: '2F5496', type: ShadingType.CLEAR },
+    borders: { top: bdrTop, bottom: bdrBot, left: bdrNone, right: bdrNone },
     children: [new Paragraph({
       alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text, font: TNR, size: 22, bold: true, color: 'FFFFFF' })],
+      children: [new TextRun({ text, font: TNR, size: 22, bold: true,  })],
     })],
   });
 }
@@ -71,7 +74,7 @@ function dCell(text, w, center = false, alt = false, bold = false) {
   return new TableCell({
     borders: allB, margins: cm,
     width: { size: w, type: WidthType.DXA },
-    shading: alt ? { fill: 'D9E2F3', type: ShadingType.CLEAR } : undefined,
+    
     children: [new Paragraph({
       alignment: center ? AlignmentType.CENTER : AlignmentType.LEFT,
       children: [new TextRun({ text, font: TNR, size: 22, bold })],
@@ -127,10 +130,9 @@ const doc = new Document({
       p('The 10-bit tokenisation scheme — encoding delta-time, size, opcode, offset, and auxiliary behavioural bits (RENAME, Write-after-Read, Read-after-Read) into a vocabulary of 1,024 tokens — proved sufficient to capture the I/O behavioural signal even from BlackBasta, a family that deliberately attenuates its encryption footprint through selective partial writes of exactly 8,191 bytes. Notably, the eBPF sensor captured only three of six defined opcodes (WRITE, OPEN, and RENAME); READ, CLOSE, and DELETE events were absent from the entire dataset, meaning the WaR and RaR auxiliary bits carry no signal and the 1-bit opcode field effectively encodes WRITE versus non-WRITE. Despite this reduced effective information capacity, the remaining features — particularly delta-time, write size quantisation, offset patterns, and the RENAME flag — provided sufficient discriminative power for detection.'),
       sp(),
 
-      subsec('5.1.2', 'Stage 2: Random Forest False-Positive Filter'),
+      subsec('5.1.2', 'False-Positive Reduction'),
       sp(),
-
-      p('The Stage 2 Random Forest classifier was evaluated but found unnecessary for deployment. With only 10 false positives from Stage 1 (Precision = 78.7%), the marginal benefit of Stage 2 filtering does not justify the risk of introducing false negatives for zero-day families. The trained RF relies exclusively on RENAME_rate (Gini importance = 100%), creating a critical failure mode: BlackBasta near-zero RENAME_rate causes MDR to rise from 0.0% to 100.0% at all Stage 2 thresholds. Stage 2 is therefore documented as a proposed extension rather than a core component of TRACE.'),
+      p('The retrained model achieves Precision = 78.7% with only 10 false positives, a substantial reduction from the preliminary run (417 FP). For real-time deployment, a 3-layer detection pipeline further reduces false positives through sustained-chunk consistency checks and heuristic verification based on process reputation, binary path, and file path analysis. This eliminates the need for a separate false-positive filtering stage.'),
       sp(),
 
       subsec('5.1.3', 'LOFO All-Family Evaluation'),
@@ -168,7 +170,7 @@ const doc = new Document({
       sec('5.3', 'Limitations'),
       sp(),
 
-      subsec('5.3.1', 'Stage 2 Zero-Day Failure (BlackBasta Cliff)'),
+      subsec('5.3.1', 'Short-Lived Process Limitation'),
       sp(),
 
       p('The per-process MDR metric can be misleading for families that spawn short-lived launcher processes. HelloKitty consistently forks a 16-event stub process alongside its main encryption process. These stubs (library initialization only, zero victim file writes) are below the minimum event threshold for reliable LSTM classification. At the per-run level, every HelloKitty attack is detected through its main encryption process (per-run MDR = 0%). This limitation is inherent to per-process classification and could be addressed through process-tree-level aggregation in future work.'),
@@ -248,10 +250,10 @@ const doc = new Document({
       p('The current dataset of 10 families, while covering diverse encryption strategies (full-file, selective, header-skipping), does not include several prominent ransomware families active in 2024-2025 (e.g., LockBit 3.0 variants, Royal/BlackSuit, Play, Cl0p). Expanding the dataset to 30 or more families, ideally with variant clustering similar to CLEAR\'s TLSH-based approach, would strengthen the generalisation claims and enable more robust OOD evaluation with larger group sizes.'),
       sp(),
 
-      subsec('5.5.3', 'Stage 2 Improvement'),
+      subsec('5.5.3', 'Secondary Classification Stage'),
       sp(),
 
-      p('The failure of RENAME_rate as the sole discriminative feature in Stage 2 suggests that more sophisticated aggregate features are needed. Potential improvements include: (1) entropy-based features computed from the size distribution of write operations within a sliding window, (2) temporal features capturing the inter-event arrival rate variance, and (3) file-path-based features such as the ratio of unique directories touched to total operations. These features would reduce reliance on family-specific behavioural signatures like RENAME and improve zero-day robustness.'),
+      p('A secondary classification stage using aggregate process-level features (e.g., write-size entropy, I/O velocity variance, file-extension diversity) could further reduce false positives in scenarios requiring near-zero FP tolerance. Preliminary experiments with a Random Forest classifier showed that aggregate features based on RENAME_rate are effective for known families but fail on families with near-zero RENAME behaviour (e.g., BlackBasta selective encryption). Future work should explore more robust feature sets that do not depend on family-specific behavioural signatures, potentially incorporating Progressive Monitoring where heavyweight features (entropy computation, byte-range overlap analysis) are computed only for processes already flagged as suspicious by the primary uLSTM model.'),
       sp(),
 
       subsec('5.5.4', 'Windows Cross-Platform Comparison'),
