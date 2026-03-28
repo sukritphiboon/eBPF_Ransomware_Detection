@@ -1,7 +1,6 @@
 import os
 import glob
 import pandas as pd
-import json
 from tqdm import tqdm
 from collections import Counter
 
@@ -50,3 +49,4 @@ def summarize_ml_dataset():
                 stats["malware_families"]["Benign (Clean)"] += 1
                 
         except Exception as e:
+            print(f"[WARN] Skipping {f}: {e}")

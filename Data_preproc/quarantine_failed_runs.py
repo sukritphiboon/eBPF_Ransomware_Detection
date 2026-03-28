@@ -60,7 +60,7 @@ def scan_and_quarantine():
                     if meta.get("Type") == "Benign Only" or \
                        str(meta.get("Virus Family")).lower() in ["benign", "none"]:
                         is_benign_run = True
-            except: pass
+            except Exception: pass
         
         # ถ้าเป็น Benign Run ให้ข้ามไป (เพราะมันไม่มี Malware Events อยู่แล้ว)
         if is_benign_run:

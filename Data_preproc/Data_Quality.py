@@ -63,7 +63,7 @@ def verify_datasets():
                     
                     if row["Family"].lower() in ["benign", "none", "normal", "unknown"]:
                         is_benign_only = True
-            except: pass
+            except Exception: pass
 
         # ตรรกะสำคัญ: กำหนดความเป็น Benign
         if folder_name.startswith("512GB") or "benign" in folder_name.lower() or file_name.startswith("balanced_"):

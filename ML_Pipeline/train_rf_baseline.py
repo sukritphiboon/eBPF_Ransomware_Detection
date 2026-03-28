@@ -3,8 +3,7 @@ import glob
 import pandas as pd
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.metrics import classification_report
 from tqdm import tqdm
 import warnings
 warnings.filterwarnings('ignore')
@@ -71,7 +70,7 @@ def extract_aggregated_features(file_path):
             process_features.append(feat_vector)
             
         return process_features
-    except:
+    except Exception:
         return []
 
 def prepare_baseline_data():

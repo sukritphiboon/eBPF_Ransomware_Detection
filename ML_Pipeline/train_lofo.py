@@ -6,7 +6,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import Dataset, DataLoader
-from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.metrics import classification_report
 from tqdm import tqdm
 import warnings
 warnings.filterwarnings('ignore')
@@ -99,7 +99,7 @@ def process_single_file(file_path):
             malware_y = [malware_y[i] for i in idx]
 
         return malware_X + benign_X, malware_y + benign_y
-    except: return [], []
+    except Exception: return [], []
 
 def prepare_lofo_data():
     all_files = glob.glob(os.path.join(DATASET_DIR, "**", "recording*.parquet"), recursive=True)

@@ -1,7 +1,6 @@
 import os
 import sys
 import glob
-import logging
 from datetime import datetime
 import torch
 import torch.nn as nn

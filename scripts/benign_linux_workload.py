@@ -4,8 +4,6 @@ import time
 import random
 import shutil
 import argparse
-import zipfile
-import tarfile
 import subprocess
 
 # --- CONFIGURATION ---
@@ -38,7 +36,7 @@ class RealisticBenignSim:
                 for f in files:
                     f_path = os.path.join(root, f)
                     try: temp.append((f_path, os.path.getsize(f_path)))
-                    except: continue
+                    except Exception: continue
         temp.sort()
         if split_part:
             mid = len(temp) // 2

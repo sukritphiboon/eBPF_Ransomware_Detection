@@ -1,4 +1,3 @@
-import os
 import pandas as pd
 import pyarrow.parquet as pq
 from tqdm import tqdm

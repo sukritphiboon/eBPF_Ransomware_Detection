@@ -172,7 +172,7 @@ if __name__ == "__main__":
     try:
         plt.rcParams['font.family'] = 'tahoma' # หรือ 'Leelawadee UI' for Windows
         plt.rcParams['axes.unicode_minus'] = False
-    except:
+    except Exception:
         print("Warning: ไม่พบฟอนต์ภาษาไทย 'tahoma' อาจแสดงผลตัวอักษรเพี้ยน")
 
     target_file = FILE_TO_INSPECT

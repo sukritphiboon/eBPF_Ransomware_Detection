@@ -23,7 +23,6 @@ This script samples ~20 parquet files across families and reports:
 """
 
 import os
-import sys
 import glob
 import random
 import numpy as np

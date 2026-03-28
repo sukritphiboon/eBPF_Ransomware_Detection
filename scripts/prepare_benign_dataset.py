@@ -1,10 +1,8 @@
 import pandas as pd
-import numpy as np
 from pathlib import Path
 from tqdm import tqdm
 import gc
 import random
-import os
 
 # ==========================================
 # ⚙️ CONFIGURATION (การตั้งค่า)
@@ -124,7 +122,7 @@ if __name__ == "__main__":
     for file_path in tqdm(all_files, desc="Processing & Saving"):
         try:
             total_original_rows += pd.read_parquet(file_path, columns=['Process ID']).shape[0]
-        except: pass
+        except Exception: pass
         
         clean_df = process_and_downsample(file_path)
         

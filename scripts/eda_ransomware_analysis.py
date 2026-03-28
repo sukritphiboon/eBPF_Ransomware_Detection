@@ -1,11 +1,9 @@
 import os
 import glob
-import pandas as pd
 import numpy as np
 import multiprocessing
 from collections import Counter
 from tqdm import tqdm
-import gc
 import pyarrow.parquet as pq
 import pyarrow.compute as pc
 import matplotlib.pyplot as plt

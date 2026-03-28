@@ -1,6 +1,5 @@
 import os
 import glob
-import pyarrow.parquet as pq
 import pandas as pd
 from tqdm import tqdm
 from collections import defaultdict
@@ -85,7 +84,7 @@ def analyze_malware_dataset():
                 try:
                     df = pd.read_parquet(p_file)
                     df_list.append(df)
-                except:
+                except Exception:
                     pass
                 
         if df_list:

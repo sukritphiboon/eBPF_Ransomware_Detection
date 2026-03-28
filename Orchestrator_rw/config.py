@@ -17,7 +17,7 @@ VM_RW_BASE = "/media/nattatiya/512GB/Ransomware"
 VM_WORK_DIR = "/home/nattatiya/work"
 
 # การตั้งค่า Benign Simulator (Mixed Workload)
-ENABLE_BENIGN_SIMULATOR = True
+ENABLE_BENIGN_SIMULATOR = False
 VM_BENIGN_SCRIPT = "/home/nattatiya/benign_linux_workload.py" # แก้พาธให้ตรงกับ VM ของคุณ
 BENIGN_PROFILE = "Mixed" 
 
