@@ -86,11 +86,11 @@ export function TimelineChart({ data, threshold, onPointClick }: Props) {
                     <div style={{ backgroundColor: '#1a1a1a', border: '1px solid #333', padding: '8px 12px', fontSize: '12px' }}>
                       <div style={{ color: '#999', marginBottom: '4px' }}>Uptime: {formatTime(label as number)}</div>
                       <div style={{ color: '#ef4444' }}>
-                        Write: {p.write_mbps} MB/s
+                        Write: {p.write_mbps ?? 0} MB/s
                         {p.top_writer_pid ? ` (PID=${p.top_writer_pid} ${p.top_writer_comm ?? ''})` : ''}
                       </div>
                       <div style={{ color: '#3b82f6' }}>
-                        Read: {p.read_mbps} MB/s
+                        Read: {p.read_mbps ?? 0} MB/s
                         {p.top_reader_pid ? ` (PID=${p.top_reader_pid} ${p.top_reader_comm ?? ''})` : ''}
                       </div>
                     </div>

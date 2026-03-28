@@ -8,6 +8,7 @@ import { TimelineChart } from './components/TimelineChart'
 import { ProcessDetail } from './components/ProcessDetail'
 import { ResourcePage } from './components/ResourcePage'
 import type { ProcessInfo, AlertRecord } from './types'
+// ResourceMonitor removed — replaced by ResourcePage with tabs
 
 const THRESHOLD = 0.85
 type Tab = 'detection' | 'resources'

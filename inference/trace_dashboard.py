@@ -292,7 +292,7 @@ def main():
                 bytes(event.d6),
             ))
         except queue.Full:
-            pass  # drop if Python queue full (rare)
+            ds.lost_events += 1  # count Python queue drops alongside BPF drops
 
     def inference_worker():
         """Worker thread — tokenize + inference from queue."""

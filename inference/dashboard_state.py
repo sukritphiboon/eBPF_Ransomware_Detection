@@ -95,7 +95,10 @@ class DashboardState:
 
     def record_filtered(self, comm):
         """Called when an event is filtered by blacklist/whitelist."""
-        self._filtered_comms[comm] = self._filtered_comms.get(comm, 0) + 1
+        if len(self._filtered_comms) < 500:
+            self._filtered_comms[comm] = self._filtered_comms.get(comm, 0) + 1
+        elif comm in self._filtered_comms:
+            self._filtered_comms[comm] += 1
 
     def record_write_bytes(self, nbytes):
         """Called per write event to accumulate total write bytes."""

@@ -162,8 +162,8 @@ static __always_inline void submit_io(struct pt_regs *ctx, struct file *file,
         u32 zero = 0;
         u64 *val = drop_count.lookup(&zero);
         if (val) { *val += 1; }
-        u64 initval = 1;
-        u64 *pval = drop_by_pid.lookup_or_try_init(&pid, &initval);
+        u64 zero64 = 0;
+        u64 *pval = drop_by_pid.lookup_or_try_init(&pid, &zero64);
         if (pval) { *pval += 1; }
     }
 }
@@ -214,8 +214,8 @@ int trace_rename(struct pt_regs *ctx, struct inode *old_dir, struct dentry *old_
         u32 zero = 0;
         u64 *val = drop_count.lookup(&zero);
         if (val) { *val += 1; }
-        u64 initval = 1;
-        u64 *pval = drop_by_pid.lookup_or_try_init(&pid, &initval);
+        u64 zero64 = 0;
+        u64 *pval = drop_by_pid.lookup_or_try_init(&pid, &zero64);
         if (pval) { *pval += 1; }
     }
     return 0;
@@ -310,8 +310,8 @@ TRACEPOINT_PROBE(sched, sched_process_exit) {
         u32 zero = 0;
         u64 *val = drop_count.lookup(&zero);
         if (val) { *val += 1; }
-        u64 initval = 1;
-        u64 *pval = drop_by_pid.lookup_or_try_init(&pid, &initval);
+        u64 zero64 = 0;
+        u64 *pval = drop_by_pid.lookup_or_try_init(&pid, &zero64);
         if (pval) { *pval += 1; }
     }
     return 0;
