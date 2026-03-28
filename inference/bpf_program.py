@@ -53,6 +53,7 @@ struct data_t {
 BPF_PERCPU_ARRAY(data_buffer, struct data_t, 1);
 BPF_RINGBUF_OUTPUT(events, __RINGBUF_SIZE__);
 BPF_PERCPU_ARRAY(drop_count, u64, 1);
+BPF_PERCPU_HASH(drop_by_pid, u32, u64, 1024);
 
 static __always_inline struct data_t* get_data_buf() {
     u32 zero = 0;
@@ -161,6 +162,9 @@ static __always_inline void submit_io(struct pt_regs *ctx, struct file *file,
         u32 zero = 0;
         u64 *val = drop_count.lookup(&zero);
         if (val) { *val += 1; }
+        u64 initval = 1;
+        u64 *pval = drop_by_pid.lookup_or_try_init(&pid, &initval);
+        if (pval) { *pval += 1; }
     }
 }
 
@@ -210,6 +214,9 @@ int trace_rename(struct pt_regs *ctx, struct inode *old_dir, struct dentry *old_
         u32 zero = 0;
         u64 *val = drop_count.lookup(&zero);
         if (val) { *val += 1; }
+        u64 initval = 1;
+        u64 *pval = drop_by_pid.lookup_or_try_init(&pid, &initval);
+        if (pval) { *pval += 1; }
     }
     return 0;
 }
@@ -303,6 +310,9 @@ TRACEPOINT_PROBE(sched, sched_process_exit) {
         u32 zero = 0;
         u64 *val = drop_count.lookup(&zero);
         if (val) { *val += 1; }
+        u64 initval = 1;
+        u64 *pval = drop_by_pid.lookup_or_try_init(&pid, &initval);
+        if (pval) { *pval += 1; }
     }
     return 0;
 }

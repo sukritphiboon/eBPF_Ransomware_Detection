@@ -27,7 +27,7 @@ const charts: ChartDef[] = [
   { title: 'CPU USAGE (%)', dataKey: 'cpu_pct', color: '#f59e0b', fill: 'rgba(245, 158, 11, 0.15)', unit: '%' },
   { title: 'MEMORY RSS (MB)', dataKey: 'rss_mb', color: '#8b5cf6', fill: 'rgba(139, 92, 246, 0.15)', unit: ' MB' },
   { title: 'EVENT RATE (events/sec)', dataKey: 'rate', color: '#3b82f6', fill: 'rgba(59, 130, 246, 0.15)', unit: '/s' },
-  { title: 'WRITE RATE (KB/s)', dataKey: 'write_kbps', color: '#ef4444', fill: 'rgba(239, 68, 68, 0.15)', unit: ' KB/s' },
+  { title: 'WRITE RATE (MB/s)', dataKey: 'write_mbps', color: '#ef4444', fill: 'rgba(239, 68, 68, 0.15)', unit: ' MB/s' },
   { title: 'ACTIVE MONITORED PIDs', dataKey: 'pids', color: '#22c55e', fill: 'rgba(34, 197, 94, 0.15)' },
   { title: 'BUFFER DROPPED', dataKey: 'lost', color: '#6b7280', fill: 'rgba(107, 114, 128, 0.15)' },
 ]
@@ -157,6 +157,35 @@ export function ResourcePage({ data, timeline }: Props) {
             gnome-shell, Xorg, VBox*, gdbus, ibus-*, gmain, gvfs-*, KMS thread, systemd-*, upowerd
           </div>
         </div>
+
+        {/* Buffer Dropped by PID */}
+        {data.drop_by_pid && data.drop_by_pid.length > 0 && (
+          <div style={{ marginTop: '12px' }}>
+            <div style={{ fontSize: '10px', color: '#ef4444', marginBottom: '4px' }}>
+              BUFFER DROPPED BY PROCESS (ring buffer overflow)
+            </div>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: 'left', padding: '4px 12px', borderBottom: '1px solid #333', color: '#888' }}>PID</th>
+                  <th style={{ textAlign: 'left', padding: '4px 12px', borderBottom: '1px solid #333', color: '#888' }}>Process</th>
+                  <th style={{ textAlign: 'right', padding: '4px 12px', borderBottom: '1px solid #333', color: '#888' }}>Dropped</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.drop_by_pid.map((dp) => (
+                  <tr key={dp.pid}>
+                    <td style={{ padding: '3px 12px', color: '#999', fontVariantNumeric: 'tabular-nums' }}>{dp.pid}</td>
+                    <td style={{ padding: '3px 12px', color: '#ef4444' }}>{dp.comm}</td>
+                    <td style={{ padding: '3px 12px', textAlign: 'right', color: '#ef4444', fontVariantNumeric: 'tabular-nums' }}>
+                      {dp.drops.toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         {/* Python-level filtered processes */}
         {data.filtered_processes && data.filtered_processes.length > 0 && (

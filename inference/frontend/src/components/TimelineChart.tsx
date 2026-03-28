@@ -66,7 +66,7 @@ export function TimelineChart({ data, threshold, onPointClick }: Props) {
         {/* I/O Rate Chart (Read + Write) */}
         <div style={{ flex: '1 1 45%', minWidth: '400px' }}>
           <div style={{ color: '#777', fontSize: '11px', marginBottom: '4px' }}>
-            I/O RATE (KB/s) — <span style={{ color: '#ef4444' }}>Write</span> / <span style={{ color: '#3b82f6' }}>Read</span>
+            I/O RATE (MB/s) — <span style={{ color: '#ef4444' }}>Write</span> / <span style={{ color: '#3b82f6' }}>Read</span>
           </div>
           <ResponsiveContainer width="100%" height={180}>
             <ComposedChart data={data}>
@@ -79,13 +79,30 @@ export function TimelineChart({ data, threshold, onPointClick }: Props) {
               <Tooltip
                 contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333', fontSize: '12px' }}
                 labelFormatter={(v) => `Uptime: ${formatTime(v as number)}`}
+                content={({ active, payload, label }) => {
+                  if (!active || !payload?.length) return null
+                  const p = payload[0]?.payload as TimelinePoint
+                  return (
+                    <div style={{ backgroundColor: '#1a1a1a', border: '1px solid #333', padding: '8px 12px', fontSize: '12px' }}>
+                      <div style={{ color: '#999', marginBottom: '4px' }}>Uptime: {formatTime(label as number)}</div>
+                      <div style={{ color: '#ef4444' }}>
+                        Write: {p.write_mbps} MB/s
+                        {p.top_writer_pid ? ` (PID=${p.top_writer_pid} ${p.top_writer_comm ?? ''})` : ''}
+                      </div>
+                      <div style={{ color: '#3b82f6' }}>
+                        Read: {p.read_mbps} MB/s
+                        {p.top_reader_pid ? ` (PID=${p.top_reader_pid} ${p.top_reader_comm ?? ''})` : ''}
+                      </div>
+                    </div>
+                  )
+                }}
               />
               <Area
-                type="monotone" dataKey="write_kbps" name="Write KB/s"
+                type="basis" dataKey="write_mbps" name="Write MB/s"
                 fill="rgba(239, 68, 68, 0.15)" stroke="#ef4444" strokeWidth={1.5}
               />
               <Area
-                type="monotone" dataKey="read_kbps" name="Read KB/s"
+                type="basis" dataKey="read_mbps" name="Read MB/s"
                 fill="rgba(59, 130, 246, 0.10)" stroke="#3b82f6" strokeWidth={1.5}
               />
             </ComposedChart>

@@ -10,6 +10,7 @@ Usage:
 import argparse
 import logging
 import os
+import queue
 import signal
 import sys
 import threading
@@ -248,17 +249,17 @@ def main():
                 connections=ps.connections[-10:], dns_queries=ps.dns_queries[-10:],
             )
 
-    # ── 6. I/O Event callback ────────────────────────────────────────────────
+    # ── 6. I/O Event: fast consumer + inference worker ──────────────────────
     alerted_pids = set()
+    event_queue = queue.Queue(maxsize=500_000)
 
     def process_event(ctx, data, size):
-        nonlocal state_mgr, alert_handler, model, device, alerted_pids
-
+        """Fast callback — copy event fields and enqueue. No inference here."""
         event = b["events"].event(data)
         pid = event.pid
         opcode = event.opcode
 
-        # Process exit -> cleanup
+        # Process exit -> cleanup (fast, keep in callback)
         if opcode == OPCODE_EXIT:
             state_mgr.remove(pid)
             ds.remove_pid(pid)
@@ -267,11 +268,11 @@ def main():
         # Count ALL hooked events (before any filter)
         ds.record_hooked(pid)
 
-        # Already alerted
+        # Already alerted — skip
         if pid in alerted_pids:
             return
 
-        # Blacklist + runtime whitelist (ignore list from dashboard)
+        # Blacklist + runtime whitelist
         pname = event.comm
         if any(p in pname for p in blacklist):
             ds.record_filtered(pname.decode("utf-8", "replace").strip())
@@ -280,138 +281,167 @@ def main():
             ds.record_filtered(pname.decode("utf-8", "replace").strip())
             return
 
-        # Path
-        parts = []
-        for attr in ["d6", "d5", "d4", "d3", "d2", "d1", "d0"]:
-            val = getattr(event, attr).decode("utf-8", "replace").strip()
-            if val and val != "/":
-                parts.append(val)
-        rel_path = "/".join(parts)
-        if not rel_path:
-            return
+        # Copy fields (ctypes objects are tied to ring buffer memory)
+        try:
+            event_queue.put_nowait((
+                pid, event.ppid, opcode, event.ts, event.size, event.offset,
+                bytes(pname),
+                bytes(event.disk_name),
+                bytes(event.d0), bytes(event.d1), bytes(event.d2),
+                bytes(event.d3), bytes(event.d4), bytes(event.d5),
+                bytes(event.d6),
+            ))
+        except queue.Full:
+            pass  # drop if Python queue full (rare)
 
-        # Disk filter
-        disk_name = event.disk_name.decode("utf-8", "replace").strip()
-        if "nvme" in disk_name:
-            full_path = f"/media/nattatiya/512GB/{rel_path}"
-        else:
-            full_path = f"/{rel_path}"
+    def inference_worker():
+        """Worker thread — tokenize + inference from queue."""
+        nonlocal state_mgr, alert_handler, model, device, alerted_pids
 
-        if not monitor_all:
-            if not full_path.startswith(disk_prefix):
-                return  # only monitor target disk
+        while not exiting:
+            try:
+                item = event_queue.get(timeout=0.1)
+            except queue.Empty:
+                continue
 
-        ds.record_event()
-        ts_sec = event.ts / 1e9
-        model_opcode = remap_opcode(opcode)
-        pname_str = pname.decode("utf-8", "replace").strip()
-        ps = state_mgr.get_or_create(pid, pname_str, ts_sec)
+            (pid, ppid, opcode, ts, size, offset,
+             pname, disk_name,
+             d0, d1, d2, d3, d4, d5, d6) = item
 
-        if ps.alerted:
-            return
+            # Path reconstruction
+            parts = []
+            for val_bytes in [d6, d5, d4, d3, d2, d1, d0]:
+                val = val_bytes.decode("utf-8", "replace").strip('\x00').strip()
+                if val and val != "/":
+                    parts.append(val)
+            rel_path = "/".join(parts)
+            if not rel_path:
+                continue
 
-        # Track I/O counters + PPID
-        ps.ppid = event.ppid
-        if opcode == OPCODE_WRITE:
-            ps.write_bytes_total += event.size
-            ps.write_count += 1
-            ds.record_write_bytes(event.size)
-            if len(ps.paths_written) < 1000:
-                ps.paths_written.add(full_path)
-        elif opcode == 2:  # READ (sensor opcode)
-            ps.read_count += 1
-            ds.record_read_bytes(event.size)
-            if len(ps.paths_read) < 1000:
-                ps.paths_read.add(full_path)
-        elif opcode == 5:  # RENAME
-            ps.rename_count += 1
-
-        # Tokenize
-        t1, t2 = tokenize_event(
-            ts_sec=ts_sec,
-            model_opcode=model_opcode,
-            size=event.size,
-            offset=event.offset,
-            prev_ts_sec=ps.prev_ts,
-            prev_model_opcode=ps.prev_opcode,
-        )
-        ps.token_buffer.append(t1)
-        ps.token_buffer.append(t2)
-        ps.prev_ts = ts_sec
-        ps.prev_opcode = model_opcode
-        ps.event_count += 1
-        ps.last_seen = ts_sec
-
-        # Inference when chunk ready
-        if len(ps.token_buffer) >= chunk_tokens:
-            chunk = ps.token_buffer[:chunk_tokens]
-            ps.token_buffer = ps.token_buffer[chunk_tokens:]
-
-            tensor = torch.tensor([chunk], dtype=torch.long, device=device)
-            with torch.no_grad():
-                logits, ps.hidden = model(tensor, ps.hidden)
-                ps.hidden = (ps.hidden[0].detach(), ps.hidden[1].detach())
-
-            ps.prob = torch.sigmoid(logits).item()
-            ps.chunk_count += 1
-
-            # Update dashboard
-            pid_kwargs = dict(
-                ppid=ps.ppid, read_count=ps.read_count,
-                write_count=ps.write_count, rename_count=ps.rename_count,
-                connections=ps.connections[-10:], dns_queries=ps.dns_queries[-10:],
-            )
-            ds.update_pid(
-                pid, pname_str, ps.prob, ps.event_count, ps.chunk_count,
-                ps.write_bytes_total, ps.last_seen - ps.first_seen, ps.alerted,
-                consecutive_high=ps.consecutive_high, suppressed=ps.suppressed,
-                **pid_kwargs,
-            )
-
-            # Sustained probability check
-            if ps.prob >= threshold:
-                ps.consecutive_high += 1
+            # Disk filter
+            dn = disk_name.decode("utf-8", "replace").strip('\x00').strip()
+            if "nvme" in dn:
+                full_path = f"/media/nattatiya/512GB/{rel_path}"
             else:
-                ps.consecutive_high = 0
+                full_path = f"/{rel_path}"
 
-            if ps.consecutive_high >= sustained_chunks:
-                # Heuristic check before alerting
-                should_alert, reasons = heuristic_checker.check(
-                    pid, pname_str, ps.prob, ps.paths_written, ps.write_bytes_total,
+            if not monitor_all:
+                if not full_path.startswith(disk_prefix):
+                    continue
+
+            ds.record_event()
+            ts_sec = ts / 1e9
+            model_opcode = remap_opcode(opcode)
+            pname_str = pname.decode("utf-8", "replace").strip('\x00').strip()
+            ps = state_mgr.get_or_create(pid, pname_str, ts_sec)
+
+            if ps.alerted:
+                continue
+
+            # Track I/O counters + PPID
+            ps.ppid = ppid
+            if opcode == OPCODE_WRITE:
+                ps.write_bytes_total += size
+                ps.write_count += 1
+                ds.record_write_bytes(size)
+                if len(ps.paths_written) < 1000:
+                    ps.paths_written.add(full_path)
+            elif opcode == 2:  # READ (sensor opcode)
+                ps.read_count += 1
+                ds.record_read_bytes(size)
+                if len(ps.paths_read) < 1000:
+                    ps.paths_read.add(full_path)
+            elif opcode == 5:  # RENAME
+                ps.rename_count += 1
+
+            # Tokenize
+            t1, t2 = tokenize_event(
+                ts_sec=ts_sec,
+                model_opcode=model_opcode,
+                size=size,
+                offset=offset,
+                prev_ts_sec=ps.prev_ts,
+                prev_model_opcode=ps.prev_opcode,
+            )
+            ps.token_buffer.append(t1)
+            ps.token_buffer.append(t2)
+            ps.prev_ts = ts_sec
+            ps.prev_opcode = model_opcode
+            ps.event_count += 1
+            ps.last_seen = ts_sec
+
+            # Inference when chunk ready
+            if len(ps.token_buffer) >= chunk_tokens:
+                chunk = ps.token_buffer[:chunk_tokens]
+                ps.token_buffer = ps.token_buffer[chunk_tokens:]
+
+                tensor = torch.tensor([chunk], dtype=torch.long, device=device)
+                with torch.no_grad():
+                    logits, ps.hidden = model(tensor, ps.hidden)
+                    ps.hidden = (ps.hidden[0].detach(), ps.hidden[1].detach())
+
+                ps.prob = torch.sigmoid(logits).item()
+                ps.chunk_count += 1
+
+                # Update dashboard
+                pid_kwargs = dict(
+                    ppid=ps.ppid, read_count=ps.read_count,
+                    write_count=ps.write_count, rename_count=ps.rename_count,
+                    connections=ps.connections[-10:], dns_queries=ps.dns_queries[-10:],
                 )
-                if should_alert:
-                    ps.alert_bytes = ps.write_bytes_total
-                    ps.alerted = True
-                    alerted_pids.add(pid)
-                    # Update dashboard FIRST so UI shows ALERT immediately
-                    ds.update_pid(
-                        pid, pname_str, ps.prob, ps.event_count, ps.chunk_count,
-                        ps.write_bytes_total, ps.last_seen - ps.first_seen, True,
-                        consecutive_high=ps.consecutive_high,
-                        **pid_kwargs,
-                    )
-                    log.warning("ALERT PID=%d comm=%s prob=%.3f reasons=%s",
-                                pid, pname_str, ps.prob, reasons)
-                    # Execute alert action (snapshot + quarantine) AFTER UI update
-                    alert_handler.alert(ps)
-                else:
-                    log.info("SUPPRESSED PID=%d comm=%s prob=%.3f reasons=%s",
-                             pid, pname_str, ps.prob, reasons)
-                    ps.suppressed = True
-                    ps.alerted = True  # mark as handled, stop re-checking
-                    alerted_pids.add(pid)
-                    ds.update_pid(
-                        pid, pname_str, ps.prob, ps.event_count, ps.chunk_count,
-                        ps.write_bytes_total, ps.last_seen - ps.first_seen, False,
-                        consecutive_high=ps.consecutive_high, suppressed=True,
-                        **pid_kwargs,
-                    )
+                ds.update_pid(
+                    pid, pname_str, ps.prob, ps.event_count, ps.chunk_count,
+                    ps.write_bytes_total, ps.last_seen - ps.first_seen, ps.alerted,
+                    consecutive_high=ps.consecutive_high, suppressed=ps.suppressed,
+                    **pid_kwargs,
+                )
 
-    # ── 6. Ring buffer ────────────────────────────────────────────────────────
+                # Sustained probability check
+                if ps.prob >= threshold:
+                    ps.consecutive_high += 1
+                else:
+                    ps.consecutive_high = 0
+
+                if ps.consecutive_high >= sustained_chunks:
+                    should_alert, reasons = heuristic_checker.check(
+                        pid, pname_str, ps.prob, ps.paths_written, ps.write_bytes_total,
+                    )
+                    if should_alert:
+                        ps.alert_bytes = ps.write_bytes_total
+                        ps.alerted = True
+                        alerted_pids.add(pid)
+                        ds.update_pid(
+                            pid, pname_str, ps.prob, ps.event_count, ps.chunk_count,
+                            ps.write_bytes_total, ps.last_seen - ps.first_seen, True,
+                            consecutive_high=ps.consecutive_high,
+                            **pid_kwargs,
+                        )
+                        log.warning("ALERT PID=%d comm=%s prob=%.3f reasons=%s",
+                                    pid, pname_str, ps.prob, reasons)
+                        alert_handler.alert(ps)
+                    else:
+                        log.info("SUPPRESSED PID=%d comm=%s prob=%.3f reasons=%s",
+                                 pid, pname_str, ps.prob, reasons)
+                        ps.suppressed = True
+                        ps.alerted = True
+                        alerted_pids.add(pid)
+                        ds.update_pid(
+                            pid, pname_str, ps.prob, ps.event_count, ps.chunk_count,
+                            ps.write_bytes_total, ps.last_seen - ps.first_seen, False,
+                            consecutive_high=ps.consecutive_high, suppressed=True,
+                            **pid_kwargs,
+                        )
+
+    # Start inference worker thread
+    worker = threading.Thread(target=inference_worker, daemon=True, name="inference-worker")
+    worker.start()
+    log.info("Inference worker thread started")
+
+    # ── 7. Ring buffer + signal handlers ────────────────────────────────────
     b["events"].open_ring_buffer(process_event)
     b["net_events"].open_ring_buffer(process_net_event)
 
-    # ── 7. Signal handlers ───────────────────────────────────────────────────
+    # ── Signal handlers ────────────────────────────────────────────────────
     def sig_handler(signum, frame):
         global exiting
         exiting = True
@@ -435,6 +465,14 @@ def main():
                 # Read BPF-side drop counter (ringbuf overflow)
                 drop_total = sum(sum(v) for v in b["drop_count"].values())
                 ds.lost_events = drop_total
+                # Read per-PID drop counts
+                drop_pids = {}
+                for k, v in b["drop_by_pid"].items():
+                    pid_key = k.value
+                    total = sum(v)
+                    if total > 0:
+                        drop_pids[pid_key] = total
+                ds.drop_by_pid = drop_pids
                 log.info("events=%s dropped=%d pids=%d alerts=%d cleaned=%d",
                          f"{ds.total_events:,}", ds.lost_events,
                          stats["active_pids"], alert_handler.alert_count, cleaned)

@@ -51,8 +51,12 @@ export interface TimelinePoint {
   rate: number
   pids: number
   max_prob: number
-  write_kbps: number
-  read_kbps: number
+  write_mbps: number
+  read_mbps: number
+  top_writer_pid: number | null
+  top_writer_comm: string | null
+  top_reader_pid: number | null
+  top_reader_comm: string | null
   cpu_pct: number
   top_pid: number | null
   top_comm: string | null
@@ -76,6 +80,7 @@ export interface DashboardSnapshot {
   alerts: AlertRecord[]
   filtered_processes: { comm: string; events: number }[]
   filtered_total: number
+  drop_by_pid: { pid: number; comm: string; drops: number }[]
   timeline: TimelinePoint[]
   resources: {
     rss_mb: number

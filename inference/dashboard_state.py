@@ -49,6 +49,8 @@ class DashboardState:
 
         # Filtered process tracking (comm → event count)
         self._filtered_comms = {}
+        # Per-PID drop counts (set by main loop from BPF map)
+        self.drop_by_pid = {}  # {pid: count}
 
         # Runtime whitelist (shared with web_server via reference)
         self.runtime_whitelist = set()  # set of bytes (process names)
@@ -191,13 +193,28 @@ class DashboardState:
             cpu_user = 0.0
             cpu_sys = 0.0
 
-        # Compute write/read rate (KB/s) from delta
+        # Compute write/read rate (MB/s) from delta
         write_delta = self._total_write_bytes - self._prev_total_write_bytes
-        self._write_kbps = round(write_delta / 1024 / max(self.update_interval, 0.1), 1)
+        self._write_mbps = round(write_delta / (1024 * 1024) / max(self.update_interval, 0.1), 2)
         self._prev_total_write_bytes = self._total_write_bytes
         read_delta = self._total_read_bytes - self._prev_total_read_bytes
-        self._read_kbps = round(read_delta / 1024 / max(self.update_interval, 0.1), 1)
+        self._read_mbps = round(read_delta / (1024 * 1024) / max(self.update_interval, 0.1), 2)
         self._prev_total_read_bytes = self._total_read_bytes
+
+        # Find top writer/reader by delta since last snapshot
+        new_write_counts = {p["pid"]: p.get("write_count", 0) for p in pids}
+        new_read_counts = {p["pid"]: p.get("read_count", 0) for p in pids}
+        prev_w = getattr(self, '_prev_write_counts', {})
+        prev_r = getattr(self, '_prev_read_counts', {})
+        write_deltas = {pid: new_write_counts[pid] - prev_w.get(pid, 0) for pid in new_write_counts}
+        read_deltas = {pid: new_read_counts[pid] - prev_r.get(pid, 0) for pid in new_read_counts}
+        self._prev_write_counts = new_write_counts
+        self._prev_read_counts = new_read_counts
+        pid_map = {p["pid"]: p for p in pids}
+        top_w_pid = max(write_deltas, key=write_deltas.get) if write_deltas else None
+        top_r_pid = max(read_deltas, key=read_deltas.get) if read_deltas else None
+        top_writer = pid_map.get(top_w_pid) if top_w_pid and write_deltas.get(top_w_pid, 0) > 0 else None
+        top_reader = pid_map.get(top_r_pid) if top_r_pid and read_deltas.get(top_r_pid, 0) > 0 else None
 
         # Record timeline point
         self._timeline.append({
@@ -205,8 +222,12 @@ class DashboardState:
             "rate": round(rate, 1),
             "pids": len(self._pid_data),
             "max_prob": round(max_prob, 4),
-            "write_kbps": self._write_kbps,
-            "read_kbps": self._read_kbps,
+            "write_mbps": self._write_mbps,
+            "read_mbps": self._read_mbps,
+            "top_writer_pid": top_writer["pid"] if top_writer and top_writer.get("write_count", 0) > 0 else None,
+            "top_writer_comm": top_writer["comm"] if top_writer and top_writer.get("write_count", 0) > 0 else None,
+            "top_reader_pid": top_reader["pid"] if top_reader and top_reader.get("read_count", 0) > 0 else None,
+            "top_reader_comm": top_reader["comm"] if top_reader and top_reader.get("read_count", 0) > 0 else None,
             "cpu_pct": round((cpu_user + cpu_sys) / max(uptime, 0.1) * 100
                              / max(os.cpu_count() or 1, 1), 1),
             "top_pid": top_pid["pid"] if top_pid else None,
@@ -237,6 +258,11 @@ class DashboardState:
                 key=lambda x: x["events"], reverse=True,
             )[:20],
             "filtered_total": self.total_hooked - self.total_events,
+            "drop_by_pid": sorted(
+                [{"pid": pid, "comm": self._pid_data.get(pid, {}).get("comm", f"PID={pid}"), "drops": count}
+                 for pid, count in self.drop_by_pid.items()],
+                key=lambda x: x["drops"], reverse=True,
+            )[:20],
             "timeline": list(self._timeline),
             "resources": {
                 "rss_mb": round(rss_kb / 1024, 1),
