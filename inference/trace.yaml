@@ -25,6 +25,7 @@ sensor:
     - gvfs-udisks2-vo
     - upowerd
     - gmain
+    - timeshift
     # Wrapper processes (no I/O payload of their own)
     - nohup
     - sudo
