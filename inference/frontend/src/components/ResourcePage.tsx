@@ -37,7 +37,7 @@ export function ResourcePage({ data, timeline }: Props) {
 
   const stats = [
     { label: 'CPU', value: `${r.cpu_pct}%`, warn: r.cpu_pct > 50 },
-    { label: 'Memory', value: `${r.rss_mb} MB`, warn: r.rss_mb > 500 },
+    { label: 'Memory', value: `${r.rss_mb} MB`, warn: r.rss_mb > 800 },
     { label: 'Uptime', value: data.uptime, warn: false },
     { label: 'Total Events', value: data.total_events.toLocaleString(), warn: false },
     { label: 'Buffer Dropped', value: data.lost_events.toLocaleString(), warn: data.lost_events > 0 },
@@ -110,6 +110,78 @@ export function ResourcePage({ data, timeline }: Props) {
             )}
           </div>
         ))}
+      </div>
+
+      {/* Filtered Processes */}
+      <div style={{
+        marginTop: '20px',
+        backgroundColor: 'rgba(255,255,255,0.02)',
+        border: '1px solid #222',
+        borderRadius: '8px',
+        padding: '12px 16px',
+      }}>
+        <div style={{ color: '#888', fontSize: '11px', marginBottom: '12px', letterSpacing: '0.5px' }}>
+          FILTERED EVENTS (not monitored by model)
+        </div>
+
+        {/* BPF-level filter stats */}
+        <div style={{ display: 'flex', gap: '16px', marginBottom: '12px', flexWrap: 'wrap' }}>
+          <div style={{ padding: '8px 16px', borderRadius: '4px', backgroundColor: 'rgba(107,114,128,0.1)', border: '1px solid #333' }}>
+            <div style={{ fontSize: '10px', color: '#888' }}>Total Hooked (eBPF)</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#e5e5e5' }}>{data.total_hooked.toLocaleString()}</div>
+          </div>
+          <div style={{ padding: '8px 16px', borderRadius: '4px', backgroundColor: 'rgba(107,114,128,0.1)', border: '1px solid #333' }}>
+            <div style={{ fontSize: '10px', color: '#888' }}>Passed to Model</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#22c55e' }}>{data.total_events.toLocaleString()}</div>
+          </div>
+          <div style={{ padding: '8px 16px', borderRadius: '4px', backgroundColor: 'rgba(107,114,128,0.1)', border: '1px solid #333' }}>
+            <div style={{ fontSize: '10px', color: '#888' }}>Filtered (BPF + Python)</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#f59e0b' }}>
+              {((data as Record<string, unknown>).filtered_total as number ?? (data.total_hooked - data.total_events)).toLocaleString()}
+            </div>
+          </div>
+          <div style={{ padding: '8px 16px', borderRadius: '4px', backgroundColor: 'rgba(107,114,128,0.1)', border: '1px solid #333' }}>
+            <div style={{ fontSize: '10px', color: '#888' }}>Filter Rate</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#6b7280' }}>
+              {data.total_hooked > 0
+                ? ((1 - data.total_events / data.total_hooked) * 100).toFixed(1)
+                : '0'}%
+            </div>
+          </div>
+        </div>
+
+        {/* BPF-level blacklist */}
+        <div style={{ marginBottom: '8px' }}>
+          <div style={{ fontSize: '10px', color: '#888', marginBottom: '4px' }}>BPF KERNEL-LEVEL FILTER (skipped before ring buffer)</div>
+          <div style={{ fontSize: '11px', color: '#666', lineHeight: 1.6 }}>
+            gnome-shell, Xorg, VBox*, gdbus, ibus-*, gmain, gvfs-*, KMS thread, systemd-*, upowerd
+          </div>
+        </div>
+
+        {/* Python-level filtered processes */}
+        {data.filtered_processes && data.filtered_processes.length > 0 && (
+          <div style={{ marginTop: '12px' }}>
+            <div style={{ fontSize: '10px', color: '#888', marginBottom: '4px' }}>PYTHON-LEVEL FILTER (blacklist + whitelist)</div>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: 'left', padding: '4px 12px', borderBottom: '1px solid #333', color: '#888' }}>Process</th>
+                  <th style={{ textAlign: 'right', padding: '4px 12px', borderBottom: '1px solid #333', color: '#888' }}>Events</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.filtered_processes.map((fp) => (
+                  <tr key={fp.comm}>
+                    <td style={{ padding: '3px 12px', color: '#999' }}>{fp.comm}</td>
+                    <td style={{ padding: '3px 12px', textAlign: 'right', color: '#666', fontVariantNumeric: 'tabular-nums' }}>
+                      {fp.events.toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -52,6 +52,7 @@ export interface TimelinePoint {
   pids: number
   max_prob: number
   write_kbps: number
+  read_kbps: number
   cpu_pct: number
   top_pid: number | null
   top_comm: string | null
@@ -73,6 +74,8 @@ export interface DashboardSnapshot {
   has_active_alert: boolean
   processes: ProcessInfo[]
   alerts: AlertRecord[]
+  filtered_processes: { comm: string; events: number }[]
+  filtered_total: number
   timeline: TimelinePoint[]
   resources: {
     rss_mb: number

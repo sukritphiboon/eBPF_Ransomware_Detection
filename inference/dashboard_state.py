@@ -29,10 +29,13 @@ class DashboardState:
         self._current_bucket_count = 0
         self._current_bucket_time = int(time.monotonic())
 
-        # Write bytes tracking for write rate (KB/s)
+        # Write/Read bytes tracking for rate (KB/s)
         self._prev_total_write_bytes = 0
         self._total_write_bytes = 0
         self._write_kbps = 0.0
+        self._prev_total_read_bytes = 0
+        self._total_read_bytes = 0
+        self._read_kbps = 0.0
 
         # Timeline history (last 120 data points = ~2 minutes at 1 Hz)
         self._timeline = deque(maxlen=120)
@@ -43,6 +46,9 @@ class DashboardState:
         # Alert history (last 200 alerts) — load from disk on startup
         self._alerts = deque(maxlen=200)
         self._load_alert_history()
+
+        # Filtered process tracking (comm → event count)
+        self._filtered_comms = {}
 
         # Runtime whitelist (shared with web_server via reference)
         self.runtime_whitelist = set()  # set of bytes (process names)
@@ -85,9 +91,17 @@ class DashboardState:
             self._current_bucket_count = 0
             self._current_bucket_time = now_sec
 
+    def record_filtered(self, comm):
+        """Called when an event is filtered by blacklist/whitelist."""
+        self._filtered_comms[comm] = self._filtered_comms.get(comm, 0) + 1
+
     def record_write_bytes(self, nbytes):
         """Called per write event to accumulate total write bytes."""
         self._total_write_bytes += nbytes
+
+    def record_read_bytes(self, nbytes):
+        """Called per read event to accumulate total read bytes."""
+        self._total_read_bytes += nbytes
 
     def record_lost(self, count):
         """Called when ringbuf drops are detected via BPF drop_count array."""
@@ -177,10 +191,13 @@ class DashboardState:
             cpu_user = 0.0
             cpu_sys = 0.0
 
-        # Compute write rate (KB/s) from delta
+        # Compute write/read rate (KB/s) from delta
         write_delta = self._total_write_bytes - self._prev_total_write_bytes
         self._write_kbps = round(write_delta / 1024 / max(self.update_interval, 0.1), 1)
         self._prev_total_write_bytes = self._total_write_bytes
+        read_delta = self._total_read_bytes - self._prev_total_read_bytes
+        self._read_kbps = round(read_delta / 1024 / max(self.update_interval, 0.1), 1)
+        self._prev_total_read_bytes = self._total_read_bytes
 
         # Record timeline point
         self._timeline.append({
@@ -189,6 +206,7 @@ class DashboardState:
             "pids": len(self._pid_data),
             "max_prob": round(max_prob, 4),
             "write_kbps": self._write_kbps,
+            "read_kbps": self._read_kbps,
             "cpu_pct": round((cpu_user + cpu_sys) / max(uptime, 0.1) * 100
                              / max(os.cpu_count() or 1, 1), 1),
             "top_pid": top_pid["pid"] if top_pid else None,
@@ -214,6 +232,11 @@ class DashboardState:
             "has_active_alert": any(p.get("alerted") for p in pids),
             "processes": pids[:100],
             "alerts": alerts[:50],
+            "filtered_processes": sorted(
+                [{"comm": c, "events": n} for c, n in self._filtered_comms.items()],
+                key=lambda x: x["events"], reverse=True,
+            )[:20],
+            "filtered_total": self.total_hooked - self.total_events,
             "timeline": list(self._timeline),
             "resources": {
                 "rss_mb": round(rss_kb / 1024, 1),

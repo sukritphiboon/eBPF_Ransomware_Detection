@@ -63,10 +63,10 @@ export function TimelineChart({ data, threshold, onPointClick }: Props) {
           </ResponsiveContainer>
         </div>
 
-        {/* Write Rate Chart */}
+        {/* I/O Rate Chart (Read + Write) */}
         <div style={{ flex: '1 1 45%', minWidth: '400px' }}>
           <div style={{ color: '#777', fontSize: '11px', marginBottom: '4px' }}>
-            WRITE RATE (KB/s)
+            I/O RATE (KB/s) — <span style={{ color: '#ef4444' }}>Write</span> / <span style={{ color: '#3b82f6' }}>Read</span>
           </div>
           <ResponsiveContainer width="100%" height={180}>
             <ComposedChart data={data}>
@@ -83,6 +83,10 @@ export function TimelineChart({ data, threshold, onPointClick }: Props) {
               <Area
                 type="monotone" dataKey="write_kbps" name="Write KB/s"
                 fill="rgba(239, 68, 68, 0.15)" stroke="#ef4444" strokeWidth={1.5}
+              />
+              <Area
+                type="monotone" dataKey="read_kbps" name="Read KB/s"
+                fill="rgba(59, 130, 246, 0.10)" stroke="#3b82f6" strokeWidth={1.5}
               />
             </ComposedChart>
           </ResponsiveContainer>

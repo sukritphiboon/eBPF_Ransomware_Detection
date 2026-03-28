@@ -18,7 +18,7 @@ export function ResourceMonitor({ data, timeline }: Props) {
   const r = data.resources
 
   const stats = [
-    { label: 'Memory (RSS)', value: `${r.rss_mb} MB`, warn: r.rss_mb > 500 },
+    { label: 'Memory (RSS)', value: `${r.rss_mb} MB`, warn: r.rss_mb > 800 },
     { label: 'CPU Total', value: `${r.cpu_total}s`, warn: false },
     { label: 'CPU Avg', value: `${r.cpu_pct}%`, warn: r.cpu_pct > 50 },
     { label: 'Buffer Dropped', value: data.lost_events.toLocaleString(), warn: data.lost_events > 0,

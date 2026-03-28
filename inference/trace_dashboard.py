@@ -274,8 +274,10 @@ def main():
         # Blacklist + runtime whitelist (ignore list from dashboard)
         pname = event.comm
         if any(p in pname for p in blacklist):
+            ds.record_filtered(pname.decode("utf-8", "replace").strip())
             return
         if pname in ds.runtime_whitelist:
+            ds.record_filtered(pname.decode("utf-8", "replace").strip())
             return
 
         # Path
@@ -318,6 +320,7 @@ def main():
                 ps.paths_written.add(full_path)
         elif opcode == 2:  # READ (sensor opcode)
             ps.read_count += 1
+            ds.record_read_bytes(event.size)
             if len(ps.paths_read) < 1000:
                 ps.paths_read.add(full_path)
         elif opcode == 5:  # RENAME

@@ -10,7 +10,7 @@ model:
 sensor:
   disk_prefix: all                      # monitor all disks (real-world ransomware encrypts everything)
   stale_timeout: 120
-  ringbuf_size_mb: 32            # shared ring buffer across all CPUs (not per-CPU)
+  ringbuf_size_mb: 128           # shared ring buffer across all CPUs (not per-CPU)
   blacklist:
     # VM/Desktop noise (lab environment only — remove on production server)
     - gnome-shell
@@ -28,7 +28,6 @@ sensor:
     - gdbus
     - ibus-daemon
     - ibus-engine-sim
-    - timeshift
     # Wrapper processes (no I/O payload of their own)
     - nohup
     - sudo

@@ -113,9 +113,6 @@ static __always_inline int is_blacklisted_comm(void) {
     // Desktop services
     if (comm[0]=='s' && comm[1]=='y' && comm[2]=='s' && comm[3]=='t' && comm[4]=='e' && comm[5]=='m' && comm[6]=='d' && comm[7]=='-') return 1; // systemd-*
     if (comm[0]=='u' && comm[1]=='p' && comm[2]=='o' && comm[3]=='w' && comm[4]=='e') return 1; // upowerd
-    if (comm[0]=='t' && comm[1]=='i' && comm[2]=='m' && comm[3]=='e' && comm[4]=='s') return 1; // timeshift
-    if (comm[0]=='r' && comm[1]=='s' && comm[2]=='y' && comm[3]=='n' && comm[4]=='c') return 1; // rsync
-
     return 0;
 }
 
