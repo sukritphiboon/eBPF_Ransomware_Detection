@@ -136,6 +136,16 @@ class HeuristicChecker:
             reasons.append(f"high_write_volume:{write_bytes/1024/1024:.1f}MB")
             score += 0.05
 
+        # ── Check 6: No evidence — if heuristics found nothing suspicious
+        # AND nothing to penalize, process likely exited before analysis.
+        # Require at least one positive indicator to alert.
+        positive_indicators = sum(1 for r in reasons
+                                  if "user_data" in r or "ransom_ext" in r
+                                  or "high_write" in r)
+        if positive_indicators == 0 and len(reasons) == 0:
+            reasons.append("no_evidence:no_paths_no_binary")
+            score -= 0.3  # insufficient evidence to alert
+
         # ── Final decision ───────────────────────────────────────────────────
         should_alert = score >= 0.85
 
