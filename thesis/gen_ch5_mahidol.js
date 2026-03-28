@@ -115,7 +115,7 @@ const doc = new Document({
       sec('5.1', 'Summary of Findings'),
       sp(),
 
-      p('This thesis investigated the feasibility of real-time ransomware detection on Linux systems using eBPF-based I/O event streams processed by a stateful micro-LSTM (uLSTM) model. The system, named TRACE, extends the CLEAR framework (Bringoltz et al., NeurIPS 2025) — originally demonstrated on Windows NVMe command streams — to the Linux operating system by replacing the NVMe-level data collection layer with an eBPF sensor that captures VFS-level I/O operations (write, open, and rename) at process granularity.'),
+      p('This thesis investigated the feasibility of real-time ransomware detection on Linux systems using eBPF-based I/O event streams processed by a stateful micro-LSTM (uLSTM) model. The system, named TRACE, extends the CLEAR framework (Bringoltz et al., 2025) — originally demonstrated on Windows NVMe command streams — to the Linux operating system by replacing the NVMe-level data collection layer with an eBPF sensor that captures VFS-level I/O operations (write, open, and rename) at process granularity.'),
       sp(),
 
       p('The primary research objective was to achieve a low Missed Detection Rate (MDR) on ransomware families not seen during training, thereby demonstrating zero-day detection capability. The key findings are summarised as follows.'),

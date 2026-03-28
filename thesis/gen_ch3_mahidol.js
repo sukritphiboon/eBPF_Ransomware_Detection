@@ -145,9 +145,9 @@ const doc = new Document({
       bullet('Stage 4 (Detection): A 3-layer detection pipeline applies (a) a probability threshold, (b) a sustained-chunk consistency check, and (c) heuristic verification based on process reputation, binary path, and file path analysis.'),
       bullet('Stage 5 (Response): Upon confirmed detection, the system executes automatic quarantine (SIGSTOP), logs affected files with forensic categorisation, and optionally creates filesystem snapshots for recovery.'),
       sp(),
-      p('The system extends the CLEAR framework (Bringoltz et al., 2025) -- originally demonstrated on Windows NVMe command streams collected offline via Xperf -- to the Linux operating system by replacing the NVMe-level data collection layer with a live eBPF sensor operating at the VFS layer. This adaptation addresses CLEAR Limitation #2: "the lack of data generated under the Linux OS" (Bringoltz et al., 2025, Section 7). Figure 3.2 illustrates the complete system architecture.'),
+      p('The system extends the CLEAR framework (Bringoltz et al., 2025) -- originally demonstrated on Windows NVMe command streams collected offline via Xperf -- to the Linux operating system by replacing the NVMe-level data collection layer with a live eBPF sensor operating at the VFS layer. This adaptation addresses CLEAR Limitation #2: "the lack of data generated under the Linux OS" (Bringoltz et al., 2025, Section 7). Figure 3.1 illustrates the complete system architecture.'),
       sp(),
-      caption('Figure 3.2  TRACE system architecture overview'),
+      caption('Figure 3.1  TRACE system architecture overview'),
       imgPara('fig3_2_system_architecture.png', 560, 400),
       sp(),
 
@@ -266,7 +266,7 @@ const doc = new Document({
       sp(),
       p('Notifications for run completion, failure, and quality gate violations are sent to Discord and LINE messaging services via webhook integration.'),
       sp(),
-      caption('Figure 3.1  Automated data collection infrastructure'),
+      caption('Figure 3.2  Automated data collection infrastructure'),
       imgPara('data_collection_diagram.png', 560, 420),
       sp(),
 
@@ -428,6 +428,8 @@ const doc = new Document({
       sp(),
 
       subsec('3.5.3', 'Hyperparameters'),
+      sp(),
+      p('Table V summarises the model hyperparameters used for all experiments reported in this thesis. The values follow the CLEAR defaults where applicable, with adjustments for the T4 GPU memory budget and the 10-bit vocabulary size.'),
       sp(),
       ieeeCaption(5, 'Model hyperparameters'),
       new Table({
@@ -607,16 +609,16 @@ const doc = new Document({
             hCell('Metric', 3500), hCell('Value', 2000), hCell('Condition', 2862),
           ]}),
           new TableRow({ children: [
-            dCell('eBPF callback latency', 3500), dCell('~0.1 ms', 2000, true), dCell('Per event', 2862),
+            dCell('Tokenisation latency', 3500), dCell('0.79 \u00B5s', 2000, true), dCell('Per event (1.27M ev/s)', 2862),
           ]}),
           new TableRow({ children: [
-            dCell('Tokenisation latency', 3500, false, true), dCell('~0.01 ms', 2000, true, true), dCell('Per event', 2862, false, true),
+            dCell('Path reconstruction', 3500, false, true), dCell('1.06 \u00B5s', 2000, true, true), dCell('Per event', 2862, false, true),
           ]}),
           new TableRow({ children: [
-            dCell('PyTorch forward pass (CPU)', 3500), dCell('~1-2 ms', 2000, true), dCell('Per chunk (100 events)', 2862),
+            dCell('PyTorch forward pass (CPU)', 3500), dCell('0.58 ms', 2000, true), dCell('Per chunk (100 events)', 2862),
           ]}),
           new TableRow({ children: [
-            dCell('Total CPU overhead', 3500, false, true), dCell('3.8%', 2000, true, true), dCell('14-core VM, all-disk monitoring', 2862, false, true),
+            dCell('Total CPU overhead', 3500, false, true), dCell('2.0%', 2000, true, true), dCell('Single-core at peak 1,668 ev/s', 2862, false, true),
           ]}),
           new TableRow({ children: [
             dCell('Memory (RSS)', 3500), dCell('383 MB', 2000, true), dCell('Model + BPF + Flask + React', 2862),

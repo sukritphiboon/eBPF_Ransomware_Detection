@@ -209,14 +209,14 @@ const doc = new Document({
             dCell('0.4128', 2000, true, true),
             dCell('0.0361', 2000, true, true, true),
             dCell('1.00e-03', 1400, true, true),
-            dCell('Saved', 2562, true, true, true),
+            dCell('Saved (BEST)', 2562, true, true, true),
           ]}),
           new TableRow({ children: [
             dCell('3', 1400, true, false, true),
             dCell('0.2533', 2000, true, false),
             dCell('0.0361', 2000, true, false, true),
             dCell('1.00e-03', 1400, true, false),
-            dCell('Saved (BEST)', 2562, true, false, true),
+            dCell('Saved (tied)', 2562, true, false),
           ]}),
           new TableRow({ children: [
             dCell('4', 1400, true, true),

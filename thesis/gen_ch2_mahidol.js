@@ -245,7 +245,7 @@ const doc = new Document({
       sp(),
       subsec('2.4.2', 'Deep Learning Approaches'),
       sp(),
-      p('Deep learning methods have been applied to ransomware detection with the goal of learning behavioral representations automatically without manual feature engineering. Maniath et al. (2017) applied LSTM networks to API call sequences for Windows ransomware detection, achieving 96.7% accuracy on a limited dataset. More recently, the CLEAR framework (Al-Hawawreh et al., 2022) introduced command-level annotation of I/O events and demonstrated that sequence models trained on fine-grained event streams outperform aggregate feature approaches for both detection accuracy and detection latency. The CLEAR paper provides the conceptual foundation for the tokenization and evaluation methodology adopted in this thesis.'),
+      p('Deep learning methods have been applied to ransomware detection with the goal of learning behavioral representations automatically without manual feature engineering. Maniath et al. (2017) applied LSTM networks to API call sequences for Windows ransomware detection, achieving 96.7% accuracy on a limited dataset. More recently, the CLEAR framework (Bringoltz et al., 2025) introduced command-level annotation of NVMe I/O events and demonstrated that sequence models (including a micro-LSTM) trained on fine-grained event streams outperform aggregate feature approaches for both detection accuracy and detection latency. The CLEAR paper provides the conceptual foundation for the tokenization and evaluation methodology adopted in this thesis.'),
       sp(),
       p('RanSAP (Hirano and Hodges, 2022) and RanSMAP (Fujiki et al., 2025) introduce comprehensive datasets of ransomware storage access patterns on Linux, establishing that I/O-based behavioral signatures are both robust and measurable at the storage layer. These datasets confirm that Linux ransomware families exhibit distinct, learnable behavioral fingerprints accessible via kernel-level monitoring. The Minerva system (Morat et al., 2023) proposes file-based detection using entropy and access pattern features, but does not incorporate sequence modeling or eBPF-level monitoring.'),
       sp(),
@@ -266,7 +266,7 @@ const doc = new Document({
           ]}),
           ...([
             ['EldeRan (2016)',      'Win',  'API calls',   'LR / RF',    'No',  'Acc, F1',      'No temporal ordering; Windows only'],
-            ['CLEAR (2022)',        'Win',  'File events', 'CNN/LSTM',   'No',  'Acc, F1, Lat', 'Fixed windows; no TBPTT; Windows only'],
+            ['CLEAR (2025)',        'Win',  'NVMe cmds',   'uLSTM/RF',   'No',  'MDR, MBD3',    'Offline NVMe traces; Windows only'],
             ['RanSAP (2022)',       'Linux','Block I/O',   'Dataset only','N/A','N/A',          'No classifier; block-level only'],
             ['Minerva (2023)',      'Linux','VFS',         'RF + entropy','No', 'Acc, FPR',     'No sequence model; no LOFO'],
             ['RanSMAP (2025)',      'Linux','Block I/O',   'Dataset only','N/A','N/A',          'No classifier; block-level only'],
