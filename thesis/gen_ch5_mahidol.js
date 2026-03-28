@@ -268,6 +268,12 @@ const doc = new Document({
       p('Moving from research evaluation to production deployment requires addressing several engineering challenges: (1) continuous model update with newly observed families without full retraining, (2) integration with existing Linux security frameworks (e.g., SELinux, AppArmor) for automated response, (3) performance benchmarking of the eBPF sensor overhead on production workloads, and (4) a feedback mechanism for false-positive correction that updates the model incrementally. The stateful per-process architecture of the uLSTM is well-suited to incremental deployment, as each process is evaluated independently and does not require global state coordination.'),
       sp(),
 
+      subsec('5.5.6', 'In-Kernel Tokenisation'),
+      sp(),
+
+      p('The current architecture transmits full I/O event records (approximately 400 bytes per event including 7-level dentry path, PID, offset, size, and opcode) from kernel to userspace via the BPF ring buffer. An alternative design would perform tokenisation directly within the eBPF program, emitting only a 4-byte token pair (two 10-bit tokens packed into two uint16 fields) per event. This would reduce ring buffer throughput by approximately 100x, virtually eliminating buffer overflow under any workload intensity. However, in-kernel tokenisation is incompatible with the current 3-layer detection pipeline: the heuristic layer (Layer 3) requires full event metadata (process name, file path, binary path) that would be lost if only tokens were transmitted. Implementing this optimisation would require a dual-channel architecture — a high-throughput token channel for the uLSTM and a separate metadata channel for heuristic verification — which is left for future work.'),
+      sp(),
+
       // ── 5.6 Concluding Remarks ────────────────────────────────────────────
       sec('5.6', 'Concluding Remarks'),
       sp(),
