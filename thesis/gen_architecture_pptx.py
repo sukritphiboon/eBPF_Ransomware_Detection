@@ -97,16 +97,16 @@ add_box(0.6, 1.3, 7.5, 1.9, 'DBEAFE', '3B82F6',
 ])
 
 add_box(8.6, 1.5, 6.6, 1.5, 'F0F9FF', '93C5FD',
-        'Perf Ring Buffer', [
-    'BPF_PERF_OUTPUT',
-    '32,768 pages (128 MB)',
+        'Shared Ring Buffer', [
+    'BPF_RINGBUF_OUTPUT',
+    '16 MB shared (all CPUs)',
     'Per-CPU array (512B stack safe)',
 ], '2563EB')
 
 add_arrow_label(7.6, 1.9, 'events', '3B82F6')
 
-# ── GAP with perf_buffer_poll() label ──
-add_label(5.5, 3.7, 'perf_buffer_poll()', '3B82F6', 10, True)
+# ── GAP with ring_buffer_poll() label ──
+add_label(5.5, 3.7, 'ring_buffer_poll()', '3B82F6', 10, True)
 
 # ── USERSPACE zone ──
 user_zone = slide.shapes.add_shape(

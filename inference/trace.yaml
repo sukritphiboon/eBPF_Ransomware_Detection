@@ -10,7 +10,7 @@ model:
 sensor:
   disk_prefix: all                      # monitor all disks (real-world ransomware encrypts everything)
   stale_timeout: 120
-  perf_buffer_pages: 32768
+  ringbuf_size_mb: 16            # shared ring buffer across all CPUs (not per-CPU)
   blacklist:
     - gnome-shell
     - Xorg

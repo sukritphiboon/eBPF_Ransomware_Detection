@@ -81,7 +81,7 @@ class DashboardState:
             self._current_bucket_time = now_sec
 
     def record_lost(self, count):
-        """Called from perf buffer lost callback."""
+        """Called when ringbuf drops are detected via BPF drop_count array."""
         self.lost_events += count
 
     def update_pid(self, pid, comm, prob, event_count, chunk_count,

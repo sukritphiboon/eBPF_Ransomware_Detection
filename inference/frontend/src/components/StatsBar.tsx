@@ -22,7 +22,7 @@ export function StatsBar({ data }: Props) {
     { label: 'Alerts', value: data.alert_count.toString(), warn: data.alert_count > 0 },
     { label: 'Uptime', value: data.uptime },
     { label: 'Buffer Overflow', value: `${formatNumber(data.lost_events)} (${lostPct}%)`, warn: false,
-      tooltip: 'System noise events dropped from perf buffer. Does not affect ransomware detection.' },
+      tooltip: 'Events dropped when ring buffer is full. Near-zero under normal load.' },
   ]
 
   return (

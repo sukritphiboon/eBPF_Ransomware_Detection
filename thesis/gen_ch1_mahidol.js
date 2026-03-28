@@ -28,8 +28,11 @@ const MB   = 1418;           // bottom margin
 const CW   = W - ML - MR;   // content width = 8362 DXA
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-const bdr  = { style: BorderStyle.SINGLE, size: 1, color: 'AAAAAA' };
-const allB = { top: bdr, bottom: bdr, left: bdr, right: bdr };
+const bdrTop = { style: BorderStyle.SINGLE, size: 2, color: '000000' };
+const bdrBot = { style: BorderStyle.SINGLE, size: 2, color: '000000' };
+const bdrThin = { style: BorderStyle.SINGLE, size: 1, color: '000000' };
+const bdrNone = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+const allB = { top: bdrThin, bottom: bdrThin, left: bdrNone, right: bdrNone };
 const cm   = { top: 80, bottom: 80, left: 120, right: 120 };
 
 /** Body paragraph — justified, 1.5 line, first-line indent */
@@ -110,10 +113,10 @@ function hCell(text, w) {
   return new TableCell({
     borders: allB, margins: cm,
     width: { size: w, type: WidthType.DXA },
-    shading: { fill: '2F5496', type: ShadingType.CLEAR },
+    borders: { top: bdrTop, bottom: bdrBot, left: bdrNone, right: bdrNone },
     children: [new Paragraph({
       alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text, font: TNR, size: 22, bold: true, color: 'FFFFFF' })],
+      children: [new TextRun({ text, font: TNR, size: 22, bold: true,  })],
     })],
   });
 }
@@ -123,7 +126,7 @@ function dCell(text, w, center = false, alt = false) {
   return new TableCell({
     borders: allB, margins: cm,
     width: { size: w, type: WidthType.DXA },
-    shading: alt ? { fill: 'D9E2F3', type: ShadingType.CLEAR } : undefined,
+    
     children: [new Paragraph({
       alignment: center ? AlignmentType.CENTER : AlignmentType.LEFT,
       children: [new TextRun({ text, font: TNR, size: 22 })],

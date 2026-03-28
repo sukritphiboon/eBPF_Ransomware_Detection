@@ -93,7 +93,9 @@ def main():
     from bcc import BPF
 
     sensor_pid = os.getpid()
+    ringbuf_pages = 16 * 256  # 16 MB = 4096 pages (4096 bytes/page)
     bpf_src = BPF_SOURCE.replace("SENSOR_PID", str(sensor_pid))
+    bpf_src = bpf_src.replace("__RINGBUF_SIZE__", str(ringbuf_pages))
 
     try:
         b = BPF(text=bpf_src)
@@ -109,7 +111,7 @@ def main():
     # ── 4. Define event callback ─────────────────────────────────────────────
     alerted_pids = set()  # persistent across PID state resets (thread exits)
 
-    def process_event(cpu, data, size):
+    def process_event(ctx, data, size):
         global total_events
         nonlocal state_mgr, alert_handler, model, device, alerted_pids
 
@@ -211,12 +213,8 @@ def main():
                 ps.alerted = True
                 alerted_pids.add(pid)
 
-    def lost_cb(lost):
-        global lost_events
-        lost_events += lost
-
-    # ── 5. Open perf buffer ──────────────────────────────────────────────────
-    b["events"].open_perf_buffer(process_event, page_cnt=16384, lost_cb=lost_cb)
+    # ── 5. Open ring buffer ─────────────────────────────────────────────────
+    b["events"].open_ring_buffer(process_event)
 
     # ── 6. Signal handlers ───────────────────────────────────────────────────
     def sig_handler(signum, frame):
@@ -236,13 +234,15 @@ def main():
 
     try:
         while not exiting:
-            b.perf_buffer_poll(timeout=100)
+            b.ring_buffer_poll(timeout=100)
 
             now = time.monotonic()
             if now - last_status >= STATUS_INTERVAL:
                 cleaned = state_mgr.cleanup_stale(now)
                 stats = state_mgr.get_stats()
-                print(f"[SYS] events={total_events:,} lost={lost_events} "
+                # Read BPF-side drop counter (ringbuf overflow)
+                lost_events = sum(v.value for v in b["drop_count"].values())
+                print(f"[SYS] events={total_events:,} dropped={lost_events} "
                       f"pids={stats['active_pids']} "
                       f"alerts={alert_handler.alert_count} "
                       f"cleaned={cleaned}")

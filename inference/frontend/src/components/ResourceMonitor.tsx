@@ -21,7 +21,8 @@ export function ResourceMonitor({ data, timeline }: Props) {
     { label: 'Memory (RSS)', value: `${r.rss_mb} MB`, warn: r.rss_mb > 500 },
     { label: 'CPU Total', value: `${r.cpu_total}s`, warn: false },
     { label: 'CPU Avg', value: `${r.cpu_pct}%`, warn: r.cpu_pct > 50 },
-    { label: 'Buffer Overflow', value: data.lost_events.toLocaleString(), warn: false },
+    { label: 'Buffer Dropped', value: data.lost_events.toLocaleString(), warn: data.lost_events > 0,
+      tooltip: 'Events dropped when ring buffer is full. Near-zero under normal load.' },
   ]
 
   return (
@@ -33,7 +34,7 @@ export function ResourceMonitor({ data, timeline }: Props) {
       {/* Stats */}
       <div style={{ display: 'flex', gap: '16px', marginBottom: '12px', flexWrap: 'wrap' }}>
         {stats.map((s) => (
-          <div key={s.label} style={{
+          <div key={s.label} title={'tooltip' in s ? (s as {tooltip: string}).tooltip : ''} style={{
             padding: '8px 16px', borderRadius: '4px',
             backgroundColor: s.warn ? 'rgba(239, 68, 68, 0.1)' : 'rgba(59, 130, 246, 0.1)',
             border: `1px solid ${s.warn ? '#7f1d1d' : '#1e3a5f'}`,

@@ -67,9 +67,9 @@ box(0.8, 10.3, 7.5, 2.1, C_KERNEL, '#3b82f6', 'eBPF VFS Probes (sensor_full.py)'
     'tracepoint: sched_process_exit (PID cleanup)',
 ], '#1e40af')
 
-box(8.8, 10.5, 6.4, 1.7, C_PERF, '#93c5fd', 'Perf Ring Buffer', [
-    'BPF_PERF_OUTPUT',
-    '32,768 pages (128 MB)',
+box(8.8, 10.5, 6.4, 1.7, C_PERF, '#93c5fd', 'Shared Ring Buffer', [
+    'BPF_RINGBUF_OUTPUT',
+    '16 MB shared (all CPUs)',
     'Per-CPU array (512B stack safe)',
 ], '#2563eb')
 
@@ -83,7 +83,7 @@ ax.plot([12.0, 12.0], [10.5, 9.2], color='#3b82f6', lw=2)
 ax.plot([12.0, 2.5], [9.2, 9.2], color='#3b82f6', lw=2)
 ax.annotate('', xy=(2.5, 8.5), xytext=(2.5, 9.2),
             arrowprops=dict(arrowstyle='->', color='#3b82f6', lw=2))
-ax.text(7.2, 9.4, 'perf_buffer_poll()', fontsize=8, color='#3b82f6',
+ax.text(7.2, 9.4, 'ring_buffer_poll()', fontsize=8, color='#3b82f6',
         fontfamily='monospace', ha='center', fontweight='bold',
         bbox=dict(boxstyle='round,pad=0.15', facecolor='white', edgecolor='#3b82f6', linewidth=0.8))
 

@@ -47,7 +47,7 @@ def load_config(path):
         "sensor": {
             "disk_prefix": "/media/nattatiya/512GB",
             "stale_timeout": 120,
-            "perf_buffer_pages": 16384,
+            "ringbuf_size_mb": 16,
             "blacklist": [
                 "gnome-shell", "Xorg", "vboxguest", "VBoxService",
                 "VBoxClient", "nohup", "sudo", "sshd", "sftp-server", "systemd",
@@ -178,7 +178,9 @@ def main():
     from bcc import BPF
 
     sensor_pid = os.getpid()
+    ringbuf_pages = cfg["sensor"].get("ringbuf_size_mb", 16) * 256  # MB to pages (4096 bytes/page)
     bpf_src = BPF_SOURCE.replace("SENSOR_PID", str(sensor_pid))
+    bpf_src = bpf_src.replace("__RINGBUF_SIZE__", str(ringbuf_pages))
 
     try:
         b = BPF(text=bpf_src)
@@ -196,7 +198,7 @@ def main():
         sys.exit(1)
 
     # ── 5. Network event callback ────────────────────────────────────────────
-    def process_net_event(cpu, data, size):
+    def process_net_event(ctx, data, size):
         event = b["net_events"].event(data)
         pid = event.pid
         opcode = event.opcode
@@ -249,7 +251,7 @@ def main():
     # ── 6. I/O Event callback ────────────────────────────────────────────────
     alerted_pids = set()
 
-    def process_event(cpu, data, size):
+    def process_event(ctx, data, size):
         nonlocal state_mgr, alert_handler, model, device, alerted_pids
 
         event = b["events"].event(data)
@@ -392,13 +394,9 @@ def main():
                     ps.alerted = True  # mark as handled, stop re-checking
                     alerted_pids.add(pid)
 
-    def lost_cb(lost):
-        ds.record_lost(lost)
-
-    # ── 6. Perf buffer ───────────────────────────────────────────────────────
-    perf_pages = cfg["sensor"].get("perf_buffer_pages", 16384)
-    b["events"].open_perf_buffer(process_event, page_cnt=perf_pages, lost_cb=lost_cb)
-    b["net_events"].open_perf_buffer(process_net_event, page_cnt=256)
+    # ── 6. Ring buffer ────────────────────────────────────────────────────────
+    b["events"].open_ring_buffer(process_event)
+    b["net_events"].open_ring_buffer(process_net_event)
 
     # ── 7. Signal handlers ───────────────────────────────────────────────────
     def sig_handler(signum, frame):
@@ -415,13 +413,16 @@ def main():
 
     try:
         while not exiting:
-            b.perf_buffer_poll(timeout=100)
+            b.ring_buffer_poll(timeout=100)
 
             now = time.monotonic()
             if now - last_status >= 30.0:
                 cleaned = state_mgr.cleanup_stale(now)
                 stats = state_mgr.get_stats()
-                log.info("events=%s lost=%d pids=%d alerts=%d cleaned=%d",
+                # Read BPF-side drop counter (ringbuf overflow)
+                drop_total = sum(v.value for v in b["drop_count"].values())
+                ds.lost_events = drop_total
+                log.info("events=%s dropped=%d pids=%d alerts=%d cleaned=%d",
                          f"{ds.total_events:,}", ds.lost_events,
                          stats["active_pids"], alert_handler.alert_count, cleaned)
                 last_status = now

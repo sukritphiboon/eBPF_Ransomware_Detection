@@ -51,7 +51,8 @@ struct data_t {
 };
 
 BPF_PERCPU_ARRAY(data_buffer, struct data_t, 1);
-BPF_PERF_OUTPUT(events);
+BPF_RINGBUF_OUTPUT(events, __RINGBUF_SIZE__);
+BPF_PERCPU_ARRAY(drop_count, u64, 1);
 
 static __always_inline struct data_t* get_data_buf() {
     u32 zero = 0;
@@ -129,7 +130,11 @@ static __always_inline void submit_io(struct pt_regs *ctx, struct file *file,
     bpf_probe_read_kernel(&data->ppid, sizeof(data->ppid), &parent->tgid);
     bpf_get_current_comm(&data->comm, sizeof(data->comm));
 
-    events.perf_submit(ctx, data, sizeof(struct data_t));
+    if (events.ringbuf_output(data, sizeof(struct data_t), 0) < 0) {
+        u32 zero = 0;
+        u64 *val = drop_count.lookup(&zero);
+        if (val) { *val += 1; }
+    }
 }
 
 int trace_read(struct pt_regs *ctx, struct file *file, char __user *buf,
@@ -173,7 +178,11 @@ int trace_rename(struct pt_regs *ctx, struct inode *old_dir, struct dentry *old_
     }
 
     bpf_get_current_comm(&data->comm, sizeof(data->comm));
-    events.perf_submit(ctx, data, sizeof(struct data_t));
+    if (events.ringbuf_output(data, sizeof(struct data_t), 0) < 0) {
+        u32 zero = 0;
+        u64 *val = drop_count.lookup(&zero);
+        if (val) { *val += 1; }
+    }
     return 0;
 }
 
@@ -189,7 +198,7 @@ struct net_event_t {
     char comm[16];
 };
 
-BPF_PERF_OUTPUT(net_events);
+BPF_RINGBUF_OUTPUT(net_events, 256);
 
 // Store sock pointer on entry, read address on return
 BPF_HASH(tcp_connect_sock, u32, struct sock *);
@@ -221,7 +230,7 @@ int trace_tcp_connect_return(struct pt_regs *ctx) {
     bpf_probe_read_kernel(&evt.dport, sizeof(evt.dport), &sk->__sk_common.skc_dport);
     bpf_get_current_comm(&evt.comm, sizeof(evt.comm));
 
-    net_events.perf_submit(ctx, &evt, sizeof(evt));
+    net_events.ringbuf_output(&evt, sizeof(evt), 0);
     return 0;
 }
 
@@ -244,7 +253,7 @@ int trace_udp_send(struct pt_regs *ctx, struct sock *sk) {
     evt.dport = dport;
     bpf_get_current_comm(&evt.comm, sizeof(evt.comm));
 
-    net_events.perf_submit(ctx, &evt, sizeof(evt));
+    net_events.ringbuf_output(&evt, sizeof(evt), 0);
     return 0;
 }
 
@@ -262,7 +271,11 @@ TRACEPOINT_PROBE(sched, sched_process_exit) {
     data->ts = bpf_ktime_get_ns();
     bpf_get_current_comm(&data->comm, sizeof(data->comm));
 
-    events.perf_submit(args, data, sizeof(struct data_t));
+    if (events.ringbuf_output(data, sizeof(struct data_t), 0) < 0) {
+        u32 zero = 0;
+        u64 *val = drop_count.lookup(&zero);
+        if (val) { *val += 1; }
+    }
     return 0;
 }
 """

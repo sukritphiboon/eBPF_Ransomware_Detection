@@ -26,7 +26,7 @@ Context Awareness: Always strictly adhere to the project constraints, design dec
 - eBPF Framework: BCC (BPF Compiler Collection) / Python frontend.
 - eBPF Constraints (AI Must Follow): - Strictly respect the 512-byte eBPF stack limit. Use per-CPU arrays for large structures if needed.
     - eBPF Verifier strictness: Ensure all loops are bounded (#pragma unroll if necessary) and memory accesses are strictly bounds-checked.
-    - Data transfer: Use BPF_PERF_OUTPUT or BPF_RINGBUF (if kernel supports) for transferring events to Python user-space efficiently.
+    - Data transfer: Use BPF_RINGBUF_OUTPUT for event transfer to Python userspace (requires kernel >= 5.8). A BPF-side per-CPU drop counter tracks overflow.
 
 ---
 
