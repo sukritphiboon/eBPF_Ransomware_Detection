@@ -90,10 +90,40 @@ static __always_inline void get_path_from_dentry(struct dentry *de, struct data_
     bpf_probe_read_kernel_str(&data->d6, sizeof(data->d6), d_name.name);
 }
 
+// BPF-side comm filter — skip high-volume desktop processes before ringbuf
+// This is a performance optimization, NOT a security decision.
+// Matches are by prefix (first 8 bytes of comm).
+static __always_inline int is_blacklisted_comm(void) {
+    char comm[16];
+    bpf_get_current_comm(&comm, sizeof(comm));
+
+    // VM/Desktop noise
+    if (comm[0]=='g' && comm[1]=='n' && comm[2]=='o' && comm[3]=='m' && comm[4]=='e') return 1; // gnome-*
+    if (comm[0]=='g' && comm[1]=='d' && comm[2]=='b' && comm[3]=='u' && comm[4]=='s') return 1; // gdbus
+    if (comm[0]=='X' && comm[1]=='o' && comm[2]=='r' && comm[3]=='g') return 1; // Xorg
+    if (comm[0]=='V' && comm[1]=='B' && comm[2]=='o' && comm[3]=='x') return 1; // VBox*
+    if (comm[0]=='v' && comm[1]=='b' && comm[2]=='o' && comm[3]=='x') return 1; // vbox*
+    if (comm[0]=='i' && comm[1]=='b' && comm[2]=='u' && comm[3]=='s') return 1; // ibus-*
+    if (comm[0]=='g' && comm[1]=='m' && comm[2]=='a' && comm[3]=='i' && comm[4]=='n') return 1; // gmain
+    if (comm[0]=='g' && comm[1]=='v' && comm[2]=='f' && comm[3]=='s') return 1; // gvfs-*
+    if (comm[0]=='K' && comm[1]=='M' && comm[2]=='S') return 1; // KMS thread
+    if (comm[0]=='r' && comm[1]=='s' && comm[2]==':') return 1;  // rs:main Q:Reg (rsyslogd worker)
+    // Wrappers
+    if (comm[0]=='n' && comm[1]=='o' && comm[2]=='h' && comm[3]=='u' && comm[4]=='p') return 1; // nohup
+    // Desktop services
+    if (comm[0]=='s' && comm[1]=='y' && comm[2]=='s' && comm[3]=='t' && comm[4]=='e' && comm[5]=='m' && comm[6]=='d' && comm[7]=='-') return 1; // systemd-*
+    if (comm[0]=='u' && comm[1]=='p' && comm[2]=='o' && comm[3]=='w' && comm[4]=='e') return 1; // upowerd
+    if (comm[0]=='t' && comm[1]=='i' && comm[2]=='m' && comm[3]=='e' && comm[4]=='s') return 1; // timeshift
+    if (comm[0]=='r' && comm[1]=='s' && comm[2]=='y' && comm[3]=='n' && comm[4]=='c') return 1; // rsync
+
+    return 0;
+}
+
 static __always_inline void submit_io(struct pt_regs *ctx, struct file *file,
                                        size_t count, loff_t *pos, u32 opcode) {
     u32 pid = bpf_get_current_pid_tgid() >> 32;
     if (pid == SENSOR_PID || pid < 100) return;
+    if (is_blacklisted_comm()) return;
 
     struct data_t *data = get_data_buf();
     if (!data) return;
@@ -153,6 +183,7 @@ int trace_rename(struct pt_regs *ctx, struct inode *old_dir, struct dentry *old_
                  struct inode *new_dir, struct dentry *new_dentry) {
     u32 pid = bpf_get_current_pid_tgid() >> 32;
     if (pid == SENSOR_PID) return 0;
+    if (is_blacklisted_comm()) return 0;
 
     struct data_t *data = get_data_buf();
     if (!data) return 0;
