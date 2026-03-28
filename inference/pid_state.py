@@ -18,6 +18,7 @@ class PIDState:
         "prob", "event_count", "chunk_count",
         "alerted", "alert_bytes",
         "consecutive_high",  # consecutive chunks above threshold
+        "suppressed",  # heuristics rejected this process
         # Lifecycle
         "first_seen", "last_seen",
         # Byte tracking for MBD3
@@ -47,6 +48,7 @@ class PIDState:
         self.alerted = False
         self.alert_bytes = 0
         self.consecutive_high = 0
+        self.suppressed = False
         self.first_seen = ts_sec
         self.last_seen = ts_sec
         self.write_bytes_total = 0

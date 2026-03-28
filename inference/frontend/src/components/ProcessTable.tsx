@@ -41,9 +41,10 @@ export function ProcessTable({ processes, threshold, onProcessClick, hookedPids 
   }
 
   // Split processes into categories
-  const alerted = processes.filter(p => p.alerted)
-  const suspicious = processes.filter(p => !p.alerted && p.prob >= threshold * 0.3)
-  const benign = processes.filter(p => !p.alerted && p.prob < threshold * 0.3)
+  const alerted = processes.filter(p => p.alerted && !p.suppressed)
+  const suspicious = processes.filter(p => !p.alerted && !p.suppressed && (p.consecutive_high ?? 0) >= 1)
+  const suppressed = processes.filter(p => p.suppressed)
+  const benign = processes.filter(p => !p.alerted && !p.suppressed && (p.consecutive_high ?? 0) < 1)
 
   return (
     <div style={{ padding: '16px 24px' }}>
@@ -86,12 +87,21 @@ export function ProcessTable({ processes, threshold, onProcessClick, hookedPids 
         </Section>
       )}
 
-      {/* Suspicious section */}
+      {/* Suspicious section — processes with consecutive_high >= 1 (building toward alert) */}
       {suspicious.length > 0 && (
         <Section title="SUSPICIOUS" count={suspicious.length} color="#f59e0b">
           <ProcessRows processes={suspicious} threshold={threshold}
             onProcessClick={onProcessClick} handleKill={handleKill}
             killing={killing} confirm={confirm} showIgnore />
+        </Section>
+      )}
+
+      {/* Suppressed section — heuristics rejected these */}
+      {suppressed.length > 0 && (
+        <Section title="SUPPRESSED" count={suppressed.length} color="#6b7280">
+          <ProcessRows processes={suppressed} threshold={threshold}
+            onProcessClick={onProcessClick} handleKill={handleKill}
+            killing={killing} confirm={confirm} />
         </Section>
       )}
 
@@ -151,6 +161,7 @@ function ProcessRows({ processes, threshold, onProcessClick, handleKill, killing
 }) {
   const _showIgnore = showIgnore ?? false
   const _showKill = showKill ?? false
+  const [ignoredComms, setIgnoredComms] = useState<Set<string>>(new Set())
   if (processes.length === 0) return null
 
   return (
@@ -177,7 +188,7 @@ function ProcessRows({ processes, threshold, onProcessClick, handleKill, killing
             </td>
             <td style={{
               ...tdStyle, fontWeight: 700,
-              color: p.alerted ? '#ef4444' : (p.prob ?? 0) >= threshold * 0.3 ? '#f59e0b' : '#666',
+              color: p.suppressed ? '#6b7280' : p.alerted ? '#ef4444' : (p.consecutive_high ?? 0) >= 1 ? '#f59e0b' : '#666',
             }}>
               {(p.prob ?? 0).toFixed(3)}
             </td>
@@ -205,20 +216,26 @@ function ProcessRows({ processes, threshold, onProcessClick, handleKill, killing
                   {confirm === p.pid ? 'Confirm?' : killing === p.pid ? '...' : 'Kill'}
                 </button>
               )}
-              {_showIgnore && !p.alerted && (
+              {_showIgnore && !p.alerted && !ignoredComms.has(p.comm) && (
                 <button
                   onClick={async (e) => {
                     e.stopPropagation()
-                    await fetch('/api/whitelist/add', {
+                    const res = await fetch('/api/whitelist/add', {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({ comm: p.comm }),
                     })
+                    if (res.ok) {
+                      setIgnoredComms(prev => new Set(prev).add(p.comm))
+                    }
                   }}
                   style={{ ...btnStyle, marginLeft: '4px', backgroundColor: '#1a1a1a', border: '1px solid #333', color: '#999' }}
                 >
                   Ignore
                 </button>
+              )}
+              {ignoredComms.has(p.comm) && (
+                <span style={{ marginLeft: '4px', color: '#666', fontSize: '10px' }}>Ignored</span>
               )}
             </td>
           </tr>

@@ -96,6 +96,7 @@ class DashboardState:
     def update_pid(self, pid, comm, prob, event_count, chunk_count,
                    write_bytes, elapsed, alerted,
                    ppid=0, read_count=0, write_count=0, rename_count=0,
+                   consecutive_high=0, suppressed=False,
                    connections=None, dns_queries=None):
         """Called after each chunk inference or network event."""
         existing = self._pid_data.get(pid, {})
@@ -109,6 +110,8 @@ class DashboardState:
             "write_mb": round(write_bytes / (1024 * 1024), 2),
             "elapsed": round(elapsed, 2),
             "alerted": alerted,
+            "consecutive_high": consecutive_high,
+            "suppressed": suppressed,
             "read_count": read_count,
             "write_count": write_count,
             "rename_count": rename_count,
@@ -186,6 +189,8 @@ class DashboardState:
             "pids": len(self._pid_data),
             "max_prob": round(max_prob, 4),
             "write_kbps": self._write_kbps,
+            "cpu_pct": round((cpu_user + cpu_sys) / max(uptime, 0.1) * 100
+                             / max(os.cpu_count() or 1, 1), 1),
             "top_pid": top_pid["pid"] if top_pid else None,
             "top_comm": top_pid["comm"] if top_pid else None,
             "lost": self.lost_events,

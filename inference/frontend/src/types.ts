@@ -8,6 +8,8 @@ export interface ProcessInfo {
   write_mb: number
   elapsed: number
   alerted: boolean
+  consecutive_high: number
+  suppressed: boolean
   read_count: number
   write_count: number
   rename_count: number
@@ -50,6 +52,7 @@ export interface TimelinePoint {
   pids: number
   max_prob: number
   write_kbps: number
+  cpu_pct: number
   top_pid: number | null
   top_comm: string | null
   lost: number

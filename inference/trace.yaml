@@ -12,6 +12,7 @@ sensor:
   stale_timeout: 120
   ringbuf_size_mb: 16            # shared ring buffer across all CPUs (not per-CPU)
   blacklist:
+    # VM/Desktop noise (lab environment only — remove on production server)
     - gnome-shell
     - Xorg
     - vboxguest
@@ -20,19 +21,11 @@ sensor:
     - KMS thread
     - gnome-terminal-
     - "rs:main Q:Reg"
-    - rsyslogd
-    - rsync
+    # Wrapper processes (no I/O payload of their own)
     - nohup
     - sudo
-    - sshd
-    - sftp-server
-    - systemd
-    - snapd
-    - packagekitd
-    - dpkg
-    - dpkg-deb
-    - aptd
-    - depmod
+    # System daemons removed — heuristics layer handles them:
+    # rsyslogd, sshd, sftp-server, systemd, snapd, dpkg, aptd, depmod, packagekitd
 
 alert:
   action: quarantine      # log | kill | quarantine (SIGSTOP = suspend for review)

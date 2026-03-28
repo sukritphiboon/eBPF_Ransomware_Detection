@@ -361,6 +361,7 @@ def main():
             ds.update_pid(
                 pid, pname_str, ps.prob, ps.event_count, ps.chunk_count,
                 ps.write_bytes_total, ps.last_seen - ps.first_seen, ps.alerted,
+                consecutive_high=ps.consecutive_high, suppressed=ps.suppressed,
                 **pid_kwargs,
             )
 
@@ -383,6 +384,7 @@ def main():
                     ds.update_pid(
                         pid, pname_str, ps.prob, ps.event_count, ps.chunk_count,
                         ps.write_bytes_total, ps.last_seen - ps.first_seen, True,
+                        consecutive_high=ps.consecutive_high,
                         **pid_kwargs,
                     )
                     log.warning("ALERT PID=%d comm=%s prob=%.3f reasons=%s",
@@ -392,8 +394,15 @@ def main():
                 else:
                     log.info("SUPPRESSED PID=%d comm=%s prob=%.3f reasons=%s",
                              pid, pname_str, ps.prob, reasons)
+                    ps.suppressed = True
                     ps.alerted = True  # mark as handled, stop re-checking
                     alerted_pids.add(pid)
+                    ds.update_pid(
+                        pid, pname_str, ps.prob, ps.event_count, ps.chunk_count,
+                        ps.write_bytes_total, ps.last_seen - ps.first_seen, False,
+                        consecutive_high=ps.consecutive_high, suppressed=True,
+                        **pid_kwargs,
+                    )
 
     # ── 6. Ring buffer ────────────────────────────────────────────────────────
     b["events"].open_ring_buffer(process_event)

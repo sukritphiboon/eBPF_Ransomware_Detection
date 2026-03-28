@@ -6,14 +6,16 @@ import { ProcessTable } from './components/ProcessTable'
 import { AlertHistory } from './components/AlertHistory'
 import { TimelineChart } from './components/TimelineChart'
 import { ProcessDetail } from './components/ProcessDetail'
-import { ResourceMonitor } from './components/ResourceMonitor'
+import { ResourcePage } from './components/ResourcePage'
 import type { ProcessInfo, AlertRecord } from './types'
 
 const THRESHOLD = 0.85
+type Tab = 'detection' | 'resources'
 
 function App() {
   const { data, status } = useWebSocket()
   const [selectedProcess, setSelectedProcess] = useState<ProcessInfo | null>(null)
+  const [activeTab, setActiveTab] = useState<Tab>('detection')
 
   function handleTimelineClick(pid: number | null) {
     if (!pid || !data) return
@@ -76,22 +78,53 @@ function App() {
         </div>
       )}
 
+      {/* Tab Navigation */}
+      <div style={{
+        display: 'flex', gap: '0', borderBottom: '1px solid #333',
+      }}>
+        {([['detection', 'Detection'], ['resources', 'Resources']] as [Tab, string][]).map(([tab, label]) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            style={{
+              padding: '10px 24px',
+              backgroundColor: activeTab === tab ? '#1a1a1a' : 'transparent',
+              color: activeTab === tab ? '#e5e5e5' : '#666',
+              border: 'none',
+              borderBottom: activeTab === tab ? '2px solid #3b82f6' : '2px solid transparent',
+              cursor: 'pointer',
+              fontSize: '13px',
+              fontFamily: 'inherit',
+              fontWeight: activeTab === tab ? 600 : 400,
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {data ? (
         <>
-          <StatsBar data={data} />
-          <TimelineChart
-            data={data.timeline}
-            threshold={THRESHOLD}
-            onPointClick={handleTimelineClick}
-          />
-          <ProcessTable
-            processes={data.processes}
-            threshold={THRESHOLD}
-            onProcessClick={handleProcessClick}
-            hookedPids={data.hooked_pids}
-          />
-          <AlertHistory alerts={data.alerts} onDetailClick={handleAlertDetail} />
-          <ResourceMonitor data={data} timeline={data.timeline} />
+          {activeTab === 'detection' && (
+            <>
+              <StatsBar data={data} />
+              <TimelineChart
+                data={data.timeline}
+                threshold={THRESHOLD}
+                onPointClick={handleTimelineClick}
+              />
+              <ProcessTable
+                processes={data.processes}
+                threshold={THRESHOLD}
+                onProcessClick={handleProcessClick}
+                hookedPids={data.hooked_pids}
+              />
+              <AlertHistory alerts={data.alerts} onDetailClick={handleAlertDetail} />
+            </>
+          )}
+          {activeTab === 'resources' && (
+            <ResourcePage data={data} timeline={data.timeline} />
+          )}
         </>
       ) : (
         <div style={{ padding: '48px', textAlign: 'center', color: '#666' }}>
