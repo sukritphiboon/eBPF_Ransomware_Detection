@@ -241,7 +241,7 @@ def main():
                 cleaned = state_mgr.cleanup_stale(now)
                 stats = state_mgr.get_stats()
                 # Read BPF-side drop counter (ringbuf overflow)
-                lost_events = sum(v.value for v in b["drop_count"].values())
+                lost_events = sum(sum(v) for v in b["drop_count"].values())
                 print(f"[SYS] events={total_events:,} dropped={lost_events} "
                       f"pids={stats['active_pids']} "
                       f"alerts={alert_handler.alert_count} "
