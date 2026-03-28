@@ -313,6 +313,7 @@ def main():
         if opcode == OPCODE_WRITE:
             ps.write_bytes_total += event.size
             ps.write_count += 1
+            ds.record_write_bytes(event.size)
             if len(ps.paths_written) < 1000:
                 ps.paths_written.add(full_path)
         elif opcode == 2:  # READ (sensor opcode)

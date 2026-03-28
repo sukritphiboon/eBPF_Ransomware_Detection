@@ -1,6 +1,6 @@
 import {
   ResponsiveContainer, ComposedChart, Area, Line, XAxis, YAxis,
-  CartesianGrid, Tooltip, ReferenceLine,
+  CartesianGrid, Tooltip,
 } from 'recharts'
 import type { TimelinePoint } from '../types'
 
@@ -63,57 +63,26 @@ export function TimelineChart({ data, threshold, onPointClick }: Props) {
           </ResponsiveContainer>
         </div>
 
-        {/* Max Probability Chart — clickable */}
+        {/* Write Rate Chart */}
         <div style={{ flex: '1 1 45%', minWidth: '400px' }}>
           <div style={{ color: '#777', fontSize: '11px', marginBottom: '4px' }}>
-            MAX PROBABILITY (click point for details)
+            WRITE RATE (KB/s)
           </div>
           <ResponsiveContainer width="100%" height={180}>
-            <ComposedChart
-              data={data}
-              onClick={(e) => {
-                if (e?.activePayload?.[0]?.payload) {
-                  const point = e.activePayload[0].payload as TimelinePoint
-                  if (point.top_pid && onPointClick) {
-                    onPointClick(point.top_pid)
-                  }
-                }
-              }}
-              style={{ cursor: 'pointer' }}
-            >
+            <ComposedChart data={data}>
               <CartesianGrid strokeDasharray="3 3" stroke="#333" />
               <XAxis
                 dataKey="t" tickFormatter={formatTime}
                 stroke="#666" fontSize={10}
               />
-              <YAxis domain={[0, 1]} stroke="#666" fontSize={10} />
+              <YAxis stroke="#666" fontSize={10} />
               <Tooltip
                 contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333', fontSize: '12px' }}
                 labelFormatter={(v) => `Uptime: ${formatTime(v as number)}`}
-                formatter={(value: number, _name: string, props: { payload: TimelinePoint }) => {
-                  const p = props.payload
-                  return [
-                    `${value.toFixed(4)} (PID=${p.top_pid ?? '-'} ${p.top_comm ?? ''})`,
-                    'Max Prob',
-                  ]
-                }}
               />
-              <ReferenceLine
-                y={threshold} stroke="#ef4444" strokeDasharray="6 3"
-                label={{ value: `Threshold ${threshold}`, fill: '#ef4444', fontSize: 10, position: 'right' }}
-              />
-              <defs>
-                <linearGradient id="probGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#ef4444" stopOpacity={0.3} />
-                  <stop offset={`${(1 - threshold) * 100}%`} stopColor="#ef4444" stopOpacity={0.1} />
-                  <stop offset={`${(1 - threshold) * 100}%`} stopColor="#22c55e" stopOpacity={0.1} />
-                  <stop offset="100%" stopColor="#22c55e" stopOpacity={0.05} />
-                </linearGradient>
-              </defs>
               <Area
-                type="monotone" dataKey="max_prob" name="Max Prob"
-                fill="url(#probGrad)" stroke="#f59e0b" strokeWidth={2}
-                dot={false} activeDot={{ r: 5, fill: '#f59e0b', cursor: 'pointer' }}
+                type="monotone" dataKey="write_kbps" name="Write KB/s"
+                fill="rgba(239, 68, 68, 0.15)" stroke="#ef4444" strokeWidth={1.5}
               />
             </ComposedChart>
           </ResponsiveContainer>

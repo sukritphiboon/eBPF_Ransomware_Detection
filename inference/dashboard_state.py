@@ -29,6 +29,11 @@ class DashboardState:
         self._current_bucket_count = 0
         self._current_bucket_time = int(time.monotonic())
 
+        # Write bytes tracking for write rate (KB/s)
+        self._prev_total_write_bytes = 0
+        self._total_write_bytes = 0
+        self._write_kbps = 0.0
+
         # Timeline history (last 120 data points = ~2 minutes at 1 Hz)
         self._timeline = deque(maxlen=120)
 
@@ -79,6 +84,10 @@ class DashboardState:
             self._rate_buckets.append(self._current_bucket_count)
             self._current_bucket_count = 0
             self._current_bucket_time = now_sec
+
+    def record_write_bytes(self, nbytes):
+        """Called per write event to accumulate total write bytes."""
+        self._total_write_bytes += nbytes
 
     def record_lost(self, count):
         """Called when ringbuf drops are detected via BPF drop_count array."""
@@ -165,12 +174,18 @@ class DashboardState:
             cpu_user = 0.0
             cpu_sys = 0.0
 
+        # Compute write rate (KB/s) from delta
+        write_delta = self._total_write_bytes - self._prev_total_write_bytes
+        self._write_kbps = round(write_delta / 1024 / max(self.update_interval, 0.1), 1)
+        self._prev_total_write_bytes = self._total_write_bytes
+
         # Record timeline point
         self._timeline.append({
             "t": round(uptime, 1),
             "rate": round(rate, 1),
             "pids": len(self._pid_data),
             "max_prob": round(max_prob, 4),
+            "write_kbps": self._write_kbps,
             "top_pid": top_pid["pid"] if top_pid else None,
             "top_comm": top_pid["comm"] if top_pid else None,
             "lost": self.lost_events,

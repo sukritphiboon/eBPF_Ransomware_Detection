@@ -49,6 +49,7 @@ export interface TimelinePoint {
   rate: number
   pids: number
   max_prob: number
+  write_kbps: number
   top_pid: number | null
   top_comm: string | null
   lost: number
