@@ -25,6 +25,9 @@ sensor:
     - gvfs-udisks2-vo
     - upowerd
     - gmain
+    - gdbus
+    - ibus-daemon
+    - ibus-engine-sim
     - timeshift
     # Wrapper processes (no I/O payload of their own)
     - nohup
