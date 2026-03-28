@@ -10,7 +10,7 @@ model:
 sensor:
   disk_prefix: all                      # monitor all disks (real-world ransomware encrypts everything)
   stale_timeout: 120
-  ringbuf_size_mb: 16            # shared ring buffer across all CPUs (not per-CPU)
+  ringbuf_size_mb: 32            # shared ring buffer across all CPUs (not per-CPU)
   blacklist:
     # VM/Desktop noise (lab environment only — remove on production server)
     - gnome-shell
@@ -21,10 +21,14 @@ sensor:
     - KMS thread
     - gnome-terminal-
     - "rs:main Q:Reg"
+    - systemd-oomd
+    - gvfs-udisks2-vo
+    - upowerd
+    - gmain
     # Wrapper processes (no I/O payload of their own)
     - nohup
     - sudo
-    # System daemons removed — heuristics layer handles them:
+    # System daemons handled by heuristics (NOT blacklisted):
     # rsyslogd, sshd, sftp-server, systemd, snapd, dpkg, aptd, depmod, packagekitd
 
 alert:
