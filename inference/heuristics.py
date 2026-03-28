@@ -43,6 +43,7 @@ TRUSTED_PROCESSES = {
     "cp", "mv", "rsync", "tar", "gzip", "bzip2", "xz",
     "cat", "head", "tail", "less", "more", "grep", "find",
     "man", "info", "python3", "python", "pip", "node", "npm",
+    "xdg-document-po", "xdg-desktop-por", "tracker-miner-f",
 }
 
 

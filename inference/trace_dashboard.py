@@ -473,6 +473,7 @@ def main():
                     if total > 0:
                         drop_pids[pid_key] = total
                 ds.drop_by_pid = drop_pids
+                ds.snapshot_enabled = alert_handler._snapshot_enabled
                 log.info("events=%s dropped=%d pids=%d alerts=%d cleaned=%d",
                          f"{ds.total_events:,}", ds.lost_events,
                          stats["active_pids"], alert_handler.alert_count, cleaned)

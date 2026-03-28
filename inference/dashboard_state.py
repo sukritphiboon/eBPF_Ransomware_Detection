@@ -51,6 +51,8 @@ class DashboardState:
         self._filtered_comms = {}
         # Per-PID drop counts (set by main loop from BPF map)
         self.drop_by_pid = {}  # {pid: count}
+        # Snapshot toggle (set by alert_handler reference)
+        self.snapshot_enabled = False
 
         # Runtime whitelist (shared with web_server via reference)
         self.runtime_whitelist = set()  # set of bytes (process names)
@@ -244,6 +246,7 @@ class DashboardState:
             alerts = list(self._alerts)
 
         return {
+            "snapshot_enabled": self.snapshot_enabled,
             "total_events": self.total_events,
             "total_hooked": self.total_hooked,
             "hooked_pids": len(self.hooked_pids),

@@ -66,6 +66,7 @@ export interface TimelinePoint {
 }
 
 export interface DashboardSnapshot {
+  snapshot_enabled: boolean
   total_events: number
   total_hooked: number
   hooked_pids: number

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis,
   CartesianGrid, Tooltip,
@@ -110,6 +111,45 @@ export function ResourcePage({ data, timeline }: Props) {
             )}
           </div>
         ))}
+      </div>
+
+      {/* Snapshot Toggle */}
+      <div style={{
+        marginTop: '20px',
+        backgroundColor: 'rgba(255,255,255,0.02)',
+        border: '1px solid #222',
+        borderRadius: '8px',
+        padding: '12px 16px',
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+      }}>
+        <div>
+          <div style={{ color: '#888', fontSize: '11px', letterSpacing: '0.5px' }}>
+            AUTO SNAPSHOT ON ALERT
+          </div>
+          <div style={{ fontSize: '11px', color: '#555', marginTop: '4px' }}>
+            {data.snapshot_enabled
+              ? 'Filesystem snapshot will be created before quarantine (Timeshift/btrfs/LVM)'
+              : 'Snapshot disabled — only SIGSTOP quarantine on alert'}
+          </div>
+        </div>
+        <button
+          onClick={async () => {
+            await fetch('/api/snapshot/toggle', { method: 'POST' })
+          }}
+          style={{
+            padding: '8px 20px',
+            borderRadius: '6px',
+            border: 'none',
+            cursor: 'pointer',
+            fontSize: '13px',
+            fontWeight: 600,
+            fontFamily: 'inherit',
+            backgroundColor: data.snapshot_enabled ? 'rgba(34, 197, 94, 0.2)' : 'rgba(107, 114, 128, 0.2)',
+            color: data.snapshot_enabled ? '#22c55e' : '#999',
+          }}
+        >
+          {data.snapshot_enabled ? 'ON' : 'OFF'}
+        </button>
       </div>
 
       {/* Filtered Processes */}

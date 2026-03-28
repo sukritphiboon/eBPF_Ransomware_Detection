@@ -93,6 +93,22 @@ def create_app(dashboard_state, alert_handler=None):
             dashboard_state.runtime_whitelist.add(comm.encode())
         return jsonify({"status": "added", "comm": comm})
 
+    # ── Snapshot toggle ─────────────────────────────────────────────────────
+    @app.route("/api/snapshot", methods=["GET"])
+    def api_snapshot_status():
+        enabled = alert_handler._snapshot_enabled if alert_handler else False
+        return jsonify({"snapshot_enabled": enabled})
+
+    @app.route("/api/snapshot/toggle", methods=["POST"])
+    def api_snapshot_toggle():
+        if not alert_handler:
+            return jsonify({"status": "error", "message": "no alert handler"}), 500
+        alert_handler._snapshot_enabled = not alert_handler._snapshot_enabled
+        return jsonify({
+            "status": "toggled",
+            "snapshot_enabled": alert_handler._snapshot_enabled,
+        })
+
     @app.route("/api/whitelist/remove", methods=["POST"])
     def api_whitelist_remove():
         data = request.get_json() or {}
