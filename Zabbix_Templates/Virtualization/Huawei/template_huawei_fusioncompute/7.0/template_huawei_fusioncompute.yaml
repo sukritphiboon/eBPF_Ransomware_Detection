@@ -1,0 +1,1024 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: c8d61c08bf0c4b9eb6ad93e4c5e2014f
+      name: 'Templates/Virtualization'
+  templates:
+    - uuid: a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6
+      template: 'Huawei FusionCompute by HTTP'
+      name: 'Huawei FusionCompute by HTTP'
+      description: |
+        Monitor Huawei FusionCompute 8.x VRM via REST API (HTTPS port 7443).
+
+        Supports:
+        - VRM session management (token-based auth)
+        - Cluster discovery and monitoring
+        - Host (CNA) discovery and monitoring (CPU, memory, network, disk)
+        - VM discovery and monitoring (vCPU, vMemory, vDisk, vNIC)
+        - Datastore discovery and monitoring (capacity, usage)
+        - Alarm collection
+
+        Requirements:
+        - FusionCompute 8.x with VRM REST API enabled
+        - Zabbix server/proxy with HTTPS access to VRM port 7443
+        - VRM user account with read-only (or higher) privileges
+
+        Template version: 1.0.0
+        Author: sukritphiboon
+      groups:
+        - name: 'Templates/Virtualization'
+      macros:
+        - macro: '{$FC.API.PORT}'
+          value: '7443'
+          description: 'VRM REST API HTTPS port.'
+        - macro: '{$FC.API.SCHEME}'
+          value: 'https'
+          description: 'HTTP scheme (https recommended).'
+        - macro: '{$FC.USER}'
+          value: 'zabbix_readonly'
+          description: 'VRM API username.'
+        - macro: '{$FC.PASSWORD}'
+          value: ''
+          type: SECRET_TEXT
+          description: 'VRM API password.'
+        - macro: '{$FC.TOKEN.TTL}'
+          value: '1500'
+          description: 'Token refresh interval in seconds (default 25 min, token expires at 30 min).'
+        - macro: '{$FC.CPU.UTIL.WARN}'
+          value: '80'
+          description: 'Host CPU utilization warning threshold (%).'
+        - macro: '{$FC.CPU.UTIL.HIGH}'
+          value: '90'
+          description: 'Host CPU utilization high threshold (%).'
+        - macro: '{$FC.MEM.UTIL.WARN}'
+          value: '80'
+          description: 'Host memory utilization warning threshold (%).'
+        - macro: '{$FC.MEM.UTIL.HIGH}'
+          value: '90'
+          description: 'Host memory utilization high threshold (%).'
+        - macro: '{$FC.DS.UTIL.WARN}'
+          value: '80'
+          description: 'Datastore utilization warning threshold (%).'
+        - macro: '{$FC.DS.UTIL.HIGH}'
+          value: '90'
+          description: 'Datastore utilization high threshold (%).'
+        - macro: '{$FC.VM.CPU.UTIL.WARN}'
+          value: '85'
+          description: 'VM CPU utilization warning threshold (%).'
+        - macro: '{$FC.VM.MEM.UTIL.WARN}'
+          value: '85'
+          description: 'VM memory utilization warning threshold (%).'
+
+      # ========================================================================
+      # ITEMS - VRM Level
+      # ========================================================================
+      items:
+        # --- Authentication: Get session token ---
+        - uuid: b1000001000000000000000000000001
+          name: 'FusionCompute: Get auth token'
+          type: HTTP_AGENT
+          key: fc.auth.token
+          delay: '{$FC.TOKEN.TTL}'
+          history: 0d
+          trends: 0d
+          value_type: TEXT
+          description: 'Authenticate to VRM and retrieve session token.'
+          url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}/service/session'
+          request_method: POST
+          post_type: JSON
+          posts: |
+            {
+              "userName": "{$FC.USER}",
+              "password": "{$FC.PASSWORD}"
+            }
+          headers:
+            - name: Content-Type
+              value: application/json
+            - name: Accept
+              value: application/json;charset=UTF-8
+          retrieve_mode: HEADERS
+          ssl_verify_peer: 'NO'
+          ssl_verify_host: 'NO'
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - 'X-Auth-Token:\s*(.+)'
+                - \1
+
+        # --- Get site URI (needed for all subsequent calls) ---
+        - uuid: b1000001000000000000000000000002
+          name: 'FusionCompute: Get site URI'
+          type: HTTP_AGENT
+          key: fc.site.uri
+          delay: 1h
+          history: 7d
+          trends: 0d
+          value_type: TEXT
+          description: 'Retrieve the site URI from VRM.'
+          url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}/service/sites'
+          headers:
+            - name: X-Auth-Token
+              value: '{ITEM.VALUE(fc.auth.token)}'
+            - name: Accept
+              value: application/json;charset=UTF-8
+          ssl_verify_peer: 'NO'
+          ssl_verify_host: 'NO'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.sites[0].uri'
+
+        # --- VRM: Get alarms raw data ---
+        - uuid: b1000001000000000000000000000003
+          name: 'FusionCompute: Get alarms'
+          type: HTTP_AGENT
+          key: fc.alarms.raw
+          delay: 5m
+          history: 0d
+          trends: 0d
+          value_type: TEXT
+          description: 'Get all active alarms from VRM.'
+          url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{ITEM.VALUE(fc.site.uri)}/alarms?activeAlarms=true'
+          headers:
+            - name: X-Auth-Token
+              value: '{ITEM.VALUE(fc.auth.token)}'
+            - name: Accept
+              value: application/json;charset=UTF-8
+          ssl_verify_peer: 'NO'
+          ssl_verify_host: 'NO'
+
+        # --- Alarm counts (dependent items) ---
+        - uuid: b1000001000000000000000000000004
+          name: 'FusionCompute: Critical alarms'
+          type: DEPENDENT
+          key: fc.alarms.critical
+          delay: '0'
+          value_type: UNSIGNED
+          description: 'Number of active critical alarms.'
+          master_item:
+            key: fc.alarms.raw
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.alarms[?(@.alarmLevel=="critical")]'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '[]'
+            - type: JSONPATH
+              parameters:
+                - '$.length()'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+          triggers:
+            - uuid: t1000001000000000000000000000001
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.alarms.critical)>0'
+              name: 'FusionCompute: Critical alarm active (count: {ITEM.LASTVALUE1})'
+              priority: HIGH
+              description: 'One or more critical alarms are active on FusionCompute.'
+
+        - uuid: b1000001000000000000000000000005
+          name: 'FusionCompute: Major alarms'
+          type: DEPENDENT
+          key: fc.alarms.major
+          delay: '0'
+          value_type: UNSIGNED
+          description: 'Number of active major alarms.'
+          master_item:
+            key: fc.alarms.raw
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.alarms[?(@.alarmLevel=="major")]'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '[]'
+            - type: JSONPATH
+              parameters:
+                - '$.length()'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+          triggers:
+            - uuid: t1000001000000000000000000000002
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.alarms.major)>0'
+              name: 'FusionCompute: Major alarm active (count: {ITEM.LASTVALUE1})'
+              priority: AVERAGE
+              description: 'One or more major alarms are active on FusionCompute.'
+
+        - uuid: b1000001000000000000000000000006
+          name: 'FusionCompute: Minor alarms'
+          type: DEPENDENT
+          key: fc.alarms.minor
+          delay: '0'
+          value_type: UNSIGNED
+          description: 'Number of active minor alarms.'
+          master_item:
+            key: fc.alarms.raw
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.alarms[?(@.alarmLevel=="minor")]'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '[]'
+            - type: JSONPATH
+              parameters:
+                - '$.length()'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+
+        # --- VRM availability check ---
+        - uuid: b1000001000000000000000000000007
+          name: 'FusionCompute: API health check'
+          type: HTTP_AGENT
+          key: fc.api.health
+          delay: 1m
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          description: 'Check VRM REST API availability. Returns 1 if reachable, 0 otherwise.'
+          url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}/service/versions'
+          headers:
+            - name: Accept
+              value: application/json;charset=UTF-8
+          ssl_verify_peer: 'NO'
+          ssl_verify_host: 'NO'
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '"versions"'
+                - '1'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '0'
+          triggers:
+            - uuid: t1000001000000000000000000000003
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.api.health)=0'
+              name: 'FusionCompute: VRM API is unreachable'
+              priority: DISASTER
+              description: 'Cannot reach VRM REST API on {HOST.CONN}:{$FC.API.PORT}.'
+
+      # ========================================================================
+      # DISCOVERY RULES
+      # ========================================================================
+      discovery_rules:
+        # ==================================================================
+        # Host (CNA) Discovery
+        # ==================================================================
+        - uuid: d1000001000000000000000000000001
+          name: 'FusionCompute: Host discovery'
+          type: HTTP_AGENT
+          key: fc.hosts.discovery
+          delay: 1h
+          description: 'Discover all CNA hosts from VRM.'
+          url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{ITEM.VALUE(fc.site.uri)}/hosts'
+          headers:
+            - name: X-Auth-Token
+              value: '{ITEM.VALUE(fc.auth.token)}'
+            - name: Accept
+              value: application/json;charset=UTF-8
+          ssl_verify_peer: 'NO'
+          ssl_verify_host: 'NO'
+          lld_macro_paths:
+            - lld_macro: '{#HOST_URI}'
+              path: '$.uri'
+            - lld_macro: '{#HOST_NAME}'
+              path: '$.name'
+            - lld_macro: '{#HOST_IP}'
+              path: '$.ip'
+            - lld_macro: '{#HOST_STATUS}'
+              path: '$.status'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.hosts[*]'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '[]'
+
+          # --- Host item prototypes ---
+          item_prototypes:
+            - uuid: p1000001000000000000000000000001
+              name: 'Host [{#HOST_NAME}]: Get monitor data'
+              type: HTTP_AGENT
+              key: 'fc.host.monitor.raw[{#HOST_URI}]'
+              delay: 5m
+              history: 0d
+              trends: 0d
+              value_type: TEXT
+              description: 'Raw monitor data for host {#HOST_NAME}.'
+              url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{#HOST_URI}/monitor'
+              headers:
+                - name: X-Auth-Token
+                  value: '{ITEM.VALUE(fc.auth.token)}'
+                - name: Accept
+                  value: application/json;charset=UTF-8
+              ssl_verify_peer: 'NO'
+              ssl_verify_host: 'NO'
+
+            - uuid: p1000001000000000000000000000002
+              name: 'Host [{#HOST_NAME}]: CPU utilization'
+              type: DEPENDENT
+              key: 'fc.host.cpu.util[{#HOST_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: '%'
+              description: 'CPU utilization percentage for host {#HOST_NAME}.'
+              master_item:
+                key: 'fc.host.monitor.raw[{#HOST_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="cpu_usage")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: cpu
+
+            - uuid: p1000001000000000000000000000003
+              name: 'Host [{#HOST_NAME}]: Memory utilization'
+              type: DEPENDENT
+              key: 'fc.host.mem.util[{#HOST_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: '%'
+              description: 'Memory utilization percentage for host {#HOST_NAME}.'
+              master_item:
+                key: 'fc.host.monitor.raw[{#HOST_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="mem_usage")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: memory
+
+            - uuid: p1000001000000000000000000000004
+              name: 'Host [{#HOST_NAME}]: Disk I/O read rate'
+              type: DEPENDENT
+              key: 'fc.host.disk.read[{#HOST_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: Bps
+              description: 'Disk read throughput for host {#HOST_NAME}.'
+              master_item:
+                key: 'fc.host.monitor.raw[{#HOST_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="disk_io_in")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: disk
+
+            - uuid: p1000001000000000000000000000005
+              name: 'Host [{#HOST_NAME}]: Disk I/O write rate'
+              type: DEPENDENT
+              key: 'fc.host.disk.write[{#HOST_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: Bps
+              description: 'Disk write throughput for host {#HOST_NAME}.'
+              master_item:
+                key: 'fc.host.monitor.raw[{#HOST_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="disk_io_out")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: disk
+
+            - uuid: p1000001000000000000000000000006
+              name: 'Host [{#HOST_NAME}]: Network incoming traffic'
+              type: DEPENDENT
+              key: 'fc.host.net.in[{#HOST_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: bps
+              description: 'Network incoming traffic for host {#HOST_NAME}.'
+              master_item:
+                key: 'fc.host.monitor.raw[{#HOST_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="nic_byte_in")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: network
+
+            - uuid: p1000001000000000000000000000007
+              name: 'Host [{#HOST_NAME}]: Network outgoing traffic'
+              type: DEPENDENT
+              key: 'fc.host.net.out[{#HOST_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: bps
+              description: 'Network outgoing traffic for host {#HOST_NAME}.'
+              master_item:
+                key: 'fc.host.monitor.raw[{#HOST_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="nic_byte_out")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: network
+
+            - uuid: p1000001000000000000000000000008
+              name: 'Host [{#HOST_NAME}]: Status'
+              type: HTTP_AGENT
+              key: 'fc.host.status[{#HOST_URI}]'
+              delay: 5m
+              history: 7d
+              trends: 90d
+              value_type: TEXT
+              description: 'Running status of host {#HOST_NAME}.'
+              url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{#HOST_URI}'
+              headers:
+                - name: X-Auth-Token
+                  value: '{ITEM.VALUE(fc.auth.token)}'
+                - name: Accept
+                  value: application/json;charset=UTF-8
+              ssl_verify_peer: 'NO'
+              ssl_verify_host: 'NO'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.status'
+
+          # --- Host trigger prototypes ---
+          trigger_prototypes:
+            - uuid: t2000001000000000000000000000001
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.host.cpu.util[{#HOST_URI}])>{$FC.CPU.UTIL.HIGH}'
+              name: 'Host [{#HOST_NAME}]: CPU utilization is too high (>{$FC.CPU.UTIL.HIGH}%)'
+              priority: HIGH
+              description: 'Host {#HOST_NAME} CPU utilization has exceeded {$FC.CPU.UTIL.HIGH}%.'
+            - uuid: t2000001000000000000000000000002
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.host.cpu.util[{#HOST_URI}])>{$FC.CPU.UTIL.WARN}'
+              name: 'Host [{#HOST_NAME}]: CPU utilization is high (>{$FC.CPU.UTIL.WARN}%)'
+              priority: WARNING
+              description: 'Host {#HOST_NAME} CPU utilization has exceeded {$FC.CPU.UTIL.WARN}%.'
+              dependencies:
+                - name: 'Host [{#HOST_NAME}]: CPU utilization is too high (>{$FC.CPU.UTIL.HIGH}%)'
+                  expression: 'last(/Huawei FusionCompute by HTTP/fc.host.cpu.util[{#HOST_URI}])>{$FC.CPU.UTIL.HIGH}'
+            - uuid: t2000001000000000000000000000003
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.host.mem.util[{#HOST_URI}])>{$FC.MEM.UTIL.HIGH}'
+              name: 'Host [{#HOST_NAME}]: Memory utilization is too high (>{$FC.MEM.UTIL.HIGH}%)'
+              priority: HIGH
+              description: 'Host {#HOST_NAME} memory utilization has exceeded {$FC.MEM.UTIL.HIGH}%.'
+            - uuid: t2000001000000000000000000000004
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.host.mem.util[{#HOST_URI}])>{$FC.MEM.UTIL.WARN}'
+              name: 'Host [{#HOST_NAME}]: Memory utilization is high (>{$FC.MEM.UTIL.WARN}%)'
+              priority: WARNING
+              description: 'Host {#HOST_NAME} memory utilization has exceeded {$FC.MEM.UTIL.WARN}%.'
+              dependencies:
+                - name: 'Host [{#HOST_NAME}]: Memory utilization is too high (>{$FC.MEM.UTIL.HIGH}%)'
+                  expression: 'last(/Huawei FusionCompute by HTTP/fc.host.mem.util[{#HOST_URI}])>{$FC.MEM.UTIL.HIGH}'
+            - uuid: t2000001000000000000000000000005
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.host.status[{#HOST_URI}])<>"normal"'
+              name: 'Host [{#HOST_NAME}]: Status is not normal ({ITEM.LASTVALUE1})'
+              priority: HIGH
+              description: 'Host {#HOST_NAME} status is {ITEM.LASTVALUE1}.'
+
+        # ==================================================================
+        # VM Discovery
+        # ==================================================================
+        - uuid: d1000001000000000000000000000002
+          name: 'FusionCompute: VM discovery'
+          type: HTTP_AGENT
+          key: fc.vms.discovery
+          delay: 1h
+          description: 'Discover all virtual machines from VRM.'
+          url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{ITEM.VALUE(fc.site.uri)}/vms'
+          headers:
+            - name: X-Auth-Token
+              value: '{ITEM.VALUE(fc.auth.token)}'
+            - name: Accept
+              value: application/json;charset=UTF-8
+          ssl_verify_peer: 'NO'
+          ssl_verify_host: 'NO'
+          lld_macro_paths:
+            - lld_macro: '{#VM_URI}'
+              path: '$.uri'
+            - lld_macro: '{#VM_NAME}'
+              path: '$.name'
+            - lld_macro: '{#VM_STATUS}'
+              path: '$.status'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.vms[*]'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '[]'
+
+          item_prototypes:
+            - uuid: p2000001000000000000000000000001
+              name: 'VM [{#VM_NAME}]: Get monitor data'
+              type: HTTP_AGENT
+              key: 'fc.vm.monitor.raw[{#VM_URI}]'
+              delay: 5m
+              history: 0d
+              trends: 0d
+              value_type: TEXT
+              description: 'Raw monitor data for VM {#VM_NAME}.'
+              url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{#VM_URI}/monitor'
+              headers:
+                - name: X-Auth-Token
+                  value: '{ITEM.VALUE(fc.auth.token)}'
+                - name: Accept
+                  value: application/json;charset=UTF-8
+              ssl_verify_peer: 'NO'
+              ssl_verify_host: 'NO'
+
+            - uuid: p2000001000000000000000000000002
+              name: 'VM [{#VM_NAME}]: CPU utilization'
+              type: DEPENDENT
+              key: 'fc.vm.cpu.util[{#VM_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: '%'
+              description: 'CPU utilization for VM {#VM_NAME}.'
+              master_item:
+                key: 'fc.vm.monitor.raw[{#VM_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="cpu_usage")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: cpu
+
+            - uuid: p2000001000000000000000000000003
+              name: 'VM [{#VM_NAME}]: Memory utilization'
+              type: DEPENDENT
+              key: 'fc.vm.mem.util[{#VM_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: '%'
+              description: 'Memory utilization for VM {#VM_NAME}.'
+              master_item:
+                key: 'fc.vm.monitor.raw[{#VM_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="mem_usage")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: memory
+
+            - uuid: p2000001000000000000000000000004
+              name: 'VM [{#VM_NAME}]: Disk read rate'
+              type: DEPENDENT
+              key: 'fc.vm.disk.read[{#VM_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: Bps
+              description: 'Disk read throughput for VM {#VM_NAME}.'
+              master_item:
+                key: 'fc.vm.monitor.raw[{#VM_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="disk_io_in")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: disk
+
+            - uuid: p2000001000000000000000000000005
+              name: 'VM [{#VM_NAME}]: Disk write rate'
+              type: DEPENDENT
+              key: 'fc.vm.disk.write[{#VM_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: Bps
+              description: 'Disk write throughput for VM {#VM_NAME}.'
+              master_item:
+                key: 'fc.vm.monitor.raw[{#VM_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="disk_io_out")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: disk
+
+            - uuid: p2000001000000000000000000000006
+              name: 'VM [{#VM_NAME}]: Network incoming traffic'
+              type: DEPENDENT
+              key: 'fc.vm.net.in[{#VM_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: bps
+              description: 'Network incoming traffic for VM {#VM_NAME}.'
+              master_item:
+                key: 'fc.vm.monitor.raw[{#VM_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="nic_byte_in")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: network
+
+            - uuid: p2000001000000000000000000000007
+              name: 'VM [{#VM_NAME}]: Network outgoing traffic'
+              type: DEPENDENT
+              key: 'fc.vm.net.out[{#VM_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: bps
+              description: 'Network outgoing traffic for VM {#VM_NAME}.'
+              master_item:
+                key: 'fc.vm.monitor.raw[{#VM_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.items[?(@.metricId=="nic_byte_out")].value.first()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: network
+
+            - uuid: p2000001000000000000000000000008
+              name: 'VM [{#VM_NAME}]: Power state'
+              type: HTTP_AGENT
+              key: 'fc.vm.status[{#VM_URI}]'
+              delay: 5m
+              history: 7d
+              trends: 0d
+              value_type: TEXT
+              description: 'Power state of VM {#VM_NAME} (running, stopped, suspended, etc.).'
+              url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{#VM_URI}'
+              headers:
+                - name: X-Auth-Token
+                  value: '{ITEM.VALUE(fc.auth.token)}'
+                - name: Accept
+                  value: application/json;charset=UTF-8
+              ssl_verify_peer: 'NO'
+              ssl_verify_host: 'NO'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.status'
+
+          trigger_prototypes:
+            - uuid: t3000001000000000000000000000001
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.vm.cpu.util[{#VM_URI}])>{$FC.VM.CPU.UTIL.WARN}'
+              name: 'VM [{#VM_NAME}]: CPU utilization is high (>{$FC.VM.CPU.UTIL.WARN}%)'
+              priority: WARNING
+              description: 'VM {#VM_NAME} CPU utilization has exceeded {$FC.VM.CPU.UTIL.WARN}%.'
+            - uuid: t3000001000000000000000000000002
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.vm.mem.util[{#VM_URI}])>{$FC.VM.MEM.UTIL.WARN}'
+              name: 'VM [{#VM_NAME}]: Memory utilization is high (>{$FC.VM.MEM.UTIL.WARN}%)'
+              priority: WARNING
+              description: 'VM {#VM_NAME} memory utilization has exceeded {$FC.VM.MEM.UTIL.WARN}%.'
+            - uuid: t3000001000000000000000000000003
+              expression: 'change(/Huawei FusionCompute by HTTP/fc.vm.status[{#VM_URI}])=1 and last(/Huawei FusionCompute by HTTP/fc.vm.status[{#VM_URI}])="stopped"'
+              name: 'VM [{#VM_NAME}]: Has been stopped'
+              priority: WARNING
+              description: 'VM {#VM_NAME} power state changed to stopped.'
+
+        # ==================================================================
+        # Cluster Discovery
+        # ==================================================================
+        - uuid: d1000001000000000000000000000003
+          name: 'FusionCompute: Cluster discovery'
+          type: HTTP_AGENT
+          key: fc.clusters.discovery
+          delay: 1h
+          description: 'Discover all clusters from VRM.'
+          url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{ITEM.VALUE(fc.site.uri)}/clusters'
+          headers:
+            - name: X-Auth-Token
+              value: '{ITEM.VALUE(fc.auth.token)}'
+            - name: Accept
+              value: application/json;charset=UTF-8
+          ssl_verify_peer: 'NO'
+          ssl_verify_host: 'NO'
+          lld_macro_paths:
+            - lld_macro: '{#CLUSTER_URI}'
+              path: '$.uri'
+            - lld_macro: '{#CLUSTER_NAME}'
+              path: '$.name'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.clusters[*]'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '[]'
+
+          item_prototypes:
+            - uuid: p3000001000000000000000000000001
+              name: 'Cluster [{#CLUSTER_NAME}]: Get details'
+              type: HTTP_AGENT
+              key: 'fc.cluster.detail[{#CLUSTER_URI}]'
+              delay: 10m
+              history: 0d
+              trends: 0d
+              value_type: TEXT
+              description: 'Detailed info for cluster {#CLUSTER_NAME}.'
+              url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{#CLUSTER_URI}'
+              headers:
+                - name: X-Auth-Token
+                  value: '{ITEM.VALUE(fc.auth.token)}'
+                - name: Accept
+                  value: application/json;charset=UTF-8
+              ssl_verify_peer: 'NO'
+              ssl_verify_host: 'NO'
+
+            - uuid: p3000001000000000000000000000002
+              name: 'Cluster [{#CLUSTER_NAME}]: Total CPU (MHz)'
+              type: DEPENDENT
+              key: 'fc.cluster.cpu.total[{#CLUSTER_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: MHz
+              master_item:
+                key: 'fc.cluster.detail[{#CLUSTER_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.cpuResource.totalSizeMHz'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: cpu
+
+            - uuid: p3000001000000000000000000000003
+              name: 'Cluster [{#CLUSTER_NAME}]: Used CPU (MHz)'
+              type: DEPENDENT
+              key: 'fc.cluster.cpu.used[{#CLUSTER_URI}]'
+              delay: '0'
+              value_type: FLOAT
+              units: MHz
+              master_item:
+                key: 'fc.cluster.detail[{#CLUSTER_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.cpuResource.allocatedSizeMHz'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+              tags:
+                - tag: component
+                  value: cpu
+
+            - uuid: p3000001000000000000000000000004
+              name: 'Cluster [{#CLUSTER_NAME}]: Total memory (bytes)'
+              type: DEPENDENT
+              key: 'fc.cluster.mem.total[{#CLUSTER_URI}]'
+              delay: '0'
+              value_type: UNSIGNED
+              units: B
+              master_item:
+                key: 'fc.cluster.detail[{#CLUSTER_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.memResource.totalSizeMB'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: MULTIPLIER
+                  parameters:
+                    - '1048576'
+              tags:
+                - tag: component
+                  value: memory
+
+            - uuid: p3000001000000000000000000000005
+              name: 'Cluster [{#CLUSTER_NAME}]: Used memory (bytes)'
+              type: DEPENDENT
+              key: 'fc.cluster.mem.used[{#CLUSTER_URI}]'
+              delay: '0'
+              value_type: UNSIGNED
+              units: B
+              master_item:
+                key: 'fc.cluster.detail[{#CLUSTER_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.memResource.allocatedSizeMB'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: MULTIPLIER
+                  parameters:
+                    - '1048576'
+              tags:
+                - tag: component
+                  value: memory
+
+            - uuid: p3000001000000000000000000000006
+              name: 'Cluster [{#CLUSTER_NAME}]: Host count'
+              type: DEPENDENT
+              key: 'fc.cluster.hosts.count[{#CLUSTER_URI}]'
+              delay: '0'
+              value_type: UNSIGNED
+              master_item:
+                key: 'fc.cluster.detail[{#CLUSTER_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.hostNum'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+
+            - uuid: p3000001000000000000000000000007
+              name: 'Cluster [{#CLUSTER_NAME}]: HA enabled'
+              type: DEPENDENT
+              key: 'fc.cluster.ha[{#CLUSTER_URI}]'
+              delay: '0'
+              value_type: TEXT
+              master_item:
+                key: 'fc.cluster.detail[{#CLUSTER_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.isHA'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: 'unknown'
+
+        # ==================================================================
+        # Datastore Discovery
+        # ==================================================================
+        - uuid: d1000001000000000000000000000004
+          name: 'FusionCompute: Datastore discovery'
+          type: HTTP_AGENT
+          key: fc.datastores.discovery
+          delay: 1h
+          description: 'Discover all datastores from VRM.'
+          url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{ITEM.VALUE(fc.site.uri)}/datastores'
+          headers:
+            - name: X-Auth-Token
+              value: '{ITEM.VALUE(fc.auth.token)}'
+            - name: Accept
+              value: application/json;charset=UTF-8
+          ssl_verify_peer: 'NO'
+          ssl_verify_host: 'NO'
+          lld_macro_paths:
+            - lld_macro: '{#DS_URI}'
+              path: '$.uri'
+            - lld_macro: '{#DS_NAME}'
+              path: '$.name'
+            - lld_macro: '{#DS_TYPE}'
+              path: '$.storageType'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.datastores[*]'
+              error_handler: CUSTOM_VALUE
+              error_handler_params: '[]'
+
+          item_prototypes:
+            - uuid: p4000001000000000000000000000001
+              name: 'Datastore [{#DS_NAME}]: Get details'
+              type: HTTP_AGENT
+              key: 'fc.ds.detail[{#DS_URI}]'
+              delay: 10m
+              history: 0d
+              trends: 0d
+              value_type: TEXT
+              description: 'Detailed info for datastore {#DS_NAME}.'
+              url: '{$FC.API.SCHEME}://{HOST.CONN}:{$FC.API.PORT}{#DS_URI}'
+              headers:
+                - name: X-Auth-Token
+                  value: '{ITEM.VALUE(fc.auth.token)}'
+                - name: Accept
+                  value: application/json;charset=UTF-8
+              ssl_verify_peer: 'NO'
+              ssl_verify_host: 'NO'
+
+            - uuid: p4000001000000000000000000000002
+              name: 'Datastore [{#DS_NAME}]: Total capacity'
+              type: DEPENDENT
+              key: 'fc.ds.capacity.total[{#DS_URI}]'
+              delay: '0'
+              value_type: UNSIGNED
+              units: B
+              description: 'Total capacity of datastore {#DS_NAME} in bytes.'
+              master_item:
+                key: 'fc.ds.detail[{#DS_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.capacityGB'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: MULTIPLIER
+                  parameters:
+                    - '1073741824'
+              tags:
+                - tag: component
+                  value: storage
+
+            - uuid: p4000001000000000000000000000003
+              name: 'Datastore [{#DS_NAME}]: Used space'
+              type: DEPENDENT
+              key: 'fc.ds.capacity.used[{#DS_URI}]'
+              delay: '0'
+              value_type: UNSIGNED
+              units: B
+              description: 'Used capacity of datastore {#DS_NAME} in bytes.'
+              master_item:
+                key: 'fc.ds.detail[{#DS_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.usedSizeGB'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: MULTIPLIER
+                  parameters:
+                    - '1073741824'
+              tags:
+                - tag: component
+                  value: storage
+
+            - uuid: p4000001000000000000000000000004
+              name: 'Datastore [{#DS_NAME}]: Free space'
+              type: DEPENDENT
+              key: 'fc.ds.capacity.free[{#DS_URI}]'
+              delay: '0'
+              value_type: UNSIGNED
+              units: B
+              description: 'Free capacity of datastore {#DS_NAME} in bytes.'
+              master_item:
+                key: 'fc.ds.detail[{#DS_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.freeSizeGB'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: MULTIPLIER
+                  parameters:
+                    - '1073741824'
+              tags:
+                - tag: component
+                  value: storage
+
+            - uuid: p4000001000000000000000000000005
+              name: 'Datastore [{#DS_NAME}]: Utilization'
+              type: CALCULATED
+              key: 'fc.ds.util[{#DS_URI}]'
+              delay: 10m
+              value_type: FLOAT
+              units: '%'
+              description: 'Utilization percentage of datastore {#DS_NAME}.'
+              params: '100*last(//fc.ds.capacity.used[{#DS_URI}])/last(//fc.ds.capacity.total[{#DS_URI}])'
+              tags:
+                - tag: component
+                  value: storage
+
+            - uuid: p4000001000000000000000000000006
+              name: 'Datastore [{#DS_NAME}]: Status'
+              type: DEPENDENT
+              key: 'fc.ds.status[{#DS_URI}]'
+              delay: '0'
+              value_type: TEXT
+              description: 'Status of datastore {#DS_NAME}.'
+              master_item:
+                key: 'fc.ds.detail[{#DS_URI}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.status'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: 'unknown'
+
+          trigger_prototypes:
+            - uuid: t4000001000000000000000000000001
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.ds.util[{#DS_URI}])>{$FC.DS.UTIL.HIGH}'
+              name: 'Datastore [{#DS_NAME}]: Utilization is critical (>{$FC.DS.UTIL.HIGH}%)'
+              priority: HIGH
+              description: 'Datastore {#DS_NAME} utilization exceeded {$FC.DS.UTIL.HIGH}%.'
+            - uuid: t4000001000000000000000000000002
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.ds.util[{#DS_URI}])>{$FC.DS.UTIL.WARN}'
+              name: 'Datastore [{#DS_NAME}]: Utilization is high (>{$FC.DS.UTIL.WARN}%)'
+              priority: WARNING
+              description: 'Datastore {#DS_NAME} utilization exceeded {$FC.DS.UTIL.WARN}%.'
+              dependencies:
+                - name: 'Datastore [{#DS_NAME}]: Utilization is critical (>{$FC.DS.UTIL.HIGH}%)'
+                  expression: 'last(/Huawei FusionCompute by HTTP/fc.ds.util[{#DS_URI}])>{$FC.DS.UTIL.HIGH}'
+            - uuid: t4000001000000000000000000000003
+              expression: 'last(/Huawei FusionCompute by HTTP/fc.ds.status[{#DS_URI}])<>"normal"'
+              name: 'Datastore [{#DS_NAME}]: Status is abnormal ({ITEM.LASTVALUE1})'
+              priority: HIGH
+              description: 'Datastore {#DS_NAME} status is {ITEM.LASTVALUE1}.'
