@@ -1,0 +1,46 @@
+# TRACE: Token-based Ransomware Analysis via Continuous eBPF
+# Configuration file
+
+model:
+  checkpoint: models/best_clear_ulstm.pth
+  threshold: 0.85
+  chunk_size: 100
+  sustained_chunks: 3    # require N consecutive high-prob chunks before alert
+
+sensor:
+  disk_prefix: all                      # monitor all disks (real-world ransomware encrypts everything)
+  stale_timeout: 120
+  ringbuf_size_mb: 32            # shared ring buffer across all CPUs (not per-CPU)
+  blacklist:
+    # VM/Desktop noise (lab environment only — remove on production server)
+    - gnome-shell
+    - Xorg
+    - vboxguest
+    - VBoxService
+    - VBoxClient
+    - KMS thread
+    - gnome-terminal-
+    - "rs:main Q:Reg"
+    - systemd-oomd
+    - gvfs-udisks2-vo
+    - upowerd
+    - gmain
+    - gdbus
+    - ibus-daemon
+    - ibus-engine-sim
+    # Wrapper processes (no I/O payload of their own)
+    - nohup
+    - sudo
+    # System daemons handled by heuristics (NOT blacklisted):
+    # rsyslogd, sshd, sftp-server, systemd, snapd, dpkg, aptd, depmod, packagekitd
+
+alert:
+  action: quarantine      # log | kill | quarantine (SIGSTOP = suspend for review)
+  log_file: /var/log/trace/alerts.jsonl
+  snapshot_enabled: false  # disabled (disk space insufficient for Timeshift)
+  snapshot_mount: /media/nattatiya/512GB  # mount point to snapshot
+
+web:
+  host: 0.0.0.0          # 0.0.0.0 for LAN access, 127.0.0.1 for local only
+  port: 8842
+  update_interval: 1.0   # seconds between WebSocket pushes

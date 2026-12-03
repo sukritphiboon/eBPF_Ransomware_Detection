@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+*.parquet
+logs/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+# local configuration with credentials
+Orchestrator_rw/malware_config.json

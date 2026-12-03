@@ -1,0 +1,3043 @@
+{
+ "families": [
+  "Akira",
+  "Bert",
+  "BlackBasta",
+  "Guunra",
+  "HelloKitty",
+  "IceFire",
+  "Lockbit",
+  "Monti",
+  "Nitrogen",
+  "RAWorld",
+  "RansomEXX",
+  "Royal",
+  "Sodinokibi",
+  "SougoLock"
+ ],
+ "n_families": 14,
+ "gates": {
+  "Akira": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 137,
+   "n_consistent": true
+  },
+  "Bert": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 20,
+   "n_consistent": true
+  },
+  "BlackBasta": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 39,
+   "n_consistent": true
+  },
+  "Guunra": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 29,
+   "n_consistent": true
+  },
+  "HelloKitty": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 58,
+   "n_consistent": true
+  },
+  "IceFire": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 35,
+   "n_consistent": true
+  },
+  "Lockbit": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 39,
+   "n_consistent": true
+  },
+  "Monti": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 22,
+   "n_consistent": true
+  },
+  "Nitrogen": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 35,
+   "n_consistent": true
+  },
+  "RAWorld": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 10,
+   "n_consistent": true
+  },
+  "RansomEXX": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 38,
+   "n_consistent": true
+  },
+  "Royal": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 20,
+   "n_consistent": true
+  },
+  "Sodinokibi": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 23,
+   "n_consistent": true
+  },
+  "SougoLock": {
+   "gate1_matches_stored_0.30": true,
+   "gate2_tpfn_vs_saved_probs": true,
+   "n_procs": 10,
+   "n_consistent": true
+  }
+ },
+ "problems": [],
+ "by_threshold": {
+  "0.1": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 3752.8,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 1956.8
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 33.1
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 439468.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 16930.9
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 62.7
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 28969.5
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 387.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 460299.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 50550.2
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.15": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 3752.8,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 1956.8
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 33.1
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 16930.9
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 62.7
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 28969.5
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 387.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 50550.2
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.2": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 3752.8,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 1956.8
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 33.1
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 16930.9
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 62.7
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 28969.5
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 387.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 50550.2
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.25": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4108.2,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 1956.8
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 33.1
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 16930.9
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 62.7
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 28969.5
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 387.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 50550.2
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.3": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4108.2,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 1956.8
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 33.1
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 16930.9
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 62.7
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 28969.5
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 387.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 50550.2
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.35": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4108.2,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 1956.8
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 33.1
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 16930.9
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 62.7
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 28969.5
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 387.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 50550.2
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.4": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4108.2,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 1956.8
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 33.1
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 16930.9
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 62.8
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 28969.5
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 387.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 50550.2
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.45": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4108.2,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 1956.8
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 33.1
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 16930.9
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 62.8
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 28969.5
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 387.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 50550.2
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.5": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4227.8,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 1956.8
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 39.8
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 16930.9
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 64.5
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 28969.5
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 441.0
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 50550.2
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.55": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4227.8,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 1956.8
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 54.0
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 16930.9
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 64.5
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 29286.2
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 509.9
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 50550.2
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.6": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4405.6,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 2180.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 56.6
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 17300.7
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 64.5
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 29286.2
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 571.1
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 51420.4
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.65": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4405.6,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 2180.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 56.6
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 17300.7
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 64.5
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 29286.2
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 631.5
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 51420.4
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.7": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4405.6,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 2180.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 56.6
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 17300.7
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 64.5
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 29286.2
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 710.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 51420.4
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.75": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4405.6,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 2180.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 56.6
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 17300.7
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 64.5
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 29286.2
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 799.8
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 51420.4
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.8": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4686.6,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 2180.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 56.6
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 129.2
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 17300.7
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 64.5
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 29286.2
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 864.4
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 51420.4
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.85": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4686.6,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 2180.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 56.6
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 314.0
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 447949.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 17300.7
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 64.5
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 29286.2
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 864.4
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 468895.2
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 51420.4
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.9": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4686.6,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 2180.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 56.9
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 387.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 9407.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 449956.0
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 17300.7
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 65.8
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 29286.2
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 1083.6
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 471023.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 51420.4
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  },
+  "0.95": {
+   "first_cross": {
+    "TP": 461,
+    "FN": 54,
+    "MDR_pooled": 0.10485436893203884,
+    "MDR_mean_of_families": 0.11115636133966385,
+    "P75_KB_pooled": 4874.9,
+    "n_detected": 461,
+    "per_family": {
+     "Akira": {
+      "TP": 114,
+      "FN": 23,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 2180.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 56.9
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 10180.7
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 799.8
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 103.7
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 16421.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 14363.7
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 449956.0
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 17300.7
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 5230.8
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 4182.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   },
+   "sustained3": {
+    "TP": 460,
+    "FN": 55,
+    "MDR_pooled": 0.10679611650485436,
+    "MDR_mean_of_families": 0.11167773777344904,
+    "P75_KB_pooled": 13862.9,
+    "n_detected": 460,
+    "per_family": {
+     "Akira": {
+      "TP": 113,
+      "FN": 24,
+      "p75_kb": 13.2
+     },
+     "Bert": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 7890.4
+     },
+     "BlackBasta": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 65.8
+     },
+     "Guunra": {
+      "TP": 29,
+      "FN": 0,
+      "p75_kb": 0.0
+     },
+     "HelloKitty": {
+      "TP": 38,
+      "FN": 20,
+      "p75_kb": 29286.2
+     },
+     "IceFire": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 1200.1
+     },
+     "Lockbit": {
+      "TP": 39,
+      "FN": 0,
+      "p75_kb": 3445.3
+     },
+     "Monti": {
+      "TP": 22,
+      "FN": 0,
+      "p75_kb": 69638.5
+     },
+     "Nitrogen": {
+      "TP": 35,
+      "FN": 0,
+      "p75_kb": 249117.6
+     },
+     "RAWorld": {
+      "TP": 10,
+      "FN": 0,
+      "p75_kb": 471023.4
+     },
+     "RansomEXX": {
+      "TP": 38,
+      "FN": 0,
+      "p75_kb": 51420.4
+     },
+     "Royal": {
+      "TP": 20,
+      "FN": 0,
+      "p75_kb": 18662.3
+     },
+     "Sodinokibi": {
+      "TP": 22,
+      "FN": 1,
+      "p75_kb": 16221.5
+     },
+     "SougoLock": {
+      "TP": 0,
+      "FN": 10,
+      "p75_kb": null
+     }
+    }
+   }
+  }
+ },
+ "n_malware_procs_total": 515,
+ "gate3_reproduces_stored_0.30": {
+  "pooled": {
+   "TP": [
+    461,
+    461
+   ],
+   "FN": [
+    54,
+    54
+   ],
+   "P75_KB_pooled": [
+    4108.2,
+    4108.2
+   ]
+  },
+  "pooled_ok": true,
+  "family_mismatches": []
+ }
+}

@@ -1,0 +1,1632 @@
+{
+ "notes": "Aggregate deployed_sim outputs: per-fold MDR / FP / FPR / MBD3 for the deployed rule\n(0.85 on 3 consecutive full chunks + heuristic layer), under three trusted-name lists:\n  full      - inference/heuristics.py as deployed (names added after inspecting LOFO false positives)\n  apriori   - list as first committed on 2026-03-26 (963f064), before any LOFO false positive was seen\n  crossfold - apriori + names added later, kept for fold k only if that name is the process name of\n              a benign process reaching the sustained rule in another fold (rules developed on the\n              other 13 folds, applied to the held-out fold)\nand two extension lists (full / without the held-out family's own extensions).\nTrust is decided by the process name at the chunk where the heuristic layer would alert without the\ntrusted-name rule (tr0); a process whose name changes later in its life is an approximation.\nRule 1b (/proc/<pid>/exe) is not evaluated offline (treated as not firing).\nUsage: python analyze_deployed.py <dep_out_dir> <lofo_merged_dir> <out_json>\n",
+ "families": [
+  "Akira",
+  "Bert",
+  "BlackBasta",
+  "Guunra",
+  "HelloKitty",
+  "IceFire",
+  "Lockbit",
+  "Monti",
+  "Nitrogen",
+  "RAWorld",
+  "RansomEXX",
+  "Royal",
+  "Sodinokibi",
+  "SougoLock"
+ ],
+ "derived_names": [
+  "7z",
+  "accounts-daemon",
+  "apt.systemd.dai",
+  "as",
+  "avahi-daemon",
+  "cc1",
+  "cmake",
+  "dbus-daemon",
+  "fuse mainloop",
+  "git",
+  "git-remote-http",
+  "gmain",
+  "ld",
+  "rs:main Q:Reg",
+  "soffice.bin",
+  "tracker-miner-f",
+  "xdelta3",
+  "xdg-desktop-por",
+  "xdg-document-po"
+ ],
+ "fp_names_per_fold": {
+  "Akira": [
+   "firefox",
+   "pip"
+  ],
+  "Bert": [
+   "7z",
+   "cache2 i/o",
+   "dpkg-deb",
+   "git",
+   "indexeddb io #2",
+   "indexed~ io #12",
+   "pip",
+   "soffice.bin",
+   "tar"
+  ],
+  "BlackBasta": [
+   "biosnoop-bpfcc",
+   "git",
+   "rs:main q:reg",
+   "soffice.bin"
+  ],
+  "Guunra": [
+   "git",
+   "indexed~ io #14",
+   "pip",
+   "soffice.bin"
+  ],
+  "HelloKitty": [
+   "biosnoop-bpfcc",
+   "git",
+   "ld",
+   "soffice.bin",
+   "unattended-upgr"
+  ],
+  "IceFire": [
+   "avahi-daemon",
+   "git",
+   "indexed~ io #12",
+   "unattended-upgr"
+  ],
+  "Lockbit": [
+   "cache2 i/o",
+   "dpkg-deb",
+   "getent",
+   "git",
+   "glean.dispatche",
+   "gpg",
+   "indexeddb io #1",
+   "soffice.bin"
+  ],
+  "Monti": [
+   "cmake",
+   "pip"
+  ],
+  "Nitrogen": [
+   "avahi-daemon",
+   "dpkg",
+   "firefox",
+   "git",
+   "indexeddb io #8",
+   "pip"
+  ],
+  "RAWorld": [
+   "avahi-daemon",
+   "dpkg-deb",
+   "git",
+   "pip",
+   "rs:main q:reg",
+   "url classifier"
+  ],
+  "RansomEXX": [
+   "avahi-daemon",
+   "dpkg-deb",
+   "git-remote-http"
+  ],
+  "Royal": [
+   "avahi-daemon",
+   "git-remote-http",
+   "ld"
+  ],
+  "Sodinokibi": [
+   "7z",
+   "dpkg",
+   "dpkg-deb",
+   "firefox",
+   "git",
+   "pip",
+   "unattended-upgr"
+  ],
+  "SougoLock": []
+ },
+ "gates": {
+  "Akira": {
+   "malware_fc_chunk_match": 137,
+   "n_malware": 137,
+   "benign_gate": 25,
+   "n_benign_085": 25,
+   "benign_ambiguous": 3
+  },
+  "Bert": {
+   "malware_fc_chunk_match": 20,
+   "n_malware": 20,
+   "benign_gate": 17,
+   "n_benign_085": 17,
+   "benign_ambiguous": 0
+  },
+  "BlackBasta": {
+   "malware_fc_chunk_match": 39,
+   "n_malware": 39,
+   "benign_gate": 10,
+   "n_benign_085": 10,
+   "benign_ambiguous": 1
+  },
+  "Guunra": {
+   "malware_fc_chunk_match": 29,
+   "n_malware": 29,
+   "benign_gate": 7,
+   "n_benign_085": 8,
+   "benign_ambiguous": 0
+  },
+  "HelloKitty": {
+   "malware_fc_chunk_match": 58,
+   "n_malware": 58,
+   "benign_gate": 4,
+   "n_benign_085": 7,
+   "benign_ambiguous": 0
+  },
+  "IceFire": {
+   "malware_fc_chunk_match": 35,
+   "n_malware": 35,
+   "benign_gate": 13,
+   "n_benign_085": 13,
+   "benign_ambiguous": 0
+  },
+  "Lockbit": {
+   "malware_fc_chunk_match": 39,
+   "n_malware": 39,
+   "benign_gate": 20,
+   "n_benign_085": 20,
+   "benign_ambiguous": 0
+  },
+  "Monti": {
+   "malware_fc_chunk_match": 22,
+   "n_malware": 22,
+   "benign_gate": 3,
+   "n_benign_085": 3,
+   "benign_ambiguous": 0
+  },
+  "Nitrogen": {
+   "malware_fc_chunk_match": 35,
+   "n_malware": 35,
+   "benign_gate": 11,
+   "n_benign_085": 11,
+   "benign_ambiguous": 0
+  },
+  "RAWorld": {
+   "malware_fc_chunk_match": 10,
+   "n_malware": 10,
+   "benign_gate": 10,
+   "n_benign_085": 13,
+   "benign_ambiguous": 0
+  },
+  "RansomEXX": {
+   "malware_fc_chunk_match": 38,
+   "n_malware": 38,
+   "benign_gate": 9,
+   "n_benign_085": 9,
+   "benign_ambiguous": 0
+  },
+  "Royal": {
+   "malware_fc_chunk_match": 20,
+   "n_malware": 20,
+   "benign_gate": 8,
+   "n_benign_085": 8,
+   "benign_ambiguous": 0
+  },
+  "Sodinokibi": {
+   "malware_fc_chunk_match": 23,
+   "n_malware": 23,
+   "benign_gate": 14,
+   "n_benign_085": 14,
+   "benign_ambiguous": 0
+  },
+  "SougoLock": {
+   "malware_fc_chunk_match": 10,
+   "n_malware": 10,
+   "benign_gate": 4,
+   "n_benign_085": 4,
+   "benign_ambiguous": 0
+  }
+ },
+ "per_fold": {
+  "Akira": {
+   "eval_0.30_firstcross": {
+    "TP": 114,
+    "FN": 23,
+    "MDR": 16.78832116788321,
+    "MBD3_P75_KB": 13.1689453125,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 113,
+    "FN": 24,
+    "MDR": 17.51824817518248,
+    "MBD3_P75_KB": 13.1689453125,
+    "FP": 16,
+    "FPR": 0.4251926654265214
+   },
+   "deployed_full_extfull": {
+    "TP": 109,
+    "FN": 28,
+    "MDR": 20.437956204379564,
+    "MBD3_P75_KB": 20.9296875,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_full_extxfam": {
+    "TP": 109,
+    "FN": 28,
+    "MDR": 20.437956204379564,
+    "MBD3_P75_KB": 20.9296875,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_apriori_extfull": {
+    "TP": 109,
+    "FN": 28,
+    "MDR": 20.437956204379564,
+    "MBD3_P75_KB": 20.9296875,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 109,
+    "FN": 28,
+    "MDR": 20.437956204379564,
+    "MBD3_P75_KB": 20.9296875,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 109,
+    "FN": 28,
+    "MDR": 20.437956204379564,
+    "MBD3_P75_KB": 20.9296875,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 109,
+    "FN": 28,
+    "MDR": 20.437956204379564,
+    "MBD3_P75_KB": 20.9296875,
+    "FP": 0,
+    "FPR": 0.0
+   }
+  },
+  "Bert": {
+   "eval_0.30_firstcross": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 1956.779296875,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 7890.4130859375,
+    "FP": 14,
+    "FPR": 0.3865267807840972
+   },
+   "deployed_full_extfull": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 7890.4130859375,
+    "FP": 4,
+    "FPR": 0.11043622308117063
+   },
+   "deployed_full_extxfam": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 7890.4130859375,
+    "FP": 4,
+    "FPR": 0.11043622308117063
+   },
+   "deployed_apriori_extfull": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 7890.4130859375,
+    "FP": 12,
+    "FPR": 0.3313086692435119
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 7890.4130859375,
+    "FP": 12,
+    "FPR": 0.3313086692435119
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 7890.4130859375,
+    "FP": 4,
+    "FPR": 0.11043622308117063
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 7890.4130859375,
+    "FP": 4,
+    "FPR": 0.11043622308117063
+   }
+  },
+  "BlackBasta": {
+   "eval_0.30_firstcross": {
+    "TP": 39,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 33.08984375,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 39,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 64.5478515625,
+    "FP": 6,
+    "FPR": 0.1621183463928668
+   },
+   "deployed_full_extfull": {
+    "TP": 39,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 64.5478515625,
+    "FP": 2,
+    "FPR": 0.054039448797622264
+   },
+   "deployed_full_extxfam": {
+    "TP": 39,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 64.5478515625,
+    "FP": 2,
+    "FPR": 0.054039448797622264
+   },
+   "deployed_apriori_extfull": {
+    "TP": 39,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 64.5478515625,
+    "FP": 6,
+    "FPR": 0.1621183463928668
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 39,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 64.5478515625,
+    "FP": 6,
+    "FPR": 0.1621183463928668
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 39,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 64.5478515625,
+    "FP": 2,
+    "FPR": 0.054039448797622264
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 39,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 64.5478515625,
+    "FP": 2,
+    "FPR": 0.054039448797622264
+   }
+  },
+  "Guunra": {
+   "eval_0.30_firstcross": {
+    "TP": 29,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 0.0,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 29,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 0.0,
+    "FP": 6,
+    "FPR": 0.16474464579901152
+   },
+   "deployed_full_extfull": {
+    "TP": 0,
+    "FN": 29,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 1,
+    "FPR": 0.027457440966501923
+   },
+   "deployed_full_extxfam": {
+    "TP": 0,
+    "FN": 29,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 1,
+    "FPR": 0.027457440966501923
+   },
+   "deployed_apriori_extfull": {
+    "TP": 0,
+    "FN": 29,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 5,
+    "FPR": 0.1372872048325096
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 0,
+    "FN": 29,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 5,
+    "FPR": 0.1372872048325096
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 0,
+    "FN": 29,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 1,
+    "FPR": 0.027457440966501923
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 0,
+    "FN": 29,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 1,
+    "FPR": 0.027457440966501923
+   }
+  },
+  "HelloKitty": {
+   "eval_0.30_firstcross": {
+    "TP": 38,
+    "FN": 20,
+    "MDR": 34.48275862068966,
+    "MBD3_P75_KB": 10180.724853515625,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 38,
+    "FN": 20,
+    "MDR": 34.48275862068966,
+    "MBD3_P75_KB": 29286.196533203125,
+    "FP": 5,
+    "FPR": 0.1360914534567229
+   },
+   "deployed_full_extfull": {
+    "TP": 38,
+    "FN": 20,
+    "MDR": 34.48275862068966,
+    "MBD3_P75_KB": 29286.196533203125,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_full_extxfam": {
+    "TP": 38,
+    "FN": 20,
+    "MDR": 34.48275862068966,
+    "MBD3_P75_KB": 29286.196533203125,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_apriori_extfull": {
+    "TP": 38,
+    "FN": 20,
+    "MDR": 34.48275862068966,
+    "MBD3_P75_KB": 29286.196533203125,
+    "FP": 3,
+    "FPR": 0.08165487207403375
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 38,
+    "FN": 20,
+    "MDR": 34.48275862068966,
+    "MBD3_P75_KB": 29286.196533203125,
+    "FP": 3,
+    "FPR": 0.08165487207403375
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 38,
+    "FN": 20,
+    "MDR": 34.48275862068966,
+    "MBD3_P75_KB": 29286.196533203125,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 38,
+    "FN": 20,
+    "MDR": 34.48275862068966,
+    "MBD3_P75_KB": 29286.196533203125,
+    "FP": 0,
+    "FPR": 0.0
+   }
+  },
+  "IceFire": {
+   "eval_0.30_firstcross": {
+    "TP": 35,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 129.19921875,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 35,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 864.43359375,
+    "FP": 8,
+    "FPR": 0.22136137244050913
+   },
+   "deployed_full_extfull": {
+    "TP": 33,
+    "FN": 2,
+    "MDR": 5.714285714285714,
+    "MBD3_P75_KB": 11861.91796875,
+    "FP": 1,
+    "FPR": 0.02767017155506364
+   },
+   "deployed_full_extxfam": {
+    "TP": 33,
+    "FN": 2,
+    "MDR": 5.714285714285714,
+    "MBD3_P75_KB": 11861.91796875,
+    "FP": 1,
+    "FPR": 0.02767017155506364
+   },
+   "deployed_apriori_extfull": {
+    "TP": 33,
+    "FN": 2,
+    "MDR": 5.714285714285714,
+    "MBD3_P75_KB": 11861.91796875,
+    "FP": 5,
+    "FPR": 0.13835085777531822
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 33,
+    "FN": 2,
+    "MDR": 5.714285714285714,
+    "MBD3_P75_KB": 11861.91796875,
+    "FP": 5,
+    "FPR": 0.13835085777531822
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 33,
+    "FN": 2,
+    "MDR": 5.714285714285714,
+    "MBD3_P75_KB": 11861.91796875,
+    "FP": 1,
+    "FPR": 0.02767017155506364
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 33,
+    "FN": 2,
+    "MDR": 5.714285714285714,
+    "MBD3_P75_KB": 11861.91796875,
+    "FP": 1,
+    "FPR": 0.02767017155506364
+   }
+  },
+  "Lockbit": {
+   "eval_0.30_firstcross": {
+    "TP": 39,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 103.654296875,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 39,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 3445.31591796875,
+    "FP": 10,
+    "FPR": 0.2677376171352075
+   },
+   "deployed_full_extfull": {
+    "TP": 38,
+    "FN": 1,
+    "MDR": 2.5641025641025643,
+    "MBD3_P75_KB": 3451.338134765625,
+    "FP": 3,
+    "FPR": 0.08032128514056225
+   },
+   "deployed_full_extxfam": {
+    "TP": 38,
+    "FN": 1,
+    "MDR": 2.5641025641025643,
+    "MBD3_P75_KB": 3451.338134765625,
+    "FP": 3,
+    "FPR": 0.08032128514056225
+   },
+   "deployed_apriori_extfull": {
+    "TP": 38,
+    "FN": 1,
+    "MDR": 2.5641025641025643,
+    "MBD3_P75_KB": 3451.338134765625,
+    "FP": 5,
+    "FPR": 0.13386880856760375
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 38,
+    "FN": 1,
+    "MDR": 2.5641025641025643,
+    "MBD3_P75_KB": 3451.338134765625,
+    "FP": 5,
+    "FPR": 0.13386880856760375
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 38,
+    "FN": 1,
+    "MDR": 2.5641025641025643,
+    "MBD3_P75_KB": 3451.338134765625,
+    "FP": 3,
+    "FPR": 0.08032128514056225
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 38,
+    "FN": 1,
+    "MDR": 2.5641025641025643,
+    "MBD3_P75_KB": 3451.338134765625,
+    "FP": 3,
+    "FPR": 0.08032128514056225
+   }
+  },
+  "Monti": {
+   "eval_0.30_firstcross": {
+    "TP": 22,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 16421.5400390625,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 22,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 69638.5166015625,
+    "FP": 2,
+    "FPR": 0.05408328826392644
+   },
+   "deployed_full_extfull": {
+    "TP": 22,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 69638.5166015625,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_full_extxfam": {
+    "TP": 22,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 69638.5166015625,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_apriori_extfull": {
+    "TP": 22,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 69638.5166015625,
+    "FP": 1,
+    "FPR": 0.02704164413196322
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 22,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 69638.5166015625,
+    "FP": 1,
+    "FPR": 0.02704164413196322
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 22,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 69638.5166015625,
+    "FP": 1,
+    "FPR": 0.02704164413196322
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 22,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 69638.5166015625,
+    "FP": 1,
+    "FPR": 0.02704164413196322
+   }
+  },
+  "Nitrogen": {
+   "eval_0.30_firstcross": {
+    "TP": 35,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 9407.7119140625,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 35,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 249117.56591796875,
+    "FP": 6,
+    "FPR": 0.16299918500407498
+   },
+   "deployed_full_extfull": {
+    "TP": 35,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 249117.56591796875,
+    "FP": 1,
+    "FPR": 0.027166530834012496
+   },
+   "deployed_full_extxfam": {
+    "TP": 35,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 249117.56591796875,
+    "FP": 1,
+    "FPR": 0.027166530834012496
+   },
+   "deployed_apriori_extfull": {
+    "TP": 35,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 249117.56591796875,
+    "FP": 2,
+    "FPR": 0.05433306166802499
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 35,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 249117.56591796875,
+    "FP": 2,
+    "FPR": 0.05433306166802499
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 35,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 249117.56591796875,
+    "FP": 1,
+    "FPR": 0.027166530834012496
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 35,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 249117.56591796875,
+    "FP": 1,
+    "FPR": 0.027166530834012496
+   }
+  },
+  "RAWorld": {
+   "eval_0.30_firstcross": {
+    "TP": 10,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 447949.35302734375,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 10,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 468895.22998046875,
+    "FP": 6,
+    "FPR": 0.16501650165016502
+   },
+   "deployed_full_extfull": {
+    "TP": 10,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 468895.22998046875,
+    "FP": 1,
+    "FPR": 0.027502750275027504
+   },
+   "deployed_full_extxfam": {
+    "TP": 10,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 468895.22998046875,
+    "FP": 1,
+    "FPR": 0.027502750275027504
+   },
+   "deployed_apriori_extfull": {
+    "TP": 10,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 468895.22998046875,
+    "FP": 2,
+    "FPR": 0.05500550055005501
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 10,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 468895.22998046875,
+    "FP": 2,
+    "FPR": 0.05500550055005501
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 10,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 468895.22998046875,
+    "FP": 1,
+    "FPR": 0.027502750275027504
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 10,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 468895.22998046875,
+    "FP": 1,
+    "FPR": 0.027502750275027504
+   }
+  },
+  "RansomEXX": {
+   "eval_0.30_firstcross": {
+    "TP": 38,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 16930.8974609375,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 38,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 51420.44921875,
+    "FP": 8,
+    "FPR": 0.21941854086670323
+   },
+   "deployed_full_extfull": {
+    "TP": 38,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 51420.44921875,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_full_extxfam": {
+    "TP": 38,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 51420.44921875,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_apriori_extfull": {
+    "TP": 38,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 51420.44921875,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 38,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 51420.44921875,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 38,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 51420.44921875,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 38,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 51420.44921875,
+    "FP": 0,
+    "FPR": 0.0
+   }
+  },
+  "Royal": {
+   "eval_0.30_firstcross": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 5230.75390625,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 18662.292236328125,
+    "FP": 5,
+    "FPR": 0.13915947676036738
+   },
+   "deployed_full_extfull": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 18662.292236328125,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_full_extxfam": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 18662.292236328125,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_apriori_extfull": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 18662.292236328125,
+    "FP": 1,
+    "FPR": 0.027831895352073477
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 18662.292236328125,
+    "FP": 1,
+    "FPR": 0.027831895352073477
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 18662.292236328125,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 20,
+    "FN": 0,
+    "MDR": 0.0,
+    "MBD3_P75_KB": 18662.292236328125,
+    "FP": 0,
+    "FPR": 0.0
+   }
+  },
+  "Sodinokibi": {
+   "eval_0.30_firstcross": {
+    "TP": 22,
+    "FN": 1,
+    "MDR": 4.3478260869565215,
+    "MBD3_P75_KB": 4182.518310546875,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 22,
+    "FN": 1,
+    "MDR": 4.3478260869565215,
+    "MBD3_P75_KB": 16221.463134765625,
+    "FP": 8,
+    "FPR": 0.24205748865355523
+   },
+   "deployed_full_extfull": {
+    "TP": 22,
+    "FN": 1,
+    "MDR": 4.3478260869565215,
+    "MBD3_P75_KB": 16221.463134765625,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_full_extxfam": {
+    "TP": 22,
+    "FN": 1,
+    "MDR": 4.3478260869565215,
+    "MBD3_P75_KB": 16221.463134765625,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_apriori_extfull": {
+    "TP": 22,
+    "FN": 1,
+    "MDR": 4.3478260869565215,
+    "MBD3_P75_KB": 16221.463134765625,
+    "FP": 3,
+    "FPR": 0.0907715582450832
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 22,
+    "FN": 1,
+    "MDR": 4.3478260869565215,
+    "MBD3_P75_KB": 16221.463134765625,
+    "FP": 3,
+    "FPR": 0.0907715582450832
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 22,
+    "FN": 1,
+    "MDR": 4.3478260869565215,
+    "MBD3_P75_KB": 16221.463134765625,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 22,
+    "FN": 1,
+    "MDR": 4.3478260869565215,
+    "MBD3_P75_KB": 16221.463134765625,
+    "FP": 0,
+    "FPR": 0.0
+   }
+  },
+  "SougoLock": {
+   "eval_0.30_firstcross": {
+    "TP": 0,
+    "FN": 10,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": null,
+    "FPR": null
+   },
+   "sustained_only": {
+    "TP": 0,
+    "FN": 10,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_full_extfull": {
+    "TP": 0,
+    "FN": 10,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_full_extxfam": {
+    "TP": 0,
+    "FN": 10,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_apriori_extfull": {
+    "TP": 0,
+    "FN": 10,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_apriori_extxfam": {
+    "TP": 0,
+    "FN": 10,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_crossfold_extfull": {
+    "TP": 0,
+    "FN": 10,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 0,
+    "FPR": 0.0
+   },
+   "deployed_crossfold_extxfam": {
+    "TP": 0,
+    "FN": 10,
+    "MDR": 100.0,
+    "MBD3_P75_KB": null,
+    "FP": 0,
+    "FPR": 0.0
+   }
+  }
+ },
+ "pooled": {
+  "eval_0.30_firstcross": {
+   "TP": 461,
+   "FN": 54,
+   "MDR": 10.485436893203884,
+   "MDR_mean_of_families": 11.115636133966385,
+   "MBD3_P75_KB": 4108.2265625,
+   "FP": null,
+   "FPR": null,
+   "precision": null
+  },
+  "sustained_only": {
+   "TP": 460,
+   "FN": 55,
+   "MDR": 10.679611650485437,
+   "MDR_mean_of_families": 11.167773777344905,
+   "MBD3_P75_KB": 13862.87646484375,
+   "FP": 100,
+   "FPR": 0.1961476599584167,
+   "precision": 0.8214285714285714
+  },
+  "deployed_full_extfull": {
+   "TP": 424,
+   "FN": 91,
+   "MDR": 17.66990291262136,
+   "MDR_mean_of_families": 19.110494942172433,
+   "MBD3_P75_KB": 15201.02001953125,
+   "FP": 13,
+   "FPR": 0.02549919579459417,
+   "precision": 0.9702517162471396
+  },
+  "deployed_full_extxfam": {
+   "TP": 424,
+   "FN": 91,
+   "MDR": 17.66990291262136,
+   "MDR_mean_of_families": 19.110494942172433,
+   "MBD3_P75_KB": 15201.02001953125,
+   "FP": 13,
+   "FPR": 0.02549919579459417,
+   "precision": 0.9702517162471396
+  },
+  "deployed_apriori_extfull": {
+   "TP": 424,
+   "FN": 91,
+   "MDR": 17.66990291262136,
+   "MDR_mean_of_families": 19.110494942172433,
+   "MBD3_P75_KB": 15201.02001953125,
+   "FP": 45,
+   "FPR": 0.08826644698128751,
+   "precision": 0.9040511727078892
+  },
+  "deployed_apriori_extxfam": {
+   "TP": 424,
+   "FN": 91,
+   "MDR": 17.66990291262136,
+   "MDR_mean_of_families": 19.110494942172433,
+   "MBD3_P75_KB": 15201.02001953125,
+   "FP": 45,
+   "FPR": 0.08826644698128751,
+   "precision": 0.9040511727078892
+  },
+  "deployed_crossfold_extfull": {
+   "TP": 424,
+   "FN": 91,
+   "MDR": 17.66990291262136,
+   "MDR_mean_of_families": 19.110494942172433,
+   "MBD3_P75_KB": 15201.02001953125,
+   "FP": 14,
+   "FPR": 0.027460672394178338,
+   "precision": 0.9680365296803652
+  },
+  "deployed_crossfold_extxfam": {
+   "TP": 424,
+   "FN": 91,
+   "MDR": 17.66990291262136,
+   "MDR_mean_of_families": 19.110494942172433,
+   "MBD3_P75_KB": 15201.02001953125,
+   "FP": 14,
+   "FPR": 0.027460672394178338,
+   "precision": 0.9680365296803652
+  }
+ },
+ "tp_affected_by_heuristics_full": [
+  {
+   "family": "Akira",
+   "key": "RUN_Akira_Set4_065730/recording_filtered.parquet|2483",
+   "comm": "1bf45e64429f10d",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Akira",
+   "key": "RUN_Akira_Set4_133211/recording_filtered.parquet|2445",
+   "comm": "1bf45e64429f10d",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Akira",
+   "key": "RUN_MIXED_Akira_Set3_022330/recording_filtered.parquet|2698",
+   "comm": "1bf45e64429f10d",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Akira",
+   "key": "RUN_MIXED_Akira_Set4_023236/recording_filtered.parquet|2697",
+   "comm": "1bf45e64429f10d",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_Guunra_Set1_074142/recording_filtered.parquet|2326",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_Guunra_Set1_163307/recording_filtered.parquet|2377",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_Guunra_Set2_075340/recording_filtered.parquet|2303",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_Guunra_Set2_102818/recording_filtered.parquet|2320",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_Guunra_Set3_082940/recording_filtered.parquet|2357",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_Guunra_Set3_110810/recording_filtered.parquet|2323",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_Guunra_Set4_090559/recording_filtered.parquet|2336",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_Guunra_Set4_114742/recording_filtered.parquet|2318",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_Guunra_Set5_122910/recording_filtered.parquet|2318",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_Guunra_Set5_162028/recording_filtered.parquet|2389",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set1_110251/recording_filtered.parquet|2997",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set1_120847/recording_filtered.parquet|3539",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set1_132218/recording_filtered.parquet|2776",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set1_142652/recording_filtered.parquet|2454",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set2_111639/recording_filtered.parquet|2868",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set2_122201/recording_filtered.parquet|3005",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set2_133526/recording_filtered.parquet|3497",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set3_112915/recording_filtered.parquet|2481",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set3_123523/recording_filtered.parquet|2472",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set3_134823/recording_filtered.parquet|3041",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set4_114210/recording_filtered.parquet|2496",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set4_125535/recording_filtered.parquet|2507",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set4_140144/recording_filtered.parquet|2433",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set4_183224/recording_filtered.parquet|2470",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set5_115514/recording_filtered.parquet|3043",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set5_130916/recording_filtered.parquet|3072",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set5_141332/recording_filtered.parquet|2811",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set5_141442/recording_filtered.parquet|3778",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Guunra",
+   "key": "RUN_MIXED_Guunra_Set5_184516/recording_filtered.parquet|2428",
+   "comm": "nohup",
+   "reason": "never alerted"
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_IceFire_Set1_003617/recording_filtered.parquet|2450",
+   "delay_chunks": 122,
+   "extra_kb": 14491.6865234375
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_IceFire_Set1_095603/recording_filtered.parquet|2433",
+   "comm": "e9cc7fdfa3cf40f",
+   "reason": "never alerted"
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_IceFire_Set1_105524/recording_filtered.parquet|2501",
+   "delay_chunks": 77,
+   "extra_kb": 9125.4326171875
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_IceFire_Set1_122156/recording_filtered.parquet|2461",
+   "delay_chunks": 88,
+   "extra_kb": 10132.931640625
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_IceFire_Set1_153548/recording_filtered.parquet|2852",
+   "delay_chunks": 86,
+   "extra_kb": 9643.3369140625
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_IceFire_Set1_221740/recording_filtered.parquet|2866",
+   "delay_chunks": 88,
+   "extra_kb": 10080.9521484375
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_IceFire_Set1_223936/recording_filtered.parquet|2846",
+   "delay_chunks": 89,
+   "extra_kb": 10112.845703125
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_IceFire_Set2_223222/recording_filtered.parquet|2308",
+   "delay_chunks": 83,
+   "extra_kb": 10392.130859375
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_IceFire_Set3_141323/recording_filtered.parquet|2585",
+   "delay_chunks": 90,
+   "extra_kb": 10612.591796875
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_IceFire_Set3_233117/recording_filtered.parquet|2363",
+   "delay_chunks": 67,
+   "extra_kb": 8301.80859375
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set1_050033/recording_filtered.parquet|2443",
+   "delay_chunks": 90,
+   "extra_kb": 9879.2392578125
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set1_071714/recording_filtered.parquet|2518",
+   "delay_chunks": 119,
+   "extra_kb": 14347.46484375
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set1_113633/recording_filtered.parquet|2442",
+   "delay_chunks": 66,
+   "extra_kb": 8288.3525390625
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set1_115516/recording_filtered.parquet|2472",
+   "delay_chunks": 85,
+   "extra_kb": 9965.91015625
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set1_230059/recording_filtered.parquet|2468",
+   "delay_chunks": 82,
+   "extra_kb": 9578.3125
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set2_033728/recording_filtered.parquet|2495",
+   "delay_chunks": 83,
+   "extra_kb": 9707.51171875
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set2_055500/recording_filtered.parquet|2856",
+   "delay_chunks": 82,
+   "extra_kb": 9578.3125
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set2_121155/recording_filtered.parquet|2863",
+   "delay_chunks": 1507,
+   "extra_kb": 9858.5205078125
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set3_043330/recording_filtered.parquet|2615",
+   "delay_chunks": 85,
+   "extra_kb": 9965.91015625
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set3_065014/recording_filtered.parquet|2595",
+   "comm": "e9cc7fdfa3cf40f",
+   "reason": "never alerted"
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set3_122630/recording_filtered.parquet|2862",
+   "delay_chunks": 87,
+   "extra_kb": 10098.1650390625
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set4_031112/recording_filtered.parquet|2478",
+   "delay_chunks": 86,
+   "extra_kb": 10095.109375
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set4_052832/recording_filtered.parquet|2478",
+   "delay_chunks": 87,
+   "extra_kb": 10224.30859375
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set4_124051/recording_filtered.parquet|2955",
+   "delay_chunks": 125,
+   "extra_kb": 15108.169921875
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set4_194729/recording_filtered.parquet|2459",
+   "delay_chunks": 79,
+   "extra_kb": 9870.201171875
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set5_000516/recording_filtered.parquet|2762",
+   "delay_chunks": 1936,
+   "extra_kb": 10720.271484375
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set5_040539/recording_filtered.parquet|2457",
+   "delay_chunks": 104,
+   "extra_kb": 12409.4765625
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set5_062317/recording_filtered.parquet|2459",
+   "delay_chunks": 76,
+   "extra_kb": 9096.1044921875
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set5_125649/recording_filtered.parquet|2479",
+   "delay_chunks": 100,
+   "extra_kb": 11892.6796875
+  },
+  {
+   "family": "IceFire",
+   "key": "RUN_MIXED_IceFire_Set5_154604/recording_filtered.parquet|2424",
+   "delay_chunks": 74,
+   "extra_kb": 9227.5732421875
+  },
+  {
+   "family": "Lockbit",
+   "key": "RUN_Lockbit_Set1_130844/recording_filtered.parquet|2458",
+   "comm": "4dc06ecee904b91",
+   "reason": "never alerted"
+  },
+  {
+   "family": "Lockbit",
+   "key": "RUN_MIXED_Lockbit_Set5_014829/recording_filtered.parquet|3670",
+   "delay_chunks": 2,
+   "extra_kb": 10486.0859375
+  }
+ ]
+}

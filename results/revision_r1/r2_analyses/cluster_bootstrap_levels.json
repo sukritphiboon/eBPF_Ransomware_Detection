@@ -1,0 +1,51 @@
+{
+ "note": "pooled MDR at 0.30, first chunk >= 0.30 from replay p0.00 (identical to LOFO, gate-checked); 10000 resamples seed 42",
+ "process_level": {
+  "n_clusters": 515,
+  "point": 10.485436893203884,
+  "ci": [
+   7.961165048543689,
+   13.203883495145632
+  ]
+ },
+ "run_level": {
+  "n_clusters": 494,
+  "point": 10.485436893203884,
+  "ci": [
+   8.070866141732283,
+   13.026819923371647
+  ]
+ },
+ "binary_level": {
+  "n_clusters": 28,
+  "point": 10.485436893203884,
+  "ci": [
+   0.21834061135371177,
+   22.147011641113
+  ]
+ },
+ "family_level": {
+  "n_clusters": 14,
+  "point": 10.485436893203884,
+  "ci": [
+   0.5375983741243623,
+   18.264904677140567
+  ]
+ },
+ "binaries_per_family": {
+  "Akira": 11,
+  "Bert": 2,
+  "BlackBasta": 1,
+  "Guunra": 2,
+  "HelloKitty": 1,
+  "IceFire": 1,
+  "Lockbit": 1,
+  "Monti": 1,
+  "Nitrogen": 1,
+  "RAWorld": 1,
+  "RansomEXX": 2,
+  "Royal": 2,
+  "Sodinokibi": 1,
+  "SougoLock": 1
+ }
+}

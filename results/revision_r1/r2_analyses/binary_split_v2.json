@@ -1,0 +1,48 @@
+{
+ "single_binary": {
+  "families": [
+   "BlackBasta",
+   "HelloKitty",
+   "IceFire",
+   "Lockbit",
+   "Monti",
+   "Nitrogen",
+   "RAWorld",
+   "Sodinokibi",
+   "SougoLock"
+  ],
+  "n_procs": 271,
+  "at030": {
+   "TP": 240,
+   "FN": 31,
+   "FP": 116,
+   "MDR": 11.439114391143912,
+   "precision": 0.6741573033707865
+  },
+  "matched": {
+   "FN": 31,
+   "MDR": 11.439114391143912
+  }
+ },
+ "multi_binary": {
+  "families": [
+   "Akira",
+   "Bert",
+   "Guunra",
+   "RansomEXX",
+   "Royal"
+  ],
+  "n_procs": 244,
+  "at030": {
+   "TP": 221,
+   "FN": 23,
+   "FP": 77,
+   "MDR": 9.426229508196721,
+   "precision": 0.7416107382550335
+  },
+  "matched": {
+   "FN": 0,
+   "MDR": 0.0
+  }
+ }
+}

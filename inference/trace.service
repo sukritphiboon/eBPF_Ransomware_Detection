@@ -1,0 +1,16 @@
+[Unit]
+Description=TRACE Ransomware Detection (eBPF + uLSTM Dashboard)
+After=network.target
+Documentation=https://github.com/sukritphiboon/MyProject
+
+[Service]
+Type=simple
+ExecStart=/opt/trace/venv/bin/python3 /opt/trace/trace_dashboard.py --config /etc/trace/trace.yaml
+WorkingDirectory=/opt/trace
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
